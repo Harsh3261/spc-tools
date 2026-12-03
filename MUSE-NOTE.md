@@ -1,3 +1,123 @@
+# Edition watch 2026-12-02
+
+Report only — no app data changed. First run of the monthly watch, so this is the baseline (no earlier watch to diff).
+Scope: every standard cited in spc-tools and materials-atlas index.html (data-block comments, EDITIONS / STD_LABEL_BY_S,
+cite lines). Status read from the publisher's page (store.astm.org, asme.org, iso.org / committee.iso.org, saemobilus.sae.org,
+aws.org, knowledge.bsigroup.com, dinmedia.de / din.de, openstd.samr.gov.cn, webdesk.jsa.or.jp, csagroup.org).
+ASSIST could not be reached from here; MIL rows use the fallback named in the row.
+Limit hit: this run's web-search budget ran out. Rows marked UNCONFIRMED were not checked. They are not guesses. Carry them to the next run.
+Actions: none = cited edition is current · relabel = same text, new reapproval or confirmation year · re-verify rows =
+new technical edition; check the values before changing any label (CLAUDE.md data rule 2) · flag = for Satureday to decide.
+
+## A. New technical editions — re-verify rows (most hydraulic-relevant first)
+| Standard | Cited | Current | Publisher URL | Action |
+|---|---|---|---|---|
+| ASME B1.2 (UN gauges) | 1983 (H28 + B1.2 rule) | B1.2-2025, "Gages and Gaging for Unified Inch Screw Threads (UN, UNR, and UNJ)" | https://www.asme.org/codes-standards/find-codes-standards/b1-2-gages-gaging-unified-inch-screw-threads | Re-verify X/W tables, setting-plug rules, ring minors. High priority (Thread masters v66–v68 are built on 1983). |
+| ASME B1.1 | 2019 tables (+2024 corrections, gap 11) | B1.1-2024 (pub. 2024-06-28) | https://www.asme.org/codes-standards/find-codes-standards/b1-1-unified-inch-screw-threads-un-unr-thread-form | Already known. Rows still labelled 2019; gap 11 stays open. |
+| ISO 965-1 | 2013 | ISO 965-1:2026 (Ed 5, 2026-04) | https://www.iso.org/standard/87889.html | Re-verify metric fundamental deviations / tolerances (Tables 1–5). |
+| ISO 965-2 | none | ISO 965-2:2024 (Ed 4) | https://committee.iso.org/standard/87890.html | Label rows :2024; spot-check limits. |
+| ISO 1179-2 (BSPP stud ends) | no edition (torques from DIN 3852-2) | ISO 1179-2:2022 (Ed 3) | https://committee.iso.org/standard/79702.html | Label; gap 6 now refers to the 2022 edition's qualification-torque table. |
+| ISO 4406 (cleanliness code) | 1999 (Petro-Canada table) | ISO 4406:2021 (Ed 4) | https://www.iso.org/standard/79716.html | Re-verify the 0–28 scale-number table. |
+| ISO 2768-1 | 1989 | Withdrawn → ISO 2768:2026 (Ed 2, 2026-11-09) | https://committee.iso.org/standard/85741.html | Re-verify the general-tolerance tables. Flag: the 2026 title changed (linear and angular sizes). |
+| ISO 2768-2 | 1989 | Withdrawn (95.99); replacement not named on the page (likely ISO 22081, unconfirmed) | https://www.iso.org/standard/7749.html | Flag: H/K/L geometric classes now stand on a withdrawn standard. |
+| ISO 16610-21 | none | 2025 (Ed 2) | https://committee.iso.org/standard/84786.html | Check the Gaussian filter wording. |
+| ISO 18203 (case depth) | "2022" (atlas) | ISO 18203:2026 (Ed 2); no 2022 ISO edition exists (previous was 2016) | https://www.iso.org/standard/89021.html | Flag: "2022" is likely a national-adoption year; re-verify. |
+| ASTM A354 | A354-17 values | A354-26 (2026-04-06) | https://store.astm.org/a0354-26.html | Already gap 2. |
+| ASTM A193/A193M | -23 | -26 | https://store.astm.org/a0193_a0193m-26.html | Re-verify rows. |
+| ASTM A194/A194M | -23 | -26 | https://store.astm.org/a0194_a0194m-26.html | Re-verify rows. |
+| ASTM A240/A240M | -25a | -26 | https://store.astm.org/a0240_a0240m-26.html | Re-verify rows. |
+| ASTM A479/A479M | -23 | -26 | (version list) https://store.astm.org/a0479_a0479m-11.html | Re-verify rows. |
+| ASTM A536 | -19 / -24 | -26a | (version list) https://store.astm.org/a0536-26.html | Re-verify the ductile-iron rows. |
+| ASTM A582/A582M | -21 | -22 | (version list) https://store.astm.org/a0582_a0582m-21.html | Re-verify Table 3 rows. |
+| ASTM A105/A105M | -05 text | -26 | https://store.astm.org/a0105_a0105m-26.html | Re-verify rows. |
+| ASTM A108 | -18 | -24 | https://store.astm.org/a0108-24.html | Re-verify rows. |
+| ASTM A29/A29M | -05 | -26 | (version list) https://store.astm.org/a0029_a0029m-20.html | Re-verify rows. |
+| ASTM A434/A434M | -18 | -24 | https://store.astm.org/a0434_a0434m-24.html | Re-verify the 30 rows. |
+| ASTM A311/A311M | -04(2015)/(2020) | -26 (new revision, not a reapproval) | (version list) https://store.astm.org/a0311_a0311m-04r15.html | Re-verify; this is a big block (≈150 cites). |
+| ASTM E18 | -22 | -25 | https://store.astm.org/e0018-25.html | Check any cited scale/test-force text. |
+| ASTM E140 | none | E140-26 | (version list) https://store.astm.org/e0140-12br19e01.html | Re-verify the hardness-conversion table (spc-tools). |
+| ASTM B148 | -18 values | -24 | https://store.astm.org/standards/b148 | Already gaps 3, 4. |
+| ASTM B152/B152M | -19 | -24 | https://store.astm.org/b0152_b0152m-24.html | Re-verify (typicals only). |
+| ASTM B841 (Zn-Ni) | -18(2024) | -26 (full revision) | https://store.astm.org/b0841-26.html | Re-verify the coating rows in both apps. |
+| SAE AMS 4855 | none | AMS4855H (2026-09-10) | https://saemobilus.sae.org/standards/ams4855h-leaded-red-brass-sand-centrifugal-castings-85cu-50sn-50pb-50zn-cast | Label. |
+| JIS G4051 | 2009 mill tables (2023 noted) | JIS G 4051:2026 (2026-05-20) | https://webdesk.jsa.or.jp/preview/pre_jis_g_04051_000_000_2026_j_ed10_ch.pdf | Update the note; re-verify if the limits changed. |
+| AWS D1.1/D1.1M | 2025 | 2025 + Amendment 1 | https://www.aws.org/standards-and-publications/codes-and-standards/d1-1/ | Check whether AMD1 touches Table 8.1 / Schedule rows used. |
+
+## B. Withdrawn / cancelled citations — flag (new scope if re-pointed; propose, don't add)
+| Standard | Cited | Status | Publisher URL | Action |
+|---|---|---|---|---|
+| SAE J514 (JIC) | none | Cancelled Nov 2024 (J514_202411). J514-1_202606 (37° flared, rev. 2026-06-22) exists; SAE does not state that it is the successor | https://saemobilus.sae.org/standards/j514_202411-hydraulic-tube-fittings | Flag: the JIC torque cite stands on a cancelled standard; also affects gap 7's "what would close it". |
+| SAE J518 (4-bolt flange) | none | Cancelled Mar 2013; split into J518/1_202303, J518/2_202312 (title only), J518/3_202108 | https://saemobilus.sae.org/standards/j518_201303 | Flag: re-point to J518/1-/2 (proposal). |
+| ISO 4288 | 1996 | Withdrawn → ISO 21920-3:2021 | https://www.iso.org/standard/2096.html | App already cites 21920-3; check that 4288 is labelled "withdrawn". |
+| ISO 1302 | 1978 | Withdrawn (2002 ed. withdrawn 2021) → ISO 21920-1:2021 | https://www.iso.org/standard/28089.html | Same check. |
+| ISO 3274 | none | Withdrawn → ISO 25178-601:2025 | https://www.iso.org/standard/1916.html | Label as withdrawn. |
+| DIN 20400 | none (two publishers) | DIN 20400:1951-03 withdrawn | https://www.din.de/de/wdc-beuth:din21:1676549 | Flag: label as withdrawn. No replacement named. |
+| ASME B1.15 | 1995 | Stabilized; content now in B1.1 | https://www.asme.org/codes-standards/find-codes-standards/b1-15-unified-inch-screw-threads-unj-thread-form-errata | Gap 10: B1.1-2024 is now the place to look for the large UNJ rows. |
+
+## C. Same text — relabel only
+| Standard | Cited | Current | URL |
+|---|---|---|---|
+| ASTM A449 | -14(2020) | -14(2026) | https://store.astm.org/a0449-14.html |
+| ASTM B733 | -22 | -22(2026) | https://store.astm.org/b0733-22.html |
+| ASTM B689 | -97 | -97(2023) | https://store.astm.org/b0689-97r18e01.html |
+| ASTM A48/A48M | none | -22(2026) | https://store.astm.org/a0048_a0048m-22.html |
+| ASME B1.20.1 | 2013 | 2013 (R2018) | https://www.asme.org/codes-standards/find-codes-standards/b1201-pipe-threads-general-purpose-inch |
+| ASME Y14.5 | 2018 | 2018 (R2024) | https://www.asme.org/codes-standards/find-codes-standards/y14-5-dimensioning-tolerancing |
+| SAE J404 | "year unconfirmed openly" (J404ED) | J404_200901 (JAN2009) | https://saemobilus.sae.org/standards/j404_200901-chemical-compositions-sae-alloy-steels |
+| SAE J403 | FEB2024 | J403_202402, now Stabilized | https://saemobilus.sae.org/standards/j403_202402-chemical-compositions-sae-carbon-steels |
+| SAE J524 | not verified | J524_202512, Stabilized | https://saemobilus.sae.org/standards/j524_202512-seamless-low-carbon-steel-tubing-annealed-bending-flaring |
+| SAE J525 | not verified | J525_202511 (status not read) | https://saemobilus.sae.org/standards/j525_201609 (revision panel) |
+| ASTM A681 | year unconfirmed | A681-24 | https://store.astm.org/a0681-24.html |
+| ASTM B26 / B108 | year unconfirmed | B26/B26M-25 · B108/B108M-25 | https://store.astm.org/b0108_b0108m-25.html |
+| ISO 228-1 | none | 2000 (confirmed 2022) | https://www.iso.org/standard/33777.html |
+| ASME stabilized, no edition cited | — | B1.20.3-1976 (R2023) · B1.20.5-1991 (R2024) · B1.5-1997 (R2024) · B1.8-1988 (R2021) · B1.13M-2005 (S2025) · B89.1.5-1998 (R2024) | asme.org pages for each |
+| DIN 513-1/-2/-3 | none | all 2020-12 | https://www.dinmedia.de/de/norm/din-513-3/318672953 |
+| SAE J1926-1/-2/-3 | none | 202301 / 202303 / 202305 | saemobilus.sae.org J1926 pages |
+| SAE J2244-4 · J1268 · J423 | none | 200712 · 201005 · 202305 (Stabilized) | saemobilus.sae.org |
+
+## D. Current — no action
+ISO 1502:1996 (confirmed 2021) · ISO 261:1998 (confirmed 2024) · ISO 1179-1:2013 · ISO 1179-3:2007 · ISO 1179-4:2007 (review closed
+2026-03, outcome not shown) · ISO 6149-1:2022, -2/-3:2006 · ISO 6162-2:2018 · ISO 7-1:1994 (confirmed 2026), 7-2:2000 · ISO 228-2:1987 ·
+ISO 286-1/-2:2010 · ISO 22081:2021 · ISO 18265:2013 · ISO 2903:2016 · ISO 2904:2020 · ISO 5855-1/-2/-3:1999 · ISO 14253-1:2017 ·
+ISO 6020-2/-3:2015 · ASME B1.9-1973 (R2025) · SAE J1453-1:2019, -2:2015 · SAE J429 MAY2014 · BS 84:2007 · BS 93:2008 ·
+GB/T 3934-2025 · DIN 3852-2:2014 · CSA G40.21-13 (R2023; CSA shows "an update is available", not identified) · JIS G3101:2024 ·
+ASTM A574-21, A276-25, A513-25, A514-22, A519-24a, A572-25, A36-19, A564-25, A668-23, B16-24, B209-21a, B221-21, B505-23, B633-23,
+B840-22, B499-09(2026) · AMS 2460B, AMS 2438F · MIL-DTL-5002F (document-center, not ASSIST) · MIL-PRF-8625F (latest dated 2020-11-23,
+"F Amd 2" per resellers; not ASSIST).
+Older cited rows to relabel only: A564-19a rows → -25 is current; A668 rows hold -14 values re-checked vs -23 (current).
+
+## E. Under revision — watch next month (no action yet)
+ISO 6162-1 (DIS approved for FDIS 2026-11-30) · ISO 8434-2 (FDIS) · ISO 2553 (DIS) · ISO 6020-1 (DIS) · ISO 8434-1, ISO 11926-1,
+ISO 21920-1, ISO 21920-3 (CD) · ISO 286-2 (systematic review) · ASTM B244 (WK99382).
+
+## F. UNCONFIRMED — search budget ran out; re-check next run
+ISO 898-1 (cited 2013, "confirmed 2025") · ISO 683-1/-2:2018 · ISO 683-3:2019 · ISO 4042 · ISO 6892-1 · ISO 6698:1981 · ISO 17209 ·
+ISO 5817 · ISO 9712 · ISO 2859-1 · ISO 9001:2015 (2026 revision status) · EN 10025-2:2019 · EN 755-2:2025 · EN 10305-1 · EN 573-3 ·
+EN 10204 · EN 10083-2/-3 and EN 10084 withdrawal (as the atlas records) · GB/T 3077-2015 · GB/T 700-2006 (resellers only show these) ·
+MIL-DTL-32502 · SAE AMS 2428A (resellers list AMS 2428 as nanocrystalline Co-P, which matches the app's pairing; SAE page not found) ·
+MIL-STD-1501 · MIL-STD-105E · MIL-STD-1916 (BASE 1996 + Notice 2, fallbacks only) · SAE AMS 2404K / 2406R / 6470R / 2759/8B, /9E,
+/10D (read from SAE revision panels, which lagged one letter on AMS 4855, so these may also be a letter behind; the app cites none of
+these by revision).
+
+## G. Gaps — newly public sources (GAPS.md not changed in this run)
+| Gap | Found | Could close? |
+|---|---|---|
+| Atlas 6 — C86300 (B505) | ASTM B505/B505M-23 free iTeh sample (https://cdn.standards.iteh.ai/samples/116329/90c18cbcc5bf4c5097df48d1e2531e58/ASTM-B505-B505M-23.pdf) × CDA UNS cast brasses (https://uns.copper.org/cast/brasses.php): Cu 60.0–66.0, Sn 0.20, Pb 0.20, Zn 22.0–28.0, Fe 2.0–4.0, Ni 1.0, Al 5.0–7.5, Mn 2.5–5.0 | Chemistry: yes, two sources agree (check the CDA column mapping by eye). Mechanicals (110 ksi / 62 ksi / 14 %): one source only. Adding C86300 is new scope, so it is proposed here, not added. |
+| Atlas 5 — 6061 Fe/Mn/Ti/others | Aluminum Association Teal Sheets rev. Aug 2018 (https://www.aluminum.org/sites/default/files/2021-11/TealSheet.pdf): Fe 0.7, Mn 0.15, Ti 0.15, others 0.05 each / 0.15 total | Half a pair. Second source not yet read (B209 sample is an older edition). |
+| SPC 7 — JIC -5 / -6 | Taipan "SAE J514" chart: -5 14–15 lb-ft, -6 18–20 lb-ft; Danfoss: -6 26 lb-ft, no -5 | No. **Conflict to record:** -6 is 18–20 (Taipan) vs 26 lb-ft (Danfoss). |
+| SPC 9 — BSPP plug torques | Gates VSCH Form E chart 02/2024: G1/4 30, G3/8 40, G1/2 80 … (units not stated, probably N·m) | Half a pair, units unconfirmed. |
+| Atlas 1 — MIL-DTL-32502 | DTIC ESTCP report AD1064242 gives test-protocol criteria (P 1–2 %, >530/850 VHN, ≥0.002 in, <20 nm). These are not spec limits | No. Harsh would need to download the free ASSIST/EverySpec PDF himself (blocked here). |
+| SPC 1, 2, 4, 6, 8, 10, 11; Atlas 2, 3, 4 | Previews are front matter only; no new public values | No. |
+
+## Flags for Satureday
+1. ASME B1.2-2025 is out. This is the edition behind all the UN gauge work, so it is the top re-verify item.
+2. ISO 965-1:2026 and ISO 2768:2026 are new editions of core tolerance tables in spc-tools.
+3. SAE J514 and J518 are cancelled. Re-pointing them to J514-1 or J518/1-/2 is new scope; please decide.
+4. ISO 18203 "2022" does not match any ISO edition; the current one is 2026.
+5. ASTM: 15 standards have newer editions. The biggest blocks are A311 (-26) and A434 (-24).
+6. Possible new scope: ISO 2903-2:2025 (Ed 1) now exists alongside ISO 2903:2016.
+7. Section F is unconfirmed; the next run should start there.
+
 # Note for Muse — Threads / Thread masters interface pass (2026-11-26, v68)
 
 No data changed. Interface only, after Harsh asked for the thread tools to be easier to understand.
