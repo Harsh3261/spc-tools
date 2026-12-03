@@ -1,3 +1,24 @@
+# Note for Muse — Edition labels after the 2026-12-02 watch (v69)
+
+Harsh asked to update the apps to the newly verified editions. What changed is labels only. No values changed, because the new
+editions could not be read here, and data rule 1 needs two sources per value. Every changed label says which edition the
+values come from and which edition is now current. Sources are the publisher pages listed in "Edition watch 2026-12-02" below.
+- Thread masters (UN): "ASME B1.2-1983 is current (reaffirmed 2017)" → now replaced by B1.2-2025; limits rest on the 1983 rules,
+  not yet re-verified. **Contradicts an earlier recorded reading (v64–v68 notes).**
+- General tolerances: "ISO 2768-1:1989 is still current" → withdrawn, replaced by ISO 2768:2026 (2026-11-09); 1989 values,
+  not yet re-verified. **Contradicts the 2026-11-21 reading.**
+- ISO 965-1 source line: ISO 965-1:2026 (Ed 5) current; 2013 values not yet re-verified.
+- ISO 4406:1999 scale → ISO 4406:2021 is current. ISO 6698:1981 (gauge cross-check) → withdrawn, 1989 current.
+- ISO 9001:2015 clause 7.1.5.2 → ISO 9001:2026 published; clause number not yet checked.
+- SAE J514 cancelled Nov 2024 (J514-1 covers 37° flared); SAE J518 cancelled 2013 (J518/1, J518/2). DIN 20400:1951 withdrawn.
+- BSPP torque cite: ISO 1179-2:2022 is the current edition. AWS D1.1:2025 Amendment 1 noted. Y14.5-2018 (R2024),
+  B1.20.1-2013 (R2018). MIL-STD-105E cancelled (comment only). Coatings topic mirror: B841-26 now current.
+GAPS: new #12 B1.2-2025, #13 ISO 965-1:2026, #14 ISO 2768:2026, #15 ISO 4406:2021, #16 ISO 6698:1989; #4, #6, #7, #9 updated
+(#7 now records the JIC -6 conflict: Taipan 18–20 vs Danfoss 26 lb-ft).
+Tests: all 16 *.test.js OK; e2e command, cross, formats, ncp, smoke, thsearch, ungauge OK; no page errors. sw.js → spc-tools-v69-edwatch.
+Flags for Satureday: B1.2-2025 and ISO 965-1:2026 are the two that could move gauge numbers. Please say whether Harsh can get either PDF.
+J514-1 / J518-1 / J518-2 re-pointing is new scope, so it is proposed here and not done.
+
 # Edition watch 2026-12-02
 
 Report only — no app data changed. First run of the monthly watch, so this is the baseline (no earlier watch to diff).
@@ -146,7 +167,7 @@ Still unconfirmed (next run):
 2. ISO 683-3:2022 has superseded the 2019 edition the atlas cites about 190 times; EN ISO 683-3:2022 is current. This is the top materials item.
 3. ISO 965-1:2026 and ISO 2768:2026 are new editions of core tolerance tables in spc-tools.
 4. SAE J514 and J518 are cancelled. Re-pointing them to J514-1 or J518/1-/2 is new scope; please decide.
-5. ISO 18203 "2022" does not match any ISO edition; the current one is 2026. ISO 6698:1981 is withdrawn (1989 is current). MIL-STD-105E is cancelled.
+5. ISO 18203: the atlas "EN ISO 18203:2022" is the EN adoption of ISO 18203:2016, so the label is correct; ISO 18203:2026 is now current (correction to the earlier version of this note). ISO 6698:1981 is withdrawn (1989 is current). MIL-STD-105E is cancelled.
 6. ASTM: 15 standards have newer editions. The biggest blocks are A311 (-26) and A434 (-24).
 7. New editions without row impact yet: ISO 9001:2026, ISO 2859-1:2026, EN 573-3:2026, ISO 5817:2023, ISO 4042 Amd 1:2026.
 8. Possible new scope: ISO 2903-2:2025 (Ed 1) now exists alongside ISO 2903:2016.

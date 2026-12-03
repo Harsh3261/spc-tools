@@ -6,13 +6,19 @@ Each gap: what is missing · why it is open · what would close it. Close by pai
 |---|-----|----------|---------------------|
 | 1 | ISO 1502 metric setting-plug major / minor diameters; TS / ZS major tolerances; TZ minor formula (to verify) | ISO 1502 Table 10 read only from garbled GB/T 3934 copies | ISO 1502:1996 PDF (Harsh's licensed copy), or a gauge maker's metric setting-plug chart |
 | 2 | ISO 1502 flank-angle tolerances for masters | Same | ISO 1502 PDF |
-| 4 | Tolerance class of the plain check plugs for thread-ring minor diameters | Only NBS H28 par. 4.7.2 states it (Z); Machinery's Handbook names the plug but not its class. Ring minor limits themselves are now in (two sources) | ASME B1.2-1983 (R2017) Table 7 / par. 6.x |
-| 6 | ISO 1179-2 Table 5 qualification torques | Standard not readable | ISO 1179-2 PDF |
-| 7 | JIC -5 / -6 assembly torque | Only one source agrees | SAE J514 / ISO 8434-2 PDF, or two maker charts |
+| 4 | Tolerance class of the plain check plugs for thread-ring minor diameters | Only NBS H28 par. 4.7.2 states it (Z); Machinery's Handbook names the plug but not its class. Ring minor limits themselves are now in (two sources) | ASME B1.2-2025 (replaces 1983) Table 7 / par. 6.x |
+| 6 | ISO 1179-2 Table 5 qualification torques | Standard not readable | ISO 1179-2:2022 PDF (Ed 3, current) |
+| 7 | JIC -5 / -6 assembly torque | Only one source agrees. 2026-12-02: Taipan ("SAE J514") gives -5 14–15 / -6 18–20 lb-ft; Danfoss gives -6 26 lb-ft, no -5 — conflict on -6, recorded not resolved | ISO 8434-2 (FDIS for Ed 3, 2026) or SAE J514-1:2026 (J514 cancelled Nov 2024), or two agreeing maker charts |
 | 8 | ORB (SAE J1926 / ISO 11926) plug torques | One source | SAE J1926-3 PDF or two maker charts |
-| 9 | BSPP plug torques | One source | ISO 1179-4 PDF or two maker charts |
+| 9 | BSPP plug torques | One source. 2026-12-02: Gates VSCH Form E chart (02/2024) gives one more set, units not stated | ISO 1179-4 PDF or a second maker chart that agrees with Gates and states units |
 | 10 | 15 large UNJ 2A/2B rows | Not in readable B1.15 / B1.1-2024 extracts | ASME B1.15 PDF |
 | 11 | Six unnamed B1.1-2024 2A min-PD corrections | Redline not public | ASME B1.1-2024 PDF |
+
+| 12 | Thread-master UN gauge limits (X, W, setting-plug rules, ring minors) rest on ASME B1.2-1983 | ASME B1.2-2025 published (asme.org, edition watch 2026-12-02); not readable here | ASME B1.2-2025 PDF, checked against the stored limits |
+| 13 | ISO 965-1 Tables 1–5 are from the 2013 edition | ISO 965-1:2026 (Ed 5) published 2026-04 | ISO 965-1:2026 preview / PDF + one reproduction |
+| 14 | General tolerances (ISO 2768-1 Tables 1–3) are from the 1989 edition | ISO 2768:2026 (Ed 2) replaced ISO 2768-1 on 2026-11-09 | ISO 2768:2026 preview / PDF + one reproduction |
+| 15 | ISO 4406 scale numbers are from the 1999 table | ISO 4406:2021 (Ed 4) is current | ISO 4406:2021 preview + one reproduction |
+| 16 | Metric gauge cross-check uses ISO 6698:1981 Table 4 | 1981 withdrawn; ISO 6698:1989 (Ed 2) is current | ISO 6698:1989 Table 4 |
 
 Permanently blank: DIN 405 (dropped).
 
