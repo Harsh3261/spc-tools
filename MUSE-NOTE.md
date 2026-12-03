@@ -5,7 +5,21 @@ Scope: every standard cited in spc-tools and materials-atlas index.html (data-bl
 cite lines). Status read from the publisher's page (store.astm.org, asme.org, iso.org / committee.iso.org, saemobilus.sae.org,
 aws.org, knowledge.bsigroup.com, dinmedia.de / din.de, openstd.samr.gov.cn, webdesk.jsa.or.jp, csagroup.org).
 ASSIST could not be reached from here; MIL rows use the fallback named in the row.
-Limit hit: this run's web-search budget ran out. Rows marked UNCONFIRMED were not checked. They are not guesses. Carry them to the next run.
+The first pass hit the web-search limit. A follow-up pass the same day checked those rows: new editions it found are in
+A2 below, and everything else it found (current, withdrawn, still unconfirmed) is in section F.
+
+## A2. New editions found in the follow-up pass — re-verify rows
+| Standard | Cited | Current | Publisher URL | Action |
+|---|---|---|---|---|
+| ISO 683-3 / EN ISO 683-3 (case-hardening steels) | EN ISO 683-3:2019 (≈190 atlas cites) | ISO 683-3:2022 (Ed 4). ISO 683-3:2019 withdrawn 2022-01-21. DIN EN ISO 683-3:2022-06 current, replaces the 2019-04 edition. A DAmd 1 to the 2022 edition is in development | https://www.iso.org/standard/78216.html · https://www.iso.org/standard/76389.html · https://www.dinmedia.de/en/standard/din-en-iso-683-3/346589543 | Re-verify the case-hardening chemistry rows. High priority: this is the biggest single block in the atlas (wave-4 rows). |
+| EN 573-3 (aluminium chemistry) | no year (atlas checker and EN 755-2 rows) | BS EN 573-3:2026 (pub. 2026-03-31; "Current, Under Review"); DIN EN 573-3:2026-05 replaces 2024-03 | https://knowledge.bsigroup.com/products/aluminium-and-aluminium-alloys-chemical-composition-and-form-of-wrought-products-chemical-composition-and-form-of-products-6 | Label :2026 and spot-check the 6061 / 6082 limits. |
+| ISO 9001 | 2015, clause 7.1.5.2 (gauge calibration text, spc-tools) | ISO 9001:2026 (Ed 6, published 2026-09-16). The 9001:2015 page shows no withdrawal yet | https://www.iso.org/standard/9001 | Check that the clause number still holds in the 2026 edition before relabelling. |
+| ISO 2859-1 | not cited (the app uses a Z1.4 / MIL-STD-105E table) | ISO 2859-1:2026 (Ed 3, 2026-01); replaces the 1999 edition and its amendments | https://www.iso.org/standard/2859-1 | No action unless the AQL tool should cite ISO. |
+| ISO 6698 (bicycle freewheel threads; check of the ring/plug tables) | 1981 | 1981 withdrawn; ISO 6698:1989 (Ed 2) current, confirmed 2018 | https://www.iso.org/standard/13134.html | Relabel and re-verify against the 1989 Table 4. Flag: the cross-check rests on a withdrawn edition. |
+| ISO 5817 (weld imperfection levels) | no edition | ISO 5817:2023 (Ed 4); 2014 withdrawn | https://www.iso.org/standard/80209.html | Label :2023; check any level-B/C/D rows quoted. |
+| ISO 4042 | no edition | ISO 4042:2022 + Amd 1:2026 (2026-04-01) | https://www.iso.org/standard/91743.html | Label; check whether Amd 1 touches anything quoted. |
+| MIL-STD-1501 (low-embrittlement chrome) | no revision | MIL-STD-1501G, 2022-12-22, "active, most current" (GlobalSpec, not ASSIST) | https://standards.globalspec.com/std/14605633/mil-std-1501g | Label G. |
+| MIL-STD-105E | used as the AQL table source (with Z1.4) | Cancelled. The notice says "Future acquisitions see MIL-STD-1916" (ANSI WebStore; cancellation date not shown) | https://webstore.ansi.org/standards/dod/milstd105enot | Flag: label it as cancelled; Z1.4 stays the live source. |
 Actions: none = cited edition is current · relabel = same text, new reapproval or confirmation year · re-verify rows =
 new technical edition; check the values before changing any label (CLAUDE.md data rule 2) · flag = for Satureday to decide.
 
@@ -90,14 +104,32 @@ Older cited rows to relabel only: A564-19a rows → -25 is current; A668 rows ho
 ISO 6162-1 (DIS approved for FDIS 2026-11-30) · ISO 8434-2 (FDIS) · ISO 2553 (DIS) · ISO 6020-1 (DIS) · ISO 8434-1, ISO 11926-1,
 ISO 21920-1, ISO 21920-3 (CD) · ISO 286-2 (systematic review) · ASTM B244 (WK99382).
 
-## F. UNCONFIRMED — search budget ran out; re-check next run
-ISO 898-1 (cited 2013, "confirmed 2025") · ISO 683-1/-2:2018 · ISO 683-3:2019 · ISO 4042 · ISO 6892-1 · ISO 6698:1981 · ISO 17209 ·
-ISO 5817 · ISO 9712 · ISO 2859-1 · ISO 9001:2015 (2026 revision status) · EN 10025-2:2019 · EN 755-2:2025 · EN 10305-1 · EN 573-3 ·
-EN 10204 · EN 10083-2/-3 and EN 10084 withdrawal (as the atlas records) · GB/T 3077-2015 · GB/T 700-2006 (resellers only show these) ·
-MIL-DTL-32502 · SAE AMS 2428A (resellers list AMS 2428 as nanocrystalline Co-P, which matches the app's pairing; SAE page not found) ·
-MIL-STD-1501 · MIL-STD-105E · MIL-STD-1916 (BASE 1996 + Notice 2, fallbacks only) · SAE AMS 2404K / 2406R / 6470R / 2759/8B, /9E,
-/10D (read from SAE revision panels, which lagged one letter on AMS 4855, so these may also be a letter behind; the app cites none of
-these by revision).
+## F. Follow-up pass (same day) — results for the rows the first pass could not check
+Current, no action:
+- ISO 898-1:2013 (Ed 5), confirmed 2025. Stage 90.92 "to be revised", and an ISO/WD 898-1 exists. Watch it. https://www.iso.org/standard/60610.html
+- ISO 683-2:2016 (Ed 2), confirmed 2021. https://www.iso.org/standard/70643.html
+- ISO 683-1:2016 is the latest edition listed on iso.org, but its page would not load, so its status is unconfirmed.
+- The "EN ISO 683-1/-2:2018" labels are the EN adoption year of the ISO 2016 texts, so they are consistent.
+- EN 10083-2:2006 is withdrawn, replaced by DIN EN ISO 683-1:2018-09.
+- EN 10084:2008 is withdrawn, replaced by DIN EN ISO 683-3:2018-09. Both match the atlas notes (dinmedia.de). EN 10083-3 was not opened.
+- ISO 6892-1:2019 (Ed 3), confirmed 2025. https://www.iso.org/standard/78322.html
+- ISO 9712:2021 (Ed 5). https://www.iso.org/standard/75614.html
+- ISO/TR 17209:2013, confirmed 2019. https://www.iso.org/standard/51298.html
+- EN 10025-2:2019 (BSI, DIN Media). https://knowledge.bsigroup.com/products/hot-rolled-products-of-structural-steels-technical-delivery-conditions-for-non-alloy-structural-steels-1
+- EN 755-2:2025 (BSI; DIN EN 755-2:2025-09).
+- EN 10305-1:2016 (BSI, DIN Media). The atlas label "edition unconfirmed openly" can now read :2016.
+- EN 10204:2004 (BSI).
+- GB/T 3077-2015, status 现行 (current), in force from 2016-11-01. https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=78606D953D9BCAE203395F3FDF2991C6
+- MIL-DTL-32502: base document 2014-07-14, "active, most current" (GlobalSpec). There is also a 2019-04-26 history entry; resellers list it as Notice 1 (validation), not a new revision.
+- SAE AMS 2428A (Plating, Cobalt-Phosphorus, Nanocrystalline), revised 2021-12. No newer revision is shown (saemobilus.sae.org/content/AMS2428A/). The citation is correct: it is the AMS pair for MIL-DTL-32502, as gap 1 says.
+
+Still unconfirmed (next run):
+- GB/T 700-2006: SAMR shows that 2006 replaced 1988, but the 2006 page itself was not opened.
+- ISO 683-1:2016: its page failed to load.
+- EN 10083-3: its page was not opened.
+- SAE AMS 2404K / 2406R / 6470R / 2759/8B, /9E, /10D: these come from revision panels, and on AMS 4855 a panel lagged one letter behind. The app cites none of these by revision.
+- CSA G40.21: the page says "an update is available", but the update was not identified.
+- JIS G3101: whether anything newer than 2024 exists is unconfirmed.
 
 ## G. Gaps — newly public sources (GAPS.md not changed in this run)
 | Gap | Found | Could close? |
@@ -110,13 +142,14 @@ these by revision).
 | SPC 1, 2, 4, 6, 8, 10, 11; Atlas 2, 3, 4 | Previews are front matter only; no new public values | No. |
 
 ## Flags for Satureday
-1. ASME B1.2-2025 is out. This is the edition behind all the UN gauge work, so it is the top re-verify item.
-2. ISO 965-1:2026 and ISO 2768:2026 are new editions of core tolerance tables in spc-tools.
-3. SAE J514 and J518 are cancelled. Re-pointing them to J514-1 or J518/1-/2 is new scope; please decide.
-4. ISO 18203 "2022" does not match any ISO edition; the current one is 2026.
-5. ASTM: 15 standards have newer editions. The biggest blocks are A311 (-26) and A434 (-24).
-6. Possible new scope: ISO 2903-2:2025 (Ed 1) now exists alongside ISO 2903:2016.
-7. Section F is unconfirmed; the next run should start there.
+1. ASME B1.2-2025 is out. It is the edition behind all the UN gauge work, so it is the top re-verify item.
+2. ISO 683-3:2022 has superseded the 2019 edition the atlas cites about 190 times; EN ISO 683-3:2022 is current. This is the top materials item.
+3. ISO 965-1:2026 and ISO 2768:2026 are new editions of core tolerance tables in spc-tools.
+4. SAE J514 and J518 are cancelled. Re-pointing them to J514-1 or J518/1-/2 is new scope; please decide.
+5. ISO 18203 "2022" does not match any ISO edition; the current one is 2026. ISO 6698:1981 is withdrawn (1989 is current). MIL-STD-105E is cancelled.
+6. ASTM: 15 standards have newer editions. The biggest blocks are A311 (-26) and A434 (-24).
+7. New editions without row impact yet: ISO 9001:2026, ISO 2859-1:2026, EN 573-3:2026, ISO 5817:2023, ISO 4042 Amd 1:2026.
+8. Possible new scope: ISO 2903-2:2025 (Ed 1) now exists alongside ISO 2903:2016.
 
 # Note for Muse — Threads / Thread masters interface pass (2026-11-26, v68)
 
