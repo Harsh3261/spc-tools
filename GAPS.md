@@ -15,9 +15,9 @@ Each gap: what is missing · why it is open · what would close it. Close by pai
 | 11 | Six unnamed B1.1-2024 2A min-PD corrections | Redline not public | ASME B1.1-2024 PDF |
 
 | 12 | Thread-master UN gauge limits (X, W, setting-plug rules, ring minors) rest on ASME B1.2-1983 | ASME B1.2-2025 published (asme.org, edition watch 2026-12-02); not readable here | ASME B1.2-2025 PDF, checked against the stored limits |
-| 13 | ISO 965-1 Tables 1–5 are from the 2013 edition | ISO 965-1:2026 (Ed 5) published 2026-04 | ISO 965-1:2026 preview / PDF + one reproduction |
-| 14 | General tolerances (ISO 2768-1 Tables 1–3) are from the 1989 edition | ISO 2768:2026 (Ed 2) replaced ISO 2768-1 on 2026-11-09 | ISO 2768:2026 preview / PDF + one reproduction |
-| 15 | ISO 4406 scale numbers are from the 1999 table | ISO 4406:2021 (Ed 4) is current | ISO 4406:2021 preview + one reproduction |
+| 13 | ISO 965-1 Tables 1–5 are from the 2013 edition | ISO 965-1:2026 (Ed 5) published 2026-04. Foreword lists only additions (special tolerances, coated threads, Annex B, Td3), no table change; cells not compared | ISO 965-1:2026 preview / PDF + one reproduction |
+| 14 | General tolerances (ISO 2768-1 Tables 1–3) are from the 1989 edition | ISO 2768:2026 (Ed 2) replaced ISO 2768-1 on 2026-11-09. FDIS Foreword: broken-edge limits removed, scope linear and angular sizes only; tables not seen | ISO 2768:2026 preview / PDF + one reproduction |
+| 15 | ISO 4406 scale numbers: 2021 table not seen | App table matches ISO 4406:2017 Table 1 cell for cell (iTeh sample, 2026-12-09); the 2021 Foreword lists only the PCM change | ISO 4406:2021 preview + one reproduction |
 | 16 | Metric gauge cross-check uses ISO 6698:1981 Table 4 | 1981 withdrawn; ISO 6698:1989 (Ed 2) is current | ISO 6698:1989 Table 4 |
 
 Permanently blank: DIN 405 (dropped).
