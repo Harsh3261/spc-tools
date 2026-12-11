@@ -1,3 +1,38 @@
+# Note for Muse — Workbench chart builder (2026-12-11, v72)
+
+Harsh's example: a non-conformance sheet with department, reason, cost, pieces saved and pieces scrapped; exclude some
+reasons or departments and their cost, then chart cost as a Pareto with a line for all pieces found (saved + scrapped),
+"just like Excel". Feature only; no reference data was added or changed, so the two-source rule does not apply.
+- New column from a formula: Excel-style, column names in [ ], + − × ÷ (also x and ÷) and brackets, e.g.
+  [Saved qty] + [Scrap qty]. Tap a column chip to insert it. Own parser, no eval. Blank cells count as 0 (per formula,
+  can be unticked). Text cells and divide-by-0 are not worked out: the row is left blank and listed by sheet row. A later
+  formula that reads a cell an earlier one could not work out is also not worked out (never read as 0). Results rounded
+  to 12 significant digits (0.1 + 0.2 = 0.3). Formula columns can be filtered, grouped and exported like any other.
+- Up to 4 measures per group (total, average or row count of any number column), each drawn as bars or a line, on the
+  left or right axis. Measure 1 unchanged (same controls), extra measures add table and Excel columns.
+- New chart type "Excel-style chart" (now the default): vertical columns and lines on one category axis; order largest
+  first (by measure 1), A to Z or sheet order; optional cumulative % line of measure 1 (refused for averages, for
+  values at or below 0, and for orders other than largest first). "All others" folds the rest: totals and counts add;
+  an average is the average of all their rows, never an average of averages. Top 5 added to "Bars shown".
+- Series colours in fixed order by measure number (blue, aqua, violet, yellow; dark and print steps), checked with the
+  dataviz palette validator. The cumulative line is dashed grey. A legend names each measure and its axis; values sit in
+  tooltips and the summary table.
+- Excel download: a new "Chart" sheet holds the plotted rows in chart order and a native Excel chart (DrawingML: clustered
+  columns, lines, second axis on the right) built on those cells, so it opens in Excel with the chart drawn. Also added for
+  the Pareto and bar charts. When the right axis holds a measure, the cumulative % stays a column and the Steps sheet says
+  it is not drawn in the Excel chart. Summary sheet gains the extra measures; Steps record formulas, measures and chart.
+Tests: tests/wb.test.js now 94 checks (formula parsing and maths, multi-measure totals, All others, cumulative %, axis
+ticks, native chart read back with zipfile + openpyxl), all hand-worked. New tests/wbchart.e2e.js (25 checks at phone width)
+against tests/wbnc-fixture.xlsx, a made-up NCR register whose totals are computed independently with pandas in
+make_wbnc_fixture.py. wb.e2e.js updated for the new Chart sheet. Excel chart also opened in LibreOffice and looked at.
+All *.test.js and e2e OK (cross.e2e.js still needs the Materials Atlas repo beside this one). No page errors.
+sw.js → spc-tools-v72-chartbuilder.
+Flags for Satureday:
+- The right axis is a second scale, as in Excel. Values are always in the table, but a reader can compare bar and line
+  heights that are on different scales; the legend says which axis each measure uses.
+- Still to build (Harsh asked for all): group by month/week from a date column, stacked bars from the split column,
+  saved recipes for next month's export, and statistics tests (ANOVA, chi-square, regression) checked against NIST StRD.
+
 # Note for Muse — Data workbench (2026-12-10, v71)
 
 New tool in the Analyse group: **Data workbench** (#tool-wb). Harsh asked for Minitab-style work on an imported sheet:

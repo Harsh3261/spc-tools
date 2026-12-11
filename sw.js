@@ -1,4 +1,4 @@
-const CACHE = "spc-tools-v71-workbench";
+const CACHE = "spc-tools-v72-chartbuilder";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

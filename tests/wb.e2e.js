@@ -89,7 +89,7 @@ print(json.dumps({"sheets": wb.sheetnames, "n": len(rows) - 1, "head": list(rows
   if (py.status) { fail++; console.log("FAIL read-back", py.stderr); }
   else {
     const x = JSON.parse(py.stdout);
-    ok(x.sheets.join() === "Rows kept,Summary,Cross-tab,Steps", "four sheets", x.sheets);
+    ok(x.sheets.join() === "Rows kept,Summary,Cross-tab,Chart,Steps", "five sheets (Chart added for the Pareto)", x.sheets);
     ok(x.n === EXP.kept_rows && x.head.join() === "Sheet row,Date,Department,Reason code,Part,Qty,Cost", "kept rows with their sheet row number", [x.n, x.head]);
     ok(!x.codes.includes("RC-04") && !x.codes.includes("RC-11"), "excluded rows not in the file");
     ok(x.firstdate === "2026-10-01", "dates stay dates in Excel", x.firstdate);

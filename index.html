@@ -126,6 +126,8 @@
         --centre:#96989B; --grid:#2A2D30; --raised:#25282B;
         --amber-ink:#FFC2A0; --red-ink:#FFB3B8; --green-ink:#93EBC0;
         --spec:#B48EFF;
+        /* workbench chart series, fixed order (validated: dataviz validator, dark surface) */
+        --s1:#338ced; --s2:#00a888; --s3:#9887ef; --s4:#d28e05;
         --mono:"IBM Plex Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
         --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
         --ease:cubic-bezier(.25,.8,.25,1);
@@ -558,6 +560,7 @@
         :root{
           color-scheme:light;
           --bg:#ffffff; --bg2:#ffffff; --panel:#ffffff; --panel2:#f3f5f7;
+          --s1:#257de0; --s2:#00b894; --s3:#6a4ce2; --s4:#f2a600;
           --line:#9aa9b5; --line-soft:#c9d3db;
           --ink:#111a22; --ink-dim:#36495a; --ink-faint:#55687a;
           --data:#33373D; --cyan:#33373D; --cyan-dim:#33373D; --on-accent:#ffffff;
@@ -773,6 +776,15 @@
       .wbgrid td.n{text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums}
       .wbgrid tr.wbtot td{font-weight:700; border-top:1px solid var(--line)}
       .wbchips{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+      .qcchart .wbs1{fill:var(--s1); stroke:var(--s1)} .qcchart .wbs2{fill:var(--s2); stroke:var(--s2)} .qcchart .wbs3{fill:var(--s3); stroke:var(--s3)} .qcchart .wbs4{fill:var(--s4); stroke:var(--s4)}
+      .qcchart .wbbar{stroke:none} .qcchart .wbline{fill:none; stroke-width:2; stroke-linejoin:round} .qcchart .wbpt{stroke:var(--panel); stroke-width:2}
+      .qcchart .wbcum{fill:none; stroke:var(--ink-dim); stroke-width:2; stroke-dasharray:6 4} .qcchart .wbcumpt{fill:var(--ink-dim); stroke:var(--panel); stroke-width:2}
+      .qcchart .wbgrid0{stroke:var(--grid); stroke-width:1} .qcchart .wbbase{stroke:var(--line); stroke-width:1} .qcchart .wbhit{fill:transparent}
+      .wblegend{display:flex; flex-wrap:wrap; gap:6px 14px; margin:6px 0; font-size:13.5px; color:var(--ink)}
+      .wblegend span{display:inline-flex; align-items:center; gap:6px} .wblegend i{display:inline-block; width:14px; height:10px; border-radius:2px}
+      .wblegend i.ln{height:3px; border-radius:2px} .wblegend i.cum{height:0; border-top:2px dashed var(--ink-dim); background:none}
+      .wbmeas{padding:8px 0; border-bottom:1px dashed var(--line-soft)} .wbmeas h4{margin:4px 0; font-size:14px; color:var(--ink-dim); display:flex; align-items:center; gap:8px}
+      .wbmeas h4 button{margin-left:auto}
       .wbchip{min-height:44px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg2); color:var(--ink); font:inherit; font-size:14px; text-align:left; cursor:pointer}
       .wbchip .small{display:block; font-size:12px}
       .wbchip.on{border-color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset}
@@ -2391,7 +2403,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       <section class="tool" id="tool-wb" role="tabpanel" aria-labelledby="tabbtn-wb">
         <div class="card">
           <h2>Data workbench</h2>
-          <p class="guru">Import a spreadsheet, keep or exclude rows by their values, total a column by group (for example cost by department), then chart it or save the result as a new Excel file. It works by plain matching of text and numbers, with no AI, and everything stays on this device.</p>
+          <p class="guru">Import a spreadsheet, keep or exclude rows by their values, add columns from Excel-style formulas, total several columns by group (for example cost and pieces by reason), then build a chart with bars, lines and a Pareto line, or save it all as a new Excel file with the chart already in it. It works by plain matching of text and numbers, with no AI, and everything stays on this device.</p>
           <label class="flabel" for="wbFile">Import Excel (.xlsx) or CSV</label>
           <input type="file" id="wbFile" accept=".xlsx,.csv,.txt,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
           <details class="lesson"><summary>…or paste a table copied from Excel</summary>
@@ -2424,23 +2436,47 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             <p class="small" id="wbGridNote"></p>
             <div class="wbgrid" id="wbGrid"></div>
 
+            <h3>New column from a formula</h3>
+            <p class="small">Works like an Excel formula, with column names in square brackets. For example <b>[Saved qty] + [Scrap qty]</b> gives every piece found, saved or scrapped. Use + − × ÷ and brackets. Tap a column name below to put it in the formula.</p>
+            <div class="row2">
+              <div><label class="flabel" for="wbCName">New column name</label><input type="text" id="wbCName" class="biginput" placeholder="e.g. Total pieces" autocomplete="off" spellcheck="false"></div>
+              <div><label class="flabel" for="wbCF">Formula</label><input type="text" id="wbCF" class="biginput" placeholder="[Saved qty] + [Scrap qty]" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
+            </div>
+            <div id="wbCIns" class="wbchips"></div>
+            <label class="ncpcheck"><input type="checkbox" id="wbCZero" checked> Count blank cells as 0 (untick: a row with a blank cell gets a blank result)</label>
+            <div class="btnrow"><button type="button" class="act" id="wbCAdd">Add column</button></div>
+            <div id="wbCList"></div>
+
             <h3>Summarize</h3>
             <div class="row2">
               <div><label class="flabel" for="wbG1">Group by</label><select id="wbG1" class="biginput"></select></div>
               <div><label class="flabel" for="wbG2">Split each group by (optional)</label><select id="wbG2" class="biginput"></select></div>
             </div>
+            <div class="wbmeas"><h4>Measure 1</h4>
             <div class="row2">
               <div><label class="flabel" for="wbVal">Value</label><select id="wbVal" class="biginput"></select></div>
               <div><label class="flabel" for="wbHow">Combine the values as</label><select id="wbHow" class="biginput"><option value="sum">Total (sum)</option><option value="mean">Average</option></select></div>
             </div>
+            <div class="row2 wbcombo">
+              <div><label class="flabel" for="wbShow1">Draw as</label><select id="wbShow1" class="biginput"><option value="bar">Bars</option><option value="line">Line</option></select></div>
+              <div><label class="flabel" for="wbAxis1">Scale</label><select id="wbAxis1" class="biginput"><option value="L">Left axis</option><option value="R">Right axis</option></select></div>
+            </div></div>
+            <div id="wbMore"></div>
+            <div class="btnrow"><button type="button" class="ghost" id="wbAddM">Add another measure</button></div>
             <div class="row2">
               <div><label class="flabel" for="wbChart">Chart</label><select id="wbChart" class="biginput">
+                <option value="combo">Excel-style chart: every measure as bars or a line</option>
                 <option value="pareto">Pareto (largest first, cumulative %)</option>
                 <option value="bar">Bar chart, largest first</option>
                 <option value="az">Bar chart, A to Z</option>
                 <option value="none">No chart</option></select></div>
-              <div><label class="flabel" for="wbMax">Bars shown</label><select id="wbMax" class="biginput"><option value="10">Top 10, then "All others"</option><option value="15" selected>Top 15, then "All others"</option><option value="25">Top 25, then "All others"</option><option value="1000">All</option></select></div>
+              <div><label class="flabel" for="wbMax">Bars shown</label><select id="wbMax" class="biginput"><option value="5">Top 5, then "All others"</option><option value="10">Top 10, then "All others"</option><option value="15" selected>Top 15, then "All others"</option><option value="25">Top 25, then "All others"</option><option value="1000">All</option></select></div>
             </div>
+            <div class="row2 wbcombo">
+              <div><label class="flabel" for="wbOrder">Order of the groups</label><select id="wbOrder" class="biginput"><option value="desc">Largest first, by measure 1 (Pareto order)</option><option value="az">A to Z</option><option value="sheet">As they first appear in the sheet</option></select></div>
+              <div><label class="flabel" for="wbTitle">Chart title (optional)</label><input type="text" id="wbTitle" class="biginput" placeholder="Made from the measures if blank" autocomplete="off"></div>
+            </div>
+            <label class="ncpcheck wbcombo"><input type="checkbox" id="wbCum"> Add a cumulative % line for measure 1 (makes it a Pareto)</label>
             <div class="btnrow"><button type="button" class="act" id="wbGo">Build summary</button></div>
           </div>
 
@@ -5883,13 +5919,53 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           while(used[s.toLowerCase()]){ var suf = " (" + (k++) + ")"; s = base.slice(0, 31 - suf.length) + suf; }
           used[s.toLowerCase()] = 1; return s;
         }
+        /* ---------- a native Excel chart (DrawingML) for the xlsx writer ----------
+           spec: { title, catCol, series: [{ col, kind: "bar" | "line", axis: "L" | "R", color: "RRGGBB", pct }],
+           yTitle, y2Title }. The data are rows 2..n of the sheet the chart sits on; caches are
+           filled so the chart shows even before Excel recalculates. Bars are clustered columns;
+           lines on axis "R" use a second value axis on the right. */
+        function chartXml(sheet, rows, spec){
+          var q = "'" + sheet.replace(/'/g, "''") + "'", n = rows.length - 1, C = 'http://schemas.openxmlformats.org/drawingml/2006/chart';
+          function ref(col, a, b){ return q + "!$" + letter(col) + "$" + a + (b ? ":$" + letter(col) + "$" + b : ""); }
+          function strCache(vals){ return '<c:strCache><c:ptCount val="' + vals.length + '"/>' + vals.map(function(v, i){ return '<c:pt idx="' + i + '"><c:v>' + xesc(v) + '</c:v></c:pt>'; }).join("") + '</c:strCache>'; }
+          function cellNum(v){ return v && typeof v === "object" ? v.f : typeof v === "number" ? v : plainNumber(str(v)); }
+          var cats = rows.slice(1).map(function(r){ return str(r[spec.catCol]); });
+          function ser(s, i){
+            var vals = rows.slice(1).map(function(r){ return cellNum(r[s.col]); });
+            var fill = '<a:solidFill><a:srgbClr val="' + s.color + '"/></a:solidFill>';
+            var x = '<c:ser><c:idx val="' + i + '"/><c:order val="' + i + '"/><c:tx><c:strRef><c:f>' + xesc(ref(s.col, 1)) + '</c:f>' + strCache([str(rows[0][s.col])]) + '</c:strRef></c:tx>';
+            x += s.kind === "bar" ? '<c:spPr>' + fill + '</c:spPr><c:invertIfNegative val="0"/>'
+                                  : '<c:spPr><a:ln w="28575" cap="rnd">' + fill + (s.dash ? '<a:prstDash val="dash"/>' : '') + '<a:round/></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="6"/><c:spPr>' + fill + '</c:spPr></c:marker>';
+            x += '<c:cat><c:strRef><c:f>' + xesc(ref(spec.catCol, 2, n + 1)) + '</c:f>' + strCache(cats) + '</c:strRef></c:cat>';
+            x += '<c:val><c:numRef><c:f>' + xesc(ref(s.col, 2, n + 1)) + '</c:f><c:numCache><c:formatCode>' + (s.pct ? '0%' : 'General') + '</c:formatCode><c:ptCount val="' + n + '"/>' +
+                 vals.map(function(v, k){ return v === null || v === undefined ? '' : '<c:pt idx="' + k + '"><c:v>' + v + '</c:v></c:pt>'; }).join("") + '</c:numCache></c:numRef></c:val>';
+            return x + (s.kind === "line" ? '<c:smooth val="0"/>' : '') + '</c:ser>';
+          }
+          var idx = 0, bars = "", linesL = "", linesR = "", hasR = false;
+          spec.series.forEach(function(s){ var x = ser(s, idx++); if(s.kind === "bar") bars += x; else if(s.axis === "R"){ linesR += x; hasR = true; } else linesL += x; });
+          function title(t, rot){ return '<c:title><c:tx><c:rich><a:bodyPr' + (rot ? ' rot="-5400000" vert="horz"' : '') + '/><a:p><a:pPr><a:defRPr b="0"/></a:pPr><a:r><a:rPr b="0"/><a:t>' + xesc(t) + '</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>'; }
+          function catAx(id, cross, del){ return '<c:catAx><c:axId val="' + id + '"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="' + (del ? 1 : 0) + '"/><c:axPos val="b"/><c:numFmt formatCode="General" sourceLinked="1"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="' + cross + '"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>'; }
+          function valAx(id, cross, pos, t, pct){ return '<c:valAx><c:axId val="' + id + '"/><c:scaling><c:orientation val="minMax"/>' + (pct ? '<c:max val="1"/><c:min val="0"/>' : '') + '</c:scaling><c:delete val="0"/><c:axPos val="' + pos + '"/>' + (pos === "l" ? '<c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="D9D9D9"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>' : '') + (t ? title(t, true) : '') +
+            '<c:numFmt formatCode="' + (pct ? '0%' : 'General') + '" sourceLinked="0"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="' + cross + '"/><c:crosses val="' + (pos === "r" ? 'max' : 'autoZero') + '"/><c:crossBetween val="between"/></c:valAx>'; }
+          var plot = '<c:plotArea><c:layout/>';
+          if(bars) plot += '<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/>' + bars + '<c:gapWidth val="60"/><c:axId val="101"/><c:axId val="102"/></c:barChart>';
+          if(linesL) plot += '<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>' + linesL + '<c:marker val="1"/><c:axId val="101"/><c:axId val="102"/></c:lineChart>';
+          if(linesR) plot += '<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>' + linesR + '<c:marker val="1"/><c:axId val="103"/><c:axId val="104"/></c:lineChart>';
+          plot += catAx(101, 102, false) + valAx(102, 101, "l", spec.yTitle, false);
+          if(hasR) plot += catAx(103, 104, true) + valAx(104, 103, "r", spec.y2Title, spec.series.some(function(s){ return s.axis === "R" && s.pct; }));
+          plot += '</c:plotArea>';
+          return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<c:chartSpace xmlns:c="' + C + '" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="0"/><c:chart>' +
+            title(spec.title) + '<c:autoTitleDeleted val="0"/>' + plot + '<c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>';
+        }
         /* sheets: [{ name, rows: [[cell]], dateCols: [bool] }]. A cell is a string, a number,
            null (empty) or { f: number, fmt: "pct" | "money" }. Row 1 is bold. */
         function xlsx(sheets){
           var used = {}, names = sheets.map(function(s){ return sheetName(s.name, used); });
+          var charted = []; sheets.forEach(function(s, i){ if(s.chart) charted.push(i); });
           var files = [];
           files.push({ name:"[Content_Types].xml", text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
-            names.map(function(n, i){ return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join("") + '</Types>' });
+            names.map(function(n, i){ return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join("") +
+            charted.map(function(si, k){ return '<Override PartName="/xl/drawings/drawing' + (k + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/charts/chart' + (k + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>'; }).join("") + '</Types>' });
           files.push({ name:"_rels/.rels", text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' });
           files.push({ name:"xl/workbook.xml", text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
             names.map(function(n, i){ return '<sheet name="' + xesc(n) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join("") + '</sheets></workbook>' });
@@ -5918,12 +5994,160 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
               body += '<row r="' + (ri + 1) + '">' + cells + '</row>';
             });
             var cols = widths.length ? '<cols>' + widths.map(function(w, i){ return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + Math.min(60, Math.max(8, (w || 6) + 2)) + '" customWidth="1"/>'; }).join("") + '</cols>' : "";
-            files.push({ name:"xl/worksheets/sheet" + (si + 1) + ".xml", text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' + cols + '<sheetData>' + body + '</sheetData></worksheet>' });
+            var k = charted.indexOf(si), draw = "";
+            if(k >= 0){
+              var w = (s.rows[0] || []).length, a0 = w + 1, h = Math.max(20, 3 + Math.round(s.rows.length * 0.9));
+              draw = '<drawing r:id="rId1"/>';
+              files.push({ name:"xl/worksheets/_rels/sheet" + (si + 1) + ".xml.rels", text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing' + (k + 1) + '.xml"/></Relationships>' });
+              files.push({ name:"xl/drawings/drawing" + (k + 1) + ".xml", text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>' + a0 + '</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>' + (a0 + 11) + '</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>' + (1 + h) + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="' + (k + 2) + '" name="Chart ' + (k + 1) + '"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>' });
+              files.push({ name:"xl/drawings/_rels/drawing" + (k + 1) + ".xml.rels", text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart' + (k + 1) + '.xml"/></Relationships>' });
+              files.push({ name:"xl/charts/chart" + (k + 1) + ".xml", text: chartXml(names[si], s.rows, s.chart) });
+            }
+            files.push({ name:"xl/worksheets/sheet" + (si + 1) + ".xml", text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' + cols + '<sheetData>' + body + '</sheetData>' + draw + '</worksheet>' });
           });
           return zip(files);
         }
+        /* ---------- formula columns (Excel-style, no eval) ----------
+           A formula uses column names in square brackets, numbers, + - * / and
+           brackets, e.g. [Saved qty] + [Scrap qty]  or  [Cost] / ([Saved] + [Scrap]).
+           Excel names also work: * or x or × for times, / or ÷ for divide.
+           parse() returns { ast, refs } or { error }. */
+        function parse(text, cols){
+          var s = str(text), i = 0, toks = [];
+          var lower = {}; cols.forEach(function(c, k){ lower[c.toLowerCase().replace(/\s+/g, " ").trim()] = k; });
+          while(i < s.length){
+            var ch = s[i];
+            if(/\s/.test(ch)){ i++; continue; }
+            if(ch === "["){
+              var j = s.indexOf("]", i); if(j < 0) return { error: "A [ has no closing ]." };
+              var nm = s.slice(i + 1, j).replace(/\s+/g, " ").trim().toLowerCase();
+              if(lower[nm] === undefined) return { error: "No column named [" + s.slice(i + 1, j).trim() + "]." };
+              toks.push({ t:"col", c: lower[nm] }); i = j + 1; continue;
+            }
+            var m = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));
+            if(m){ toks.push({ t:"num", v: Number(m[1]) }); i += m[1].length; continue; }
+            if("+-*/()×÷xX".indexOf(ch) >= 0){ toks.push({ t:"op", v: ch === "×" || ch === "x" || ch === "X" ? "*" : ch === "÷" ? "/" : ch }); i++; continue; }
+            return { error: "“" + ch + "” is not understood. Use column names in [ ], numbers, + − × ÷ and brackets." };
+          }
+          if(!toks.length) return { error: "Type a formula." };
+          var p = 0, refs = {};
+          function peek(){ return toks[p]; }
+          function expr(){ var a = term(); while(peek() && peek().t === "op" && (peek().v === "+" || peek().v === "-")){ var o = toks[p++].v, b = term(); a = { op:o, a:a, b:b }; } return a; }
+          function term(){ var a = unary(); while(peek() && peek().t === "op" && (peek().v === "*" || peek().v === "/")){ var o = toks[p++].v, b = unary(); a = { op:o, a:a, b:b }; } return a; }
+          function unary(){ if(peek() && peek().t === "op" && (peek().v === "-" || peek().v === "+")){ var o = toks[p++].v, a = unary(); return o === "-" ? { op:"neg", a:a } : a; } return atom(); }
+          function atom(){
+            var k = toks[p++];
+            if(!k) throw "The formula ends too early.";
+            if(k.t === "num") return { num: k.v };
+            if(k.t === "col"){ refs[k.c] = 1; return { col: k.c }; }
+            if(k.v === "("){ var e = expr(); var c = toks[p++]; if(!c || c.v !== ")") throw "A ( has no closing )."; return e; }
+            throw "“" + k.v + "” is in the wrong place.";
+          }
+          try { var ast = expr(); if(p < toks.length) throw "“" + (toks[p].v !== undefined ? toks[p].v : "]") + "” is in the wrong place."; }
+          catch(e){ return { error: String(e) }; }
+          return { ast: ast, refs: Object.keys(refs).map(Number) };
+        }
+        /* Value of a parsed formula on one row. Blank cells count as 0 when blankZero,
+           otherwise make the result blank. Text that is not a number, or dividing by 0,
+           makes the result unreadable (reported, never guessed). Results are rounded to
+           12 significant digits so 0.1 + 0.2 shows as 0.3. */
+        function evalRow(ast, row, blankZero, failed){
+          var why = null;
+          function ev(n){
+            if(n.num !== undefined) return n.num;
+            if(n.col !== undefined){
+              if(failed && failed[n.col]){ why = failed[n.col] + " could not be worked out"; throw "bad"; }
+              var p = num(row[n.col]);
+              if(p.kind === "num") return p.value;
+              if(p.kind === "blank"){ if(blankZero) return 0; throw "blank"; }
+              why = "text “" + str(row[n.col]).trim() + "”"; throw "bad";
+            }
+            if(n.op === "neg") return -ev(n.a);
+            var a = ev(n.a), b = ev(n.b);
+            if(n.op === "+") return a + b; if(n.op === "-") return a - b; if(n.op === "*") return a * b;
+            if(b === 0){ why = "divide by 0"; throw "bad"; }
+            return a / b;
+          }
+          try { var v = ev(ast); return { kind:"num", value: Number(v.toPrecision(12)) }; }
+          catch(e){ return e === "blank" ? { kind:"blank" } : { kind:"bad", why: why }; }
+        }
+        /* A copy of table t with formula columns added on the right. calcs: [{ name, formula }],
+           worked in order, so a later formula may use an earlier one. Each result:
+           { ok, error?, bad: [{ row, why }] }. Cells are stored as plain number text. */
+        function addCalcs(t, calcs, blankZero){
+          var out = { cols: t.cols.slice(), rows: t.rows.map(function(r){ return r.slice(); }), rowNo: t.rowNo, dates: t.dates.slice(), calc: t.cols.map(function(){ return false; }) };
+          var failed = t.rows.map(function(){ return {}; }); /* per row: formula columns that could not be worked out, so later formulas don't read them as blank */
+          var results = (calcs || []).map(function(cf){
+            var nm = str(cf.name).replace(/\s+/g, " ").trim();
+            if(!nm) return { ok:false, error:"Give the new column a name." };
+            if(out.cols.some(function(c){ return c.toLowerCase() === nm.toLowerCase(); })) return { ok:false, error:"There is already a column named " + nm + "." };
+            var P = parse(cf.formula, out.cols);
+            if(P.error) return { ok:false, error: P.error };
+            var bad = [];
+            out.rows.forEach(function(r, i){
+              var v = evalRow(P.ast, r, cf.blankZero === undefined ? blankZero : cf.blankZero, failed[i]);
+              if(v.kind === "num") r.push(String(v.value));
+              else { r.push(""); if(v.kind === "bad"){ bad.push({ row: t.rowNo[i], why: v.why }); failed[i][out.cols.length] = nm; } }
+            });
+            out.cols.push(nm); out.dates.push(false); out.calc.push(true);
+            return { ok:true, bad: bad };
+          });
+          return { t: out, results: results };
+        }
+        /* Several measures per group. measures: [{ val: col or -1, how: "sum" | "mean" | "count" }].
+           Groups are those of the first measure (same keys, same names). Each group gets
+           .vals[m] and .parts[m] = { n, sum, nv } so an "All others" bar can be worked out. */
+        function multi(t, idx, g1, measures, clean){
+          var res = measures.map(function(m){ return summarize(t, idx, { g1: g1, g2: -1, val: m.how === "count" ? -1 : m.val, how: m.how === "count" ? "count" : m.how, clean: clean }); });
+          var groups = res[0].groups.map(function(g){
+            return { key: g.key, label: g.label, n: g.n, vals: res.map(function(r){ var x = r.groups.filter(function(h){ return h.key === g.key; })[0]; return x.value; }),
+                     parts: res.map(function(r){ var x = r.groups.filter(function(h){ return h.key === g.key; })[0]; return { n: x.n, sum: x.sum, nv: x.nv }; }) };
+          });
+          return { groups: groups, totals: res.map(function(r){ return r.total; }), each: res };
+        }
+        /* Order the groups for a chart and fold the rest into "All others" when there are more
+           than max. order: "desc" (largest first by measure sortBy), "az", "sheet". The
+           others bar is a total or a count of everything folded; for an average it is the
+           average of all their rows, never an average of averages. */
+        function chartRows(groups, measures, o){
+          var g = groups.slice(), s = o.sortBy || 0;
+          if(o.order === "desc") g.sort(function(a, b){ var x = a.vals[s] === null ? -Infinity : a.vals[s], y = b.vals[s] === null ? -Infinity : b.vals[s]; return y - x || (a.label < b.label ? -1 : a.label > b.label ? 1 : 0); });
+          else if(o.order === "az") g.sort(function(a, b){ return a.label.localeCompare(b.label, "en", { numeric:true }); });
+          var max = o.max || 1e9;
+          if(g.length > max){
+            var rest = g.slice(max - 1); g = g.slice(0, max - 1);
+            var o2 = { key:"\u0001others", label:"All others (" + rest.length + ")", other:true, n: 0, vals: [], parts: [] };
+            rest.forEach(function(x){ o2.n += x.n; });
+            measures.forEach(function(m, k){
+              var n = 0, sum = 0, nv = 0; rest.forEach(function(x){ n += x.parts[k].n; sum += x.parts[k].sum; nv += x.parts[k].nv; });
+              o2.parts.push({ n:n, sum:sum, nv:nv });
+              o2.vals.push(m.how === "count" ? n : m.how === "mean" ? (nv ? sum / nv : null) : sum);
+            });
+            g.push(o2);
+          }
+          return g;
+        }
+        /* Cumulative percent of one measure down the chart order (for a Pareto line).
+           Only for counts and totals with no negative values; otherwise null. */
+        function cumPct(rows, k){
+          var tot = 0, bad = false; rows.forEach(function(r){ var v = r.vals[k]; if(v === null || v < 0) bad = true; else tot += v; });
+          if(bad || !(tot > 0)) return null;
+          var c = 0; return rows.map(function(r){ c += r.vals[k]; return c / tot * 100; });
+        }
+        /* "Nice" axis: 0 (or below, for negatives) up to a round top, about 5 steps. */
+        function niceAxis(lo, hi, steps){
+          steps = steps || 5; lo = Math.min(0, lo); hi = Math.max(0, hi);
+          if(hi === lo) hi = lo + 1;
+          var raw = (hi - lo) / steps, mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), f = raw / mag;
+          var step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag;
+          var a = Math.floor(lo / step + 1e-9) * step, b = Math.ceil(hi / step - 1e-9) * step;
+          if(a > lo) a -= step; if(b < hi) b += step;
+          var ticks = []; for(var v = a; v <= b + step / 2; v += step) ticks.push(Number(v.toPrecision(12)));
+          return { min: a, max: b, step: step, ticks: ticks };
+        }
         return { key:key, num:num, guessHeader:guessHeader, table:table, show:show, profile:profile, apply:apply,
-                 find:find, summarize:summarize, pareto:pareto, xlsx:xlsx, crc32:crc32, serialDate:serialDate, isBlank:isBlank };
+                 find:find, summarize:summarize, pareto:pareto, xlsx:xlsx, crc32:crc32, serialDate:serialDate, isBlank:isBlank,
+                 parse:parse, evalRow:evalRow, addCalcs:addCalcs, multi:multi, chartRows:chartRows, cumPct:cumPct, niceAxis:niceAxis, chartXml:chartXml };
       })();
       /* @@WB-CALC END */
       /* ======================================================================
@@ -5935,7 +6159,8 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
          The maths is in the WB block above (tests/wb.test.js). Nothing is
          stored: reloading the page forgets the file.
          ====================================================================== */
-      var wb = { name:"", sheets:[], sheet:0, hdr:0, t:null, filters:[], sel:-1, kept:null, vals:[], res:null, opts:null };
+      var wb = { name:"", sheets:[], sheet:0, hdr:0, t:null, base:null, calcs:[], calcRes:[], more:[], filters:[], sel:-1, kept:null, vals:[], res:null, opts:null, M:null, meas:null, chart:null };
+      var WB_HEX = ["257DE0", "00B894", "6A4CE2", "F2A600"]; /* Excel export: the light-surface steps of --s1..--s4 */
       function wbClean(){ return $("wbClean").checked; }
       function wbN(x){ /* numbers for people: thousands separators, 2 decimals unless whole */
         if(x === null || x === undefined || !isFinite(x)) return "—";
@@ -5945,7 +6170,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       function wbLoadGrid(sheets, name){
         sheets = sheets.filter(function(s){ return s.grid && s.grid.length; });
         if(!sheets.length){ showMsg($("wbMsg"), "No rows were found in " + name + "."); return; }
-        wb.name = name; wb.sheets = sheets; wb.sheet = 0; wb.filters = []; wb.sel = -1; wb.res = null;
+        wb.name = name; wb.sheets = sheets; wb.sheet = 0; wb.filters = []; wb.sel = -1; wb.res = null; wb.more = [];
         $("wbSheet").innerHTML = sheets.map(function(s, i){ return '<option value="'+i+'">'+esc(s.name)+' ('+s.grid.length+' rows)</option>'; }).join("");
         $("wbSheetWrap").classList.toggle("hidden", sheets.length < 2);
         $("wbFind").value = "";
@@ -5968,8 +6193,9 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       }
       function wbBuildTable(){
         var g = wb.sheets[wb.sheet].grid;
-        if(wb.hdr < 0){ var g0 = [[]].concat(g); g0.rowNums = [0].concat(g.map(function(r, i){ return g.rowNums && g.rowNums[i] ? g.rowNums[i] : i + 1; })); wb.t = WB.table(g0, 0); }
-        else wb.t = WB.table(g, wb.hdr);
+        if(wb.hdr < 0){ var g0 = [[]].concat(g); g0.rowNums = [0].concat(g.map(function(r, i){ return g.rowNums && g.rowNums[i] ? g.rowNums[i] : i + 1; })); wb.base = WB.table(g0, 0); }
+        else wb.base = WB.table(g, wb.hdr);
+        wbApplyCalcs();
         wb.sel = -1; wb.res = null;
         $("wbResults").classList.add("hidden"); $("wbDl").classList.add("hidden");
         wbFillSummarySelects();
@@ -5986,7 +6212,63 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           var p = WB.profile(t, i, all, true); return p.nums ? '<option value="'+i+'">'+esc(c)+(p.text ? ' ('+p.text+' not numbers)' : '')+'</option>' : ''; }).join("");
         var setIf = function(id, v){ if(v !== "" && $(id).querySelector('option[value="'+v+'"]')) $(id).value = v; };
         setIf("wbG1", o1); setIf("wbG2", o2); setIf("wbVal", ov);
-        wbHowState();
+        wbHowState(); wbRenderMore();
+      }
+      /* ---- formula columns ---- */
+      function wbApplyCalcs(){ var r = WB.addCalcs(wb.base, wb.calcs, true); wb.t = r.t; wb.calcRes = r.results; }
+      function wbRenderCalcs(){
+        var t = wb.t;
+        $("wbCIns").innerHTML = t.cols.map(function(c){ return '<button type="button" class="wbchip" data-wbins="'+esc(c)+'">'+esc(c)+'</button>'; }).join("");
+        $("wbCList").innerHTML = wb.calcs.map(function(cf, i){
+          var r = wb.calcRes[i] || {}, st;
+          if(!r.ok) st = '<span class="small" style="color:var(--amber-ink)">Not added: '+esc(r.error)+'</span>';
+          else st = '<span class="small">'+(cf.blankZero ? "Blank cells count as 0" : "A blank cell gives a blank result")+(r.bad.length ? ' · <b>'+r.bad.length+' row'+(r.bad.length === 1 ? '' : 's')+' could not be worked out</b> and '+(r.bad.length === 1 ? 'is' : 'are')+' left blank: '+esc(r.bad.slice(0, 8).map(function(b){ return "row " + b.row + " (" + b.why + ")"; }).join(", "))+(r.bad.length > 8 ? " and " + (r.bad.length - 8) + " more" : "") : ' · every row worked out')+'</span>';
+          return '<div class="wbfilter"><span><b>'+esc(cf.name)+'</b> = '+esc(cf.formula)+'<br>'+st+'</span><button type="button" class="ghost" data-wbcdel="'+i+'" aria-label="Remove this column">✕</button></div>';
+        }).join("");
+      }
+      function wbAddCalc(){
+        var name = $("wbCName").value.replace(/\s+/g, " ").trim(), f = $("wbCF").value.trim(), msg = $("wbMsg");
+        if(!name){ showMsg(msg, "Give the new column a name."); return; }
+        if(wb.t.cols.some(function(c){ return c.toLowerCase() === name.toLowerCase(); })){ showMsg(msg, "There is already a column named " + name + "."); return; }
+        var P = WB.parse(f, wb.t.cols);
+        if(P.error){ showMsg(msg, "Formula: " + P.error); return; }
+        hideMsg(msg);
+        wb.calcs.push({ name: name, formula: f, blankZero: $("wbCZero").checked });
+        $("wbCName").value = ""; $("wbCF").value = "";
+        wb.res = null; $("wbResults").classList.add("hidden"); $("wbDl").classList.add("hidden");
+        wbApplyCalcs(); wbFillSummarySelects(); holdScroll(wbRender);
+        var r = wb.calcRes[wb.calcRes.length - 1];
+        showMsg(msg, "Added column " + name + "." + (r.bad.length ? " " + r.bad.length + " row" + (r.bad.length === 1 ? "" : "s") + " could not be worked out; see the list under the formula." : ""), !r.bad.length);
+      }
+      /* ---- measures ---- */
+      function wbNumOpts(){
+        var t = wb.t, all = WB.apply(t, [], true).idx;
+        return '<option value="-1">Number of rows (count)</option>' + t.cols.map(function(c, i){
+          var p = WB.profile(t, i, all, true); return p.nums ? '<option value="'+i+'">'+esc(c)+(p.text ? ' ('+p.text+' not numbers)' : '')+'</option>' : ''; }).join("");
+      }
+      function wbRenderMore(){
+        var opts = wbNumOpts();
+        $("wbMore").innerHTML = wb.more.map(function(m, i){
+          return '<div class="wbmeas"><h4>Measure '+(i + 2)+'<button type="button" class="ghost" data-wbmdel="'+i+'" aria-label="Remove measure '+(i + 2)+'">✕</button></h4><div class="row2">'+
+            '<div><label class="flabel" for="wbmv'+i+'">Value</label><select id="wbmv'+i+'" class="biginput" data-wbm="'+i+'" data-k="val">'+opts+'</select></div>'+
+            '<div><label class="flabel" for="wbmh'+i+'">Combine the values as</label><select id="wbmh'+i+'" class="biginput" data-wbm="'+i+'" data-k="how"'+(m.val < 0 ? ' disabled' : '')+'><option value="sum">Total (sum)</option><option value="mean">Average</option></select></div></div>'+
+            '<div class="row2 wbcombo"><div><label class="flabel" for="wbms'+i+'">Draw as</label><select id="wbms'+i+'" class="biginput" data-wbm="'+i+'" data-k="show"><option value="bar">Bars</option><option value="line">Line</option></select></div>'+
+            '<div><label class="flabel" for="wbma'+i+'">Scale</label><select id="wbma'+i+'" class="biginput" data-wbm="'+i+'" data-k="axis"><option value="L">Left axis</option><option value="R">Right axis</option></select></div></div></div>';
+        }).join("");
+        wb.more.forEach(function(m, i){
+          var v = $("wbmv" + i); if(!v.querySelector('option[value="'+m.val+'"]')) m.val = -1;
+          v.value = String(m.val); $("wbmh" + i).value = m.how; $("wbms" + i).value = m.show; $("wbma" + i).value = m.axis;
+        });
+        $("wbAddM").disabled = wb.more.length >= 3;
+        wbComboState();
+      }
+      function wbComboState(){ var on = $("wbChart").value === "combo"; document.querySelectorAll("#tool-wb .wbcombo").forEach(function(e){ e.classList.toggle("hidden", !on); }); }
+      function wbMName(m){ var t = wb.t; if(m.val < 0) return "Rows"; var c = t.cols[m.val]; return m.how === "mean" ? "Average " + c : (/^total\b/i.test(c) ? c : "Total " + c); }
+      function wbMeasures(){
+        var v = Number($("wbVal").value), list = [{ val: v, how: v < 0 ? "count" : $("wbHow").value, show: $("wbShow1").value, axis: $("wbAxis1").value }];
+        wb.more.forEach(function(m){ list.push({ val: m.val, how: m.val < 0 ? "count" : m.how, show: m.show, axis: m.axis }); });
+        list.forEach(function(m){ m.name = wbMName(m); });
+        return list;
       }
       function wbHowState(){ $("wbHow").disabled = $("wbVal").value === "-1"; }
       function wbRender(){
@@ -6005,7 +6287,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           var p = WB.profile(t, i, ap.idx, clean), kind = t.dates[i] ? "dates" : p.nums && !p.text ? "numbers" : p.nums ? "mixed" : "text";
           return '<button type="button" class="wbchip'+(i === wb.sel ? ' on' : '')+'" data-wbcol="'+i+'">'+esc(c)+'<span class="small">'+kind+' · '+p.values.length+' different</span></button>';
         }).join("");
-        wbRenderCol(); wbRenderFind(); wbRenderGrid();
+        wbRenderCol(); wbRenderFind(); wbRenderGrid(); wbRenderCalcs();
       }
       function wbRenderCol(){
         var box = $("wbColInfo"), t = wb.t;
@@ -6075,8 +6357,28 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         if(r.unread.length) flags += '<div class="flag amber"><strong>'+r.unread.length+' value'+(r.unread.length === 1 ? '' : 's')+' in '+esc(t.cols[o.val])+' could not be read as a number and '+(r.unread.length === 1 ? 'was' : 'were')+' left out of the totals:</strong> '+
           esc(r.unread.slice(0, 10).map(function(u){ return "row " + u.row + " “" + u.text + "”"; }).join(", ")) + (r.unread.length > 10 ? " and " + (r.unread.length - 10) + " more" : "") + '. Fix them in the sheet, or exclude those rows.</div>';
         if(r.blanks) flags += '<div class="flag amber">'+r.blanks+' row'+(r.blanks === 1 ? '' : 's')+' had no value in '+esc(t.cols[o.val])+'; '+(r.blanks === 1 ? 'it counts' : 'they count')+' in the row counts but add nothing to the totals.</div>';
+        /* every measure, grouped the same way (measure 1 is the one above) */
+        var meas = wbMeasures(), M = WB.multi(t, wb.kept, o.g1, meas, o.clean), mx = Number($("wbMax").value);
+        wb.M = M; wb.meas = meas; wb.chart = null;
+        M.each.forEach(function(e, k){
+          if(!k || meas[k].val < 0) return; var cn = t.cols[meas[k].val];
+          if(e.unread.length) flags += '<div class="flag amber"><strong>Measure '+(k + 1)+': '+e.unread.length+' value'+(e.unread.length === 1 ? '' : 's')+' in '+esc(cn)+' could not be read as a number</strong> and '+(e.unread.length === 1 ? 'was' : 'were')+' left out: '+esc(e.unread.slice(0, 10).map(function(u){ return "row " + u.row + " “" + u.text + "”"; }).join(", "))+(e.unread.length > 10 ? " and " + (e.unread.length - 10) + " more" : "")+'.</div>';
+          if(e.blanks) flags += '<div class="flag amber">Measure '+(k + 1)+': '+e.blanks+' row'+(e.blanks === 1 ? '' : 's')+' had no value in '+esc(cn)+'.</div>';
+        });
         /* chart */
         var chart = $("wbChart").value, out = "";
+        if(chart !== "combo" && meas.length > 1) flags += '<div class="flag green">Only measure 1 is charted with this chart type. Choose “Excel-style chart” to draw every measure; all measures are in the table below.</div>';
+        if(chart === "combo"){
+          var order = $("wbOrder").value, cr = WB.chartRows(M.groups, meas, { order: order, sortBy: 0, max: mx }), cum = null;
+          if($("wbCum").checked){
+            if(meas[0].how === "mean") flags += '<div class="flag amber">A cumulative % line needs measure 1 to be a total or a count, not an average, so it is not drawn.</div>';
+            else if(order !== "desc") flags += '<div class="flag amber">A cumulative % line only makes sense largest first, so it is drawn only when the order is “Largest first”.</div>';
+            else { cum = WB.cumPct(cr, 0); if(!cum) flags += '<div class="flag amber">Measure 1 has values at or below zero, so a cumulative % cannot be worked out.</div>'; }
+          }
+          var ttl = $("wbTitle").value.trim() || (meas.map(function(m){ return m.name; }).join(" and ") + " by " + t.cols[o.g1]);
+          out += wbComboBlock(ttl, cr, meas, cum);
+          wb.chart = { title: ttl, rows: cr, cum: cum, meas: meas.map(function(m, k){ return k; }) };
+        }
         if(chart === "pareto" && o.how === "mean"){ chart = "bar"; flags += '<div class="flag amber">A Pareto needs totals or counts, not averages, so a bar chart (largest first) is shown instead.</div>'; }
         var items = r.groups.map(function(g){ return { label: g.label, v: g.value === null ? 0 : g.value }; });
         if(chart === "pareto"){
@@ -6084,20 +6386,27 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           if(P.left.length) flags += '<div class="flag amber">'+P.left.length+' group'+(P.left.length === 1 ? '' : 's')+' at zero or below '+(P.left.length === 1 ? 'is' : 'are')+' not on the Pareto: '+esc(P.left.slice(0, 8).map(function(g){ return g.label + " (" + wbN(g.value) + ")"; }).join(", "))+'.</div>';
           if(P.rows.length){
             out += ncpParetoBlock("Pareto — " + vName + " by " + t.cols[o.g1], P.rows.map(function(x){ return { label:x.label, v:x.value }; }), "v", wbN, Number($("wbMax").value), "groups");
+            var pr = WB.chartRows(M.groups.filter(function(g){ return g.vals[0] !== null && g.vals[0] > 0; }), meas, { order:"desc", sortBy:0, max: mx });
+            wb.chart = { title: "Pareto — " + vName + " by " + t.cols[o.g1], rows: pr, cum: WB.cumPct(pr, 0), meas: [0], force: "bar" };
             flags += '<div class="flag green"><strong>The vital few:</strong> '+esc(P.vital.map(function(x){ return x.label; }).join(", "))+' — together '+fmt(P.vital[P.vital.length-1].cum, 0)+'% of '+wbN(P.total)+'.</div>';
           }
         } else if(chart === "bar" || chart === "az"){
           var it = items.filter(function(x){ return x.v !== 0; });
           if(chart === "az") it.sort(function(a, b){ return a.label.localeCompare(b.label, undefined, { numeric:true }); }); else it.sort(function(a, b){ return b.v - a.v; });
           out += '<h3>'+esc(vName + " by " + t.cols[o.g1])+'</h3><div class="chartbox qcchart">'+wbBarSVG(it, Number($("wbMax").value), chart === "az")+'</div>';
+          wb.chart = { title: vName + " by " + t.cols[o.g1], rows: WB.chartRows(M.groups.filter(function(g){ return g.vals[0] !== null && g.vals[0] !== 0; }), meas, { order: chart === "az" ? "az" : "desc", sortBy:0, max: mx }), cum: null, meas: [0], force: "bar" };
         }
         /* table */
         var sorted = r.groups.slice().sort(function(a, b){ return (b.value === null ? -Infinity : b.value) - (a.value === null ? -Infinity : a.value); });
         var showPct = o.how !== "mean" && r.total > 0 && r.groups.every(function(g){ return g.value >= 0; }), cum = 0;
-        out += '<h3>Summary table</h3><div class="wbgrid"><table><tr><th>'+esc(t.cols[o.g1])+'</th><th>Rows</th>'+(o.val >= 0 ? '<th>'+esc(vName)+'</th>' : '')+(showPct ? '<th>% of total</th><th>Cumulative %</th>' : '')+'</tr>';
+        var byKey = {}; M.groups.forEach(function(g){ byKey[g.key] = g; });
+        var extraH = meas.slice(1).map(function(m){ return '<th>'+esc(m.name)+'</th>'; }).join("");
+        var extraC = function(g){ return meas.slice(1).map(function(m, k){ return '<td class="n">'+wbN(byKey[g.key].vals[k + 1])+'</td>'; }).join(""); };
+        out += '<h3>Summary table</h3><div class="wbgrid"><table><tr><th>'+esc(t.cols[o.g1])+'</th><th>Rows</th>'+(o.val >= 0 ? '<th>'+esc(vName)+'</th>' : '')+(showPct ? '<th>% of total</th><th>Cumulative %</th>' : '')+extraH+'</tr>';
         sorted.forEach(function(g){ cum += g.value || 0;
-          out += '<tr><td>'+esc(g.label)+'</td><td class="n">'+g.n+'</td>'+(o.val >= 0 ? '<td class="n">'+wbN(g.value)+'</td>' : '')+(showPct ? '<td class="n">'+fmt(g.value / r.total * 100, 1)+'%</td><td class="n">'+fmt(cum / r.total * 100, 1)+'%</td>' : '')+'</tr>'; });
-        out += '<tr class="wbtot"><td>'+(o.how === "mean" ? "All rows" : "Total")+'</td><td class="n">'+r.rows+'</td>'+(o.val >= 0 ? '<td class="n">'+wbN(r.total)+'</td>' : '')+(showPct ? '<td class="n">100.0%</td><td></td>' : '')+'</tr></table></div>';
+          out += '<tr><td>'+esc(g.label)+'</td><td class="n">'+g.n+'</td>'+(o.val >= 0 ? '<td class="n">'+wbN(g.value)+'</td>' : '')+(showPct ? '<td class="n">'+fmt(g.value / r.total * 100, 1)+'%</td><td class="n">'+fmt(cum / r.total * 100, 1)+'%</td>' : '')+extraC(g)+'</tr>'; });
+        out += '<tr class="wbtot"><td>'+(o.how === "mean" ? "All rows" : "Total")+'</td><td class="n">'+r.rows+'</td>'+(o.val >= 0 ? '<td class="n">'+wbN(r.total)+'</td>' : '')+(showPct ? '<td class="n">100.0%</td><td></td>' : '')+
+          meas.slice(1).map(function(m, k){ return '<td class="n">'+wbN(M.totals[k + 1])+'</td>'; }).join("")+'</tr></table></div>';
         if(r.cross){
           var X = wbCrossRows(r, sorted);
           out += '<h3>'+esc(t.cols[o.g1])+' × '+esc(t.cols[o.g2])+(o.val >= 0 ? ' — ' + esc(vName) : ' — rows')+'</h3><div class="wbgrid"><table><tr>'+X[0].map(function(h){ return '<th>'+esc(h)+'</th>'; }).join("")+'</tr>'+
@@ -6113,6 +6422,74 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         sorted.forEach(function(g){ rows.push([g.label].concat(cols.map(function(c){ return r.cross.cell(g.key, c.key); }), [g.value])); });
         rows.push([o.how === "mean" ? "All rows" : "Total"].concat(cols.map(function(c){ return c.value; }), [r.total]));
         return rows;
+      }
+      /* ---- Excel-style chart: columns and lines on one category axis ----
+         rows: from WB.chartRows (each has .label and .vals[k]); meas: the measures (show bar|line,
+         axis L|R); cum: cumulative % of measure 1 or null. Colour follows the measure number
+         (--s1..--s4), never its rank. The right axis carries the measures set to it; when none
+         are, it carries the cumulative %. Values sit in each mark's tooltip and in the table. */
+      function wbAxN(v, step){ var d = step < 1 ? Math.min(4, Math.ceil(-Math.log(step) / Math.LN10 - 1e-9)) : 0; return Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+      function wbComboSVG(rows, meas, cum){
+        var n = rows.length, W = chN() ? 460 : 720, fs = chFS(), H0 = chN() ? 250 : 260;
+        var L = [], R = [];
+        meas.forEach(function(m, k){ (m.axis === "R" ? R : L).push(k); });
+        if(!L.length){ L = R; R = []; } /* everything on the right: draw it on the left */
+        var range = function(ks){ var lo = 0, hi = 0; ks.forEach(function(k){ rows.forEach(function(r){ var v = r.vals[k]; if(v !== null && isFinite(v)){ lo = Math.min(lo, v); hi = Math.max(hi, v); } }); }); return [lo, hi]; };
+        var rl = range(L), axL = WB.niceAxis(rl[0], rl[1]), axR = null, cumAxis = false;
+        if(R.length){ var rr = range(R); axR = WB.niceAxis(rr[0], rr[1]); }
+        else if(cum){ axR = { min:0, max:100, step:20, ticks:[0, 20, 40, 60, 80, 100] }; cumAxis = true; }
+        var tw = function(ax, pct){ return Math.max.apply(null, ax.ticks.map(function(v){ return (pct ? wbAxN(v, 1) + "%" : wbAxN(v, ax.step)).length; })) * fs * 0.6 + 8; };
+        var padL = tw(axL) + 4, padR = axR ? tw(axR, cumAxis) + 4 : 10;
+        var labs = rows.map(function(r){ var s = String(r.label); return s.length > 16 ? s.slice(0, 15) + "…" : s; });
+        var pw = W - padL - padR, cw = pw / Math.max(1, n), longest = Math.max.apply(null, labs.map(function(s){ return s.length; }).concat([1]));
+        var rot = longest * fs * 0.6 > cw - 4, padB = rot ? Math.min(16, longest) * fs * 0.6 * 0.71 + fs + 12 : fs + 12, padT = cum && !cumAxis ? fs + 10 : 8;
+        var H = padT + H0 + padB, y = function(ax, v){ return padT + H0 - (v - ax.min) / (ax.max - ax.min) * H0; };
+        var g = "";
+        axL.ticks.forEach(function(v){ var yy = y(axL, v); g += '<line class="'+(v === 0 ? 'wbbase' : 'wbgrid0')+'" x1="'+padL+'" x2="'+(W - padR)+'" y1="'+yy+'" y2="'+yy+'"/><text class="qc-ax" x="'+(padL - 6)+'" y="'+(yy + fs * 0.35)+'" font-size="'+fs+'" text-anchor="end">'+esc(wbAxN(v, axL.step))+'</text>'; });
+        if(axR) axR.ticks.forEach(function(v){ var yy = y(axR, v); g += '<text class="qc-ax" x="'+(W - padR + 6)+'" y="'+(yy + fs * 0.35)+'" font-size="'+fs+'">'+esc(cumAxis ? v + "%" : wbAxN(v, axR.step))+'</text>'; });
+        var bars = meas.map(function(m, k){ return k; }).filter(function(k){ return meas[k].show === "bar"; }), nb = bars.length;
+        var gw = Math.min(cw * 0.72, nb * 44), bw = nb ? Math.max(2, (gw - 2 * (nb - 1)) / nb) : 0;
+        var axOf = function(k){ return R.indexOf(k) >= 0 && axR && !cumAxis ? axR : axL; };
+        rows.forEach(function(r, i){
+          var cx = padL + cw * (i + 0.5), x0 = cx - gw / 2;
+          bars.forEach(function(k, j){
+            var v = r.vals[k]; if(v === null || !isFinite(v)) return;
+            var ax = axOf(k), y0 = y(ax, Math.max(ax.min, Math.min(0, ax.max))), y1 = y(ax, v), top = Math.min(y0, y1), h = Math.max(1, Math.abs(y1 - y0));
+            g += '<rect class="wbbar wbs'+(k + 1)+'" x="'+(x0 + j * (bw + 2))+'" y="'+top+'" width="'+bw+'" height="'+h+'" rx="2"><title>'+esc(r.label + " — " + meas[k].name + ": " + wbN(v))+'</title></rect>';
+          });
+          var tx = rot ? '<text class="qc-ax qc-plab" font-size="'+fs+'" text-anchor="end" transform="translate('+cx+','+(padT + H0 + fs * 0.9)+') rotate(-45)"><title>'+esc(r.label)+'</title>'+esc(labs[i])+'</text>'
+                       : '<text class="qc-ax qc-plab" x="'+cx+'" y="'+(padT + H0 + fs + 4)+'" font-size="'+fs+'" text-anchor="middle"><title>'+esc(r.label)+'</title>'+esc(labs[i])+'</text>';
+          g += tx;
+        });
+        meas.forEach(function(m, k){
+          if(m.show !== "line") return;
+          var ax = axOf(k), d = "", pts = "", pen = false;
+          rows.forEach(function(r, i){
+            var v = r.vals[k]; if(v === null || !isFinite(v)){ pen = false; return; }
+            var cx = padL + cw * (i + 0.5), yy = y(ax, v); d += (pen ? "L" : "M") + cx.toFixed(1) + " " + yy.toFixed(1); pen = true;
+            pts += '<circle class="wbpt wbs'+(k + 1)+'" cx="'+cx+'" cy="'+yy+'" r="4.5"><title>'+esc(r.label + " — " + m.name + ": " + wbN(v))+'</title></circle>';
+          });
+          g += '<path class="wbline wbs'+(k + 1)+'" style="fill:none" d="'+d+'"/>' + pts;
+        });
+        if(cum){
+          var ax = cumAxis ? axR : { min:0, max:100 }, d2 = "", pts2 = "", lastX = -1e9;
+          rows.forEach(function(r, i){
+            var cx = padL + cw * (i + 0.5), yy = cumAxis ? y(ax, cum[i]) : padT + H0 - cum[i] / 100 * H0;
+            d2 += (i ? "L" : "M") + cx.toFixed(1) + " " + yy.toFixed(1);
+            pts2 += '<circle class="wbcumpt" cx="'+cx+'" cy="'+yy+'" r="4"><title>'+esc(r.label + " — cumulative " + fmt(cum[i], 1) + "%")+'</title></circle>';
+            if(!cumAxis && cx - lastX > fs * 3){ pts2 += '<text class="qc-ax" x="'+cx+'" y="'+(yy - 7)+'" font-size="'+(fs - 1)+'" text-anchor="middle">'+Math.round(cum[i])+'%</text>'; lastX = cx; }
+          });
+          g += '<path class="wbcum" d="'+d2+'"/>' + pts2;
+        }
+        return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Chart of '+esc(meas.map(function(m){ return m.name; }).join(", "))+'">'+g+'</svg>';
+      }
+      function wbComboBlock(title, rows, meas, cum){
+        if(!rows.length) return '<h3>'+esc(title)+'</h3><p class="small">Nothing to chart.</p>';
+        var R = meas.filter(function(m){ return m.axis === "R"; }).length, allR = R === meas.length;
+        var leg = meas.map(function(m, k){ return '<span><i class="'+(m.show === "line" ? 'ln' : '')+'" style="background:var(--s'+(k + 1)+')"></i>'+esc(m.name)+(R && !allR ? (m.axis === "R" ? " (right axis)" : " (left axis)") : "")+'</span>'; }).join("") +
+          (cum ? '<span><i class="cum"></i>Cumulative % of '+esc(meas[0].name)+(R && !allR ? '' : ' (right axis)')+'</span>' : '');
+        return '<h3>'+esc(title)+'</h3><div class="wblegend">'+leg+'</div><div class="chartbox qcchart">'+wbComboSVG(rows, meas, cum)+'</div>'+
+          '<p class="small">Hover over (or long-press) a bar or point for its value; every value is also in the summary table below.'+(rows.some(function(r){ return r.other; }) ? ' “All others” is the total of the groups not shown'+(meas.some(function(m){ return m.how === "mean"; }) ? ' (for an average: the average of all their rows).' : '.') : '')+'</p>';
       }
       /* horizontal bars without the cumulative column (same look as the Pareto) */
       function wbBarSVG(items, maxBars, keepOrder){
@@ -6139,19 +6516,38 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           var vName = o.val < 0 ? "Rows" : (o.how === "mean" ? "Average " : "Total ") + t.cols[o.val];
           var sorted = r.groups.slice().sort(function(a, b){ return (b.value === null ? -Infinity : b.value) - (a.value === null ? -Infinity : a.value); });
           var showPct = o.how !== "mean" && r.total > 0 && r.groups.every(function(g){ return g.value >= 0; }), cum = 0;
-          var s = [[t.cols[o.g1], "Rows"].concat(o.val >= 0 ? [vName] : [], showPct ? ["% of total", "Cumulative %"] : [])];
-          sorted.forEach(function(g){ cum += g.value || 0; s.push([g.label, g.n].concat(o.val >= 0 ? [g.value === null ? null : { f: g.value, fmt:"money" }] : [], showPct ? [{ f: g.value / r.total, fmt:"pct" }, { f: cum / r.total, fmt:"pct" }] : [])); });
-          s.push([o.how === "mean" ? "All rows" : "Total", r.rows].concat(o.val >= 0 ? [r.total === null ? null : { f: r.total, fmt:"money" }] : [], showPct ? [{ f:1, fmt:"pct" }] : []));
+          var meas = wb.meas || [], byKey = {}; (wb.M ? wb.M.groups : []).forEach(function(g){ byKey[g.key] = g; });
+          var mcell = function(m, v){ return v === null || v === undefined ? null : (m.how === "count" || Number.isInteger(v) ? v : { f: v, fmt:"money" }); };
+          var s = [[t.cols[o.g1], "Rows"].concat(o.val >= 0 ? [vName] : [], showPct ? ["% of total", "Cumulative %"] : [], meas.slice(1).map(function(m){ return m.name; }))];
+          sorted.forEach(function(g){ cum += g.value || 0; s.push([g.label, g.n].concat(o.val >= 0 ? [g.value === null ? null : { f: g.value, fmt:"money" }] : [], showPct ? [{ f: g.value / r.total, fmt:"pct" }, { f: cum / r.total, fmt:"pct" }] : [],
+            meas.slice(1).map(function(m, k){ return mcell(m, byKey[g.key] ? byKey[g.key].vals[k + 1] : null); }))); });
+          s.push([o.how === "mean" ? "All rows" : "Total", r.rows].concat(o.val >= 0 ? [r.total === null ? null : { f: r.total, fmt:"money" }] : [], showPct ? [{ f:1, fmt:"pct" }, null] : [],
+            meas.slice(1).map(function(m, k){ return mcell(m, wb.M.totals[k + 1]); })));
           sheets.push({ name:"Summary", rows: s });
           if(r.cross){
             var X = wbCrossRows(r, sorted);
             sheets.push({ name:"Cross-tab", rows: X.map(function(row, ri){ return ri === 0 ? row : row.map(function(v, ci){ return ci === 0 ? v : (v === null ? null : (o.val < 0 ? v : { f: v, fmt:"money" })); }); }) });
           }
         }
+        if(r && wb.chart && wb.chart.rows.length) sheets.push(wbChartSheet());
         sheets.push({ name:"Steps", rows: wbSteps() });
         var bytes = WB.xlsx(sheets), blob = new Blob([bytes], { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
         var url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = wbBaseName() + ".xlsx";
         document.body.appendChild(a); a.click(); setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
+      }
+      /* the plotted rows, in chart order, with a native Excel chart built on them */
+      function wbChartSheet(){
+        var c = wb.chart, meas = wb.meas, t = wb.t, ks = c.meas;
+        var hasR = !c.force && ks.some(function(k){ return meas[k].axis === "R"; }) && !ks.every(function(k){ return meas[k].axis === "R"; });
+        var head = [t.cols[wb.opts.g1]].concat(ks.map(function(k){ return meas[k].name; }), c.cum ? ["Cumulative %"] : []);
+        var rows = [head].concat(c.rows.map(function(r, i){
+          return [r.label].concat(ks.map(function(k){ var v = r.vals[k]; return v === null ? null : (meas[k].how === "count" || Number.isInteger(v) ? v : { f: v, fmt:"money" }); }), c.cum ? [{ f: c.cum[i] / 100, fmt:"pct" }] : []);
+        }));
+        var series = ks.map(function(k, j){ return { col: j + 1, kind: c.force || meas[k].show, axis: hasR ? meas[k].axis : "L", color: WB_HEX[k] }; });
+        if(c.cum && !hasR) series.push({ col: ks.length + 1, kind:"line", axis:"R", color:"7F7F7F", pct:true, dash:true });
+        var yT = ks.filter(function(k){ return !hasR || meas[k].axis === "L"; }).map(function(k){ return meas[k].name; }).join(", ");
+        var y2T = hasR ? ks.filter(function(k){ return meas[k].axis === "R"; }).map(function(k){ return meas[k].name; }).join(", ") : (c.cum ? "Cumulative %" : "");
+        return { name:"Chart", rows: rows, chart: { title: c.title, catCol: 0, series: series, yTitle: yT, y2Title: y2T } };
       }
       /* what was done, in order — so the file explains itself */
       function wbSteps(){
@@ -6160,11 +6556,18 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         s.push(["Column names", wb.hdr >= 0 ? "Row " + wbRowNum(wb.hdr) : "None (Column A, B…)"]);
         s.push(["Data rows", String(t.rows.length) + " (blank rows skipped)"]);
         s.push(["Matching", wbClean() ? "Upper/lower case and extra spaces ignored" : "Exact text only"]);
+        wb.calcs.forEach(function(cf, i){ var cr = wb.calcRes[i] || {}; s.push(["Formula column", cf.name + " = " + cf.formula + (cf.blankZero ? " (blank cells as 0)" : " (blank cell gives blank)") + (cr.ok ? (cr.bad.length ? " — not worked out for " + cr.bad.map(function(b){ return "row " + b.row + " (" + b.why + ")"; }).join(", ") : "") : " — not added: " + cr.error)]); });
         wb.filters.forEach(function(f, i){ s.push(["Filter " + (i + 1), (f.mode === "keep" ? "Keep only " : "Exclude ") + f.col + ": " + f.labels.join(", ") + " — " + (ap.steps[i].missing ? "column missing, skipped" : ap.steps[i].removed + " rows removed")]); });
         s.push(["Rows kept", String(ap.idx.length)]);
         if(r){
           s.push(["Grouped by", t.cols[o.g1] + (o.g2 >= 0 ? ", split by " + t.cols[o.g2] : "")]);
           s.push(["Value", o.val < 0 ? "Number of rows" : (o.how === "mean" ? "Average of " : "Total of ") + t.cols[o.val]]);
+          (wb.meas || []).slice(1).forEach(function(m, k){ s.push(["Measure " + (k + 2), m.name]); });
+          if(wb.chart){
+            var c = wb.chart, R = !c.force && c.meas.some(function(k){ return wb.meas[k].axis === "R"; }) && !c.meas.every(function(k){ return wb.meas[k].axis === "R"; });
+            s.push(["Chart", c.title + " — on the Chart sheet" + (c.rows.some(function(x){ return x.other; }) ? "; “All others” totals the groups not shown" : "")]);
+            if(c.cum && R) s.push(["Cumulative %", "In the Chart sheet column; not drawn in the Excel chart because the right axis holds a measure"]);
+          }
           if(r.unread.length) s.push(["Not read as numbers", r.unread.map(function(u){ return "row " + u.row + " (" + u.text + ")"; }).join(", ")]);
           if(r.blanks) s.push(["Blank values", String(r.blanks)]);
         }
@@ -6224,6 +6627,14 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       $("wbFind").addEventListener("input", function(){ wbRenderFind(); });
       $("wbVal").addEventListener("change", wbHowState);
       $("wbGo").addEventListener("click", wbBuild);
+      $("wbCAdd").addEventListener("click", wbAddCalc);
+      $("wbChart").addEventListener("change", wbComboState);
+      $("wbAddM").addEventListener("click", function(){ if(wb.more.length >= 3) return; wb.more.push({ val:-1, how:"sum", show: wb.more.length ? "line" : "line", axis:"R" }); holdScroll(wbRenderMore); });
+      $("wbMore").addEventListener("change", function(e){
+        var el = e.target, i = el.getAttribute && el.getAttribute("data-wbm"); if(i === null || i === undefined) return;
+        var m = wb.more[Number(i)], k = el.getAttribute("data-k"); m[k] = k === "val" ? Number(el.value) : el.value;
+        if(k === "val") $("wbmh" + i).disabled = m.val < 0;
+      });
       $("wbXlsx").addEventListener("click", wbDownloadXlsx);
       $("wbCsv").addEventListener("click", wbDownloadCsv);
       $("tool-wb").addEventListener("click", function(e){
@@ -6234,6 +6645,13 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           if(wb.sel >= 0 && $("wbColInfo").scrollIntoView) $("wbColInfo").scrollIntoView({ block:"nearest" });
           return;
         }
+        if(b.hasAttribute("data-wbins")){
+          var inp = $("wbCF"), ins = "[" + b.getAttribute("data-wbins") + "]", st = inp.selectionStart === null || inp.selectionStart === undefined ? inp.value.length : inp.selectionStart, en = inp.selectionEnd === null || inp.selectionEnd === undefined ? st : inp.selectionEnd;
+          inp.value = inp.value.slice(0, st) + ins + inp.value.slice(en); inp.focus(); try { inp.setSelectionRange(st + ins.length, st + ins.length); } catch(err){}
+          return;
+        }
+        if(b.hasAttribute("data-wbcdel")){ wb.calcs.splice(Number(b.getAttribute("data-wbcdel")), 1); wb.res = null; $("wbResults").classList.add("hidden"); $("wbDl").classList.add("hidden"); wbApplyCalcs(); wbFillSummarySelects(); holdScroll(wbRender); return; }
+        if(b.hasAttribute("data-wbmdel")){ wb.more.splice(Number(b.getAttribute("data-wbmdel")), 1); holdScroll(wbRenderMore); return; }
         if(b.hasAttribute("data-wbdel")){ wb.filters.splice(Number(b.getAttribute("data-wbdel")), 1); wb.res = null; $("wbResults").classList.add("hidden"); $("wbDl").classList.add("hidden"); holdScroll(wbRender); return; }
         if(b.hasAttribute("data-wbfind")){
           var a = b.getAttribute("data-wbfind").split(","), h = wb.found.vals[Number(a[0])], v = h.values[Number(a[1])];

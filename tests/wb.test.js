@@ -129,5 +129,80 @@ else {
   same(r.s, [2, 150.5, 0.25, "0.0%"], "summary numbers and % format");
 }
 
+/* ---- formula columns (expected values worked by hand) ---- */
+const fc = ["Dept", "Reason", "Cost", "Saved qty", "Scrap qty"];
+same(WB.parse("[saved  QTY] + [Scrap qty] * 2", fc).refs, [3, 4], "column names matched ignoring case and spaces");
+same(WB.parse("[Cost] / ([Saved qty] + [Scrap qty]", fc).error, "A ( has no closing ).", "unclosed bracket refused");
+same(WB.parse("[Nope] + 1", fc).error, "No column named [Nope].", "unknown column refused");
+same(WB.parse("[Cost] +", fc).error, "The formula ends too early.", "dangling operator refused");
+same(WB.parse("[Cost] 5", fc).error, "“5” is in the wrong place.", "two values with no operator refused");
+same(WB.parse("", fc).error, "Type a formula.", "empty formula refused");
+same(!!WB.parse("SUM([Cost])", fc).error, true, "functions are not guessed at");
+const EV = (f, row, bz) => { const r = WB.evalRow(WB.parse(f, fc).ast, row, bz); return r.kind === "num" ? r.value : r.kind + (r.why ? ":" + r.why : ""); };
+const row1 = ["A", "RC-01", "$1,200.50", "3", "4"];
+same(EV("[Saved qty] + [Scrap qty]", row1, true), 7, "3 + 4 = 7");
+same(EV("[Cost] / ([Saved qty] + [Scrap qty])", row1, true), 171.5, "1200.50 / 7 = 171.5");
+same(EV("2 + 3 * 4", row1, true), 14, "times before plus");
+same(EV("(2 + 3) * 4", row1, true), 20, "brackets first");
+same(EV("10 - 4 - 3", row1, true), 3, "minus works left to right");
+same(EV("12 / 4 / 3", row1, true), 1, "divide works left to right");
+same(EV("-[Scrap qty] + 10", row1, true), 6, "unary minus");
+same(EV("[Saved qty] x 2 ÷ 3", row1, true), 2, "x and ÷ as Excel users type them");
+same(EV("0.1 + 0.2", row1, true), 0.3, "0.1 + 0.2 shows as 0.3");
+same(EV("[Saved qty] + [Scrap qty]", ["A", "x", "", "", "5"], true), 5, "blank counts as 0 when asked");
+same(EV("[Saved qty] + [Scrap qty]", ["A", "x", "", "", "5"], false), "blank", "blank gives blank otherwise");
+same(EV("[Saved qty] + [Scrap qty]", ["A", "x", "", "n/a", "5"], true), "bad:text “n/a”", "text is reported, never read as 0");
+same(EV("[Cost] / [Saved qty]", ["A", "x", "10", "0", "5"], true), "bad:divide by 0", "divide by zero reported");
+const ct = WB.table([["Dept", "Reason", "Cost", "Saved qty", "Scrap qty"], ["A", "R1", "100", "2", "1"], ["A", "R2", "50", "", "3"], ["B", "R1", "30", "n/a", "1"]], 0);
+const ac = WB.addCalcs(ct, [{ name: "Total pieces", formula: "[Saved qty]+[Scrap qty]", blankZero: true }, { name: "Cost per piece", formula: "[Cost]/[Total pieces]" }, { name: "cost", formula: "1" }], true);
+same(ac.t.cols, ["Dept", "Reason", "Cost", "Saved qty", "Scrap qty", "Total pieces", "Cost per piece"], "formula columns added in order; duplicate name refused");
+same(ac.t.rows.map((r) => [r[5], r[6]]), [["3", "33.3333333333"], ["3", "16.6666666667"], ["", ""]], "values per row; a later formula uses an earlier one");
+same(ac.results.map((r) => r.ok), [true, true, false], "third formula refused");
+same(ac.results[0].bad, [{ row: 4, why: "text “n/a”" }], "unreadable row reported by its sheet row");
+same(ac.results[1].bad, [{ row: 4, why: "Total pieces could not be worked out" }], "a cell an earlier formula could not work out is not read as 0 or blank");
+same(ct.cols.length, 5, "the original table is not changed");
+
+/* ---- several measures, chart rows, cumulative %, axis ---- */
+const mt = WB.table([["Reason", "Cost", "Pieces"], ["R1", "100", "3"], ["R2", "300", "1"], ["R1", "50", "4"], ["R3", "20", "10"], ["R4", "10", "2"], ["R3", "", "2"]], 0);
+const mm = WB.multi(mt, [0, 1, 2, 3, 4, 5], 0, [{ val: 1, how: "sum" }, { val: 2, how: "sum" }, { val: -1, how: "count" }, { val: 1, how: "mean" }], true);
+same(mm.groups.map((g) => [g.label, g.vals]), [["R1", [150, 7, 2, 75]], ["R2", [300, 1, 1, 300]], ["R3", [20, 12, 2, 20]], ["R4", [10, 2, 1, 10]]], "per group: cost total, pieces total, rows, cost average (blank skipped)");
+same(mm.totals, [480, 22, 6, 96], "totals: 480, 3+1+4+10+2+2 = 22, 6 rows, average 480/5 = 96");
+const cr = WB.chartRows(mm.groups, [{ how: "sum" }, { how: "sum" }, { how: "count" }, { how: "mean" }], { order: "desc", sortBy: 0, max: 3 });
+same(cr.map((r) => [r.label, r.vals]), [["R2", [300, 1, 1, 300]], ["R1", [150, 7, 2, 75]], ["All others (2)", [30, 14, 3, 15]]], "largest first; others = 20+10, 12+2, 3 rows, average of their 2 costs (20+10)/2 = 15");
+same(WB.chartRows(mm.groups, [{ how: "sum" }], { order: "az", max: 10 }).map((r) => r.label), ["R1", "R2", "R3", "R4"], "A to Z");
+same(WB.chartRows(WB.multi(WB.table([["G"], ["R10"], ["R9"]], 0), [0, 1], 0, [{ val: -1, how: "count" }], true).groups, [{ how: "count" }], { order: "az" }).map((r) => r.label), ["R9", "R10"], "A to Z sorts numbers as numbers");
+same(WB.cumPct(cr, 0).map((x) => Math.round(x * 100) / 100), [62.5, 93.75, 100], "cumulative %: 300/480, 450/480, 480/480");
+same(WB.cumPct([{ vals: [5] }, { vals: [-1] }], 0), null, "no cumulative % with a negative value");
+const na = WB.niceAxis(0, 480); same([na.min, na.max, na.step], [0, 500, 100], "axis 0 to 480 -> 0..500 by 100");
+const nb = WB.niceAxis(-12, 37); same([nb.min, nb.max, nb.step], [-20, 40, 10], "axis -12 to 37 -> -20..40 by 10");
+const nc = WB.niceAxis(0, 0.37); same([nc.min, nc.max, nc.step, nc.ticks.length], [0, 0.4, 0.1, 5], "small numbers");
+
+/* ---- native Excel chart inside the xlsx: read back independently ---- */
+const out2 = path.join(os.tmpdir(), "wb-chart-" + process.pid + ".xlsx");
+fs.writeFileSync(out2, Buffer.from(WB.xlsx([{ name: "Chart", rows: [["Reason", "Total Cost", "Total pieces", "Cumulative %"], ["R2", { f: 300, fmt: "money" }, 1, { f: 0.625, fmt: "pct" }], ["R1", { f: 150, fmt: "money" }, 7, { f: 0.9375, fmt: "pct" }], ["All others (2)", { f: 30, fmt: "money" }, 14, { f: 1, fmt: "pct" }]],
+  chart: { title: "Cost and pieces by Reason", catCol: 0, yTitle: "Total Cost", y2Title: "Total pieces", series: [{ col: 1, kind: "bar", axis: "L", color: "257DE0" }, { col: 2, kind: "line", axis: "R", color: "00B894" }] } }, { name: "Steps", rows: [["Step"]] }])));
+const py2 = spawnSync("python3", ["-c", `
+import zipfile, json, sys, re
+from openpyxl import load_workbook
+z = zipfile.ZipFile(sys.argv[1]); bad = z.testzip()
+c = z.read("xl/charts/chart1.xml").decode()
+ct = z.read("[Content_Types].xml").decode()
+wb = load_workbook(sys.argv[1])
+import xml.dom.minidom as md
+md.parseString(c)
+print(json.dumps({"crc": bad, "names": wb.sheetnames, "bar": c.count("<c:barChart>"), "line": c.count("<c:lineChart>"), "valAx": c.count("<c:valAx>"),
+  "refs": re.findall(r"<c:f>([^<]+)</c:f>", c), "right": 'axPos val="r"' in c, "ctypes": ("chart1.xml" in ct) and ("drawing1.xml" in ct),
+  "sheet2drawing": "drawing" in z.read("xl/worksheets/sheet1.xml").decode() and "drawing" not in z.read("xl/worksheets/sheet2.xml").decode(),
+  "vals": [ [x.value for x in r] for r in wb["Chart"].iter_rows(min_row=2)]}))
+`, out2], { encoding: "utf8" });
+fs.unlinkSync(out2);
+if (py2.status) { fail++; console.log("FAIL python chart read-back", py2.stderr); }
+else {
+  const r = JSON.parse(py2.stdout);
+  same([r.crc, r.names, r.bar, r.line, r.valAx, r.right, r.ctypes, r.sheet2drawing], [null, ["Chart", "Steps"], 1, 1, 2, true, true, true], "chart part: one bar chart, one line chart on a right axis, parts registered, drawing on the Chart sheet only");
+  same(r.refs, ["'Chart'!$B$1", "'Chart'!$A$2:$A$4", "'Chart'!$B$2:$B$4", "'Chart'!$C$1", "'Chart'!$A$2:$A$4", "'Chart'!$C$2:$C$4"], "series point at the right cells");
+  same(r.vals, [["R2", 300, 1, 0.625], ["R1", 150, 7, 0.9375], ["All others (2)", 30, 14, 1]], "chart data cells");
+}
+
 console.log(fail ? `wb.test: ${fail} FAILED, ${pass} passed` : `wb.test: OK (${pass} checks)`);
 process.exit(fail ? 1 : 0);
