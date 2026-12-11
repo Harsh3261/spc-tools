@@ -1,3 +1,29 @@
+# Note for Muse — Workbench: dates by period, and combining values (2026-12-11, v73)
+
+Harsh asked for grouping by month/week next, and for removing a reason code or grouping certain departments together.
+Feature only; no reference data was added or changed, so the two-source rule does not apply.
+- Removing values was already there (tick, Exclude). New: Combine. In a column's value list, tick two or more values,
+  type a name ("Fabrication") and tap Combine: every row with those values reads as the new name for filters, grouping,
+  charts and the Excel file. Combines run after formula columns and before filters; each is listed above the filters with
+  its row count and can be undone; the Steps sheet records them. A combine on a column that is not in the sheet is skipped
+  and says so.
+- Dates by period: when "Group by" is a date column (Excel dates, yyyy-mm-dd text, or slash dates; 90% of filled cells
+  must read as dates), choose Day, Week (ISO 8601, Monday to Sunday, week 1 holds the first Thursday), Month, Quarter or
+  Year. Slash dates follow a setting, month/day/year (default, North America) or day/month/year; impossible dates
+  (31/04, 2026-02-30) are not read. Cells that are not dates are grouped as "(no date)" and listed by sheet row.
+- New order "Time order, oldest first", chosen automatically for a date column: every period from first to last date,
+  empty periods drawn as 0 (an average shows no value there), "(no date)" last. With more periods than "Bars shown" the
+  most recent are charted and the rest stay in the table; time is never folded into "All others".
+Tests: tests/wb.test.js now 109 checks (date reading, ISO weeks checked against Python's datetime.isocalendar at year
+ends incl. a 53-week year, periods with gaps, time order, combine). tests/wbchart.e2e.js now 32 checks: cost and pieces
+by month and by department with Assembly + Welding combined, both against pandas totals in make_wbnc_fixture.py
+(fixture data unchanged, expected file extended). All *.test.js and e2e OK; no page errors.
+sw.js → spc-tools-v73-periods-combine.
+Flags for Satureday:
+- Weeks are ISO (Monday start). If Hydra-Dyne reports weeks Sunday to Saturday, that would need a setting.
+- Still to build: stacked bars from the split column, saved recipes for next month's export, statistics tests (ANOVA,
+  chi-square, regression) checked against NIST StRD.
+
 # Note for Muse — Workbench chart builder (2026-12-11, v72)
 
 Harsh's example: a non-conformance sheet with department, reason, cost, pieces saved and pieces scrapped; exclude some

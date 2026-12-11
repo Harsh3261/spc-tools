@@ -116,6 +116,29 @@ print(json.dumps({"sheets": wb.sheetnames, "chart": [list(r) for r in wb["Chart"
   ok((await pg.textContent("#wbFlags")).includes("A cumulative % line needs measure 1 to be a total or a count"), "no cumulative % of an average");
   await pg.screenshot({ path: "/tmp/wbc-phone.png", fullPage: false });
 
+  /* by month: the Date column is recognised, months in time order */
+  await pg.selectOption("#wbHow", "sum");
+  await pg.selectOption("#wbG1", String(await col("Date"))); await pg.dispatchEvent("#wbG1", "change");
+  ok(await pg.isVisible("#wbPer") && await pg.inputValue("#wbPer") === "month" && await pg.inputValue("#wbOrder") === "time", "date column: month grouping offered, time order chosen");
+  await pg.click("#wbGo");
+  const mb = await pg.$eval("#wbOut .qcchart svg", (s) => ({ bars: [...s.querySelectorAll("rect.wbbar title")].map((t) => t.textContent), pts: [...s.querySelectorAll("circle.wbpt title")].map((t) => t.textContent) }));
+  ok(mb.bars.join("|") === EXP.months.map((m) => m[0] + " — Total Cost: " + money(m[1])).join("|"), "cost by month, oldest first", mb.bars);
+  ok(mb.pts.join("|") === EXP.months.map((m) => m[0] + " — Total pieces: " + money(m[2])).join("|"), "pieces by month", mb.pts);
+
+  /* combine Assembly and Welding into one group */
+  if ((await pg.$eval("#wbColInfo", (e) => (e.querySelector("h4") || {}).textContent || "")) !== "Department") await pg.click('#wbCols [data-wbcol="' + (await col("Department")) + '"]');
+  await pg.$$eval("#wbVals label", (els) => els.forEach((l) => { if (/^(assembly|welding)\b/i.test(l.innerText.trim())) l.querySelector("input").checked = true; }));
+  await pg.fill("#wbCombName", "Fabrication"); await pg.click("#wbComb");
+  ok((await pg.textContent("#wbCombos")).includes("Fabrication"), "combine listed above the filters", await pg.textContent("#wbCombos"));
+  await pg.selectOption("#wbG1", String(await col("Department"))); await pg.dispatchEvent("#wbG1", "change");
+  ok(await pg.inputValue("#wbOrder") === "desc", "back to largest first for a text column");
+  await pg.click("#wbGo");
+  const db = await pg.$eval("#wbOut .qcchart svg", (s) => [...s.querySelectorAll("rect.wbbar title")].map((t) => t.textContent.toLowerCase()));
+  ok(db.join("|") === EXP.dept_combined.map((d) => d[0].toLowerCase() + " — total cost: " + money(d[1])).join("|"), "Assembly + Welding totalled as Fabrication", db);
+  const st2 = await (async () => { const [dl2] = await Promise.all([pg.waitForEvent("download"), pg.click("#wbXlsx")]); const f2 = path.join(os.tmpdir(), "wbc2-" + process.pid + ".xlsx"); fs.copyFileSync(await dl2.path(), f2);
+    const p2 = spawnSync("python3", ["-c", "import sys,json\nfrom openpyxl import load_workbook\nprint(json.dumps([list(r) for r in load_workbook(sys.argv[1])['Steps'].iter_rows(values_only=True)], default=str))", f2], { encoding: "utf8" }); fs.unlinkSync(f2); return JSON.parse(p2.stdout).map((r) => r.join(": ")).join("\n"); })();
+  ok(/Combined: Department: .*→ Fabrication \(\d+ rows\)/.test(st2), "steps record the combine", st2);
+
   ok(errs.length === 0, "no page errors", errs);
   await b.close();
   console.log(fail ? `wbchart.e2e: ${fail} FAILED, ${pass} passed` : `OK wbchart.e2e: ${pass} checks passed`);

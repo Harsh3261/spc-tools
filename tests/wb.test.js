@@ -204,5 +204,36 @@ else {
   same(r.vals, [["R2", 300, 1, 0.625], ["R1", 150, 7, 0.9375], ["All others (2)", 30, 14, 1]], "chart data cells");
 }
 
+/* ---- dates into periods (ISO weeks checked against Python's isocalendar below) ---- */
+const D = (v, mdy) => { const d = WB.dateOf(v, mdy); return d ? d.toISOString().slice(0, 10) : null; };
+same([D("46296", true), D(46296.75, true), D("2026-10-01", true), D("2026-10-01 14:30", true), D("03/04/2026", true), D("03/04/2026", false), D("31/04/2026", false), D("13/04/2026", true), D("2026-02-30", true), D("Oct 1", true), D("12", true)],
+  ["2026-10-01", "2026-10-01", "2026-10-01", "2026-10-01", "2026-03-04", "2026-04-03", null, null, null, null, null], "dates: serial, time ignored, ISO text, slash both ways, impossible dates refused");
+const PL = (s, u) => WB.periodOf(WB.dateOf(s, true), u).label;
+same([PL("2026-10-01", "month"), PL("2026-10-01", "quarter"), PL("2026-10-01", "year"), PL("2026-10-01", "day")], ["Oct 2026", "Q4 2026", "2026", "2026-10-01"], "month, quarter, year, day labels");
+const isoDays = ["2020-12-31", "2021-01-01", "2021-01-03", "2021-01-04", "2024-12-30", "2025-12-28", "2026-01-01", "2026-06-15", "2026-12-28", "2027-01-03", "2015-12-31", "2016-01-03"];
+const pyIso = spawnSync("python3", ["-c", "import sys,datetime,json\nprint(json.dumps(['%d-W%02d' % datetime.date.fromisoformat(d).isocalendar()[:2] for d in sys.argv[1:]]))", ...isoDays], { encoding: "utf8" });
+same(isoDays.map((d) => PL(d, "week")), JSON.parse(pyIso.stdout), "ISO weeks match Python's isocalendar (year-end edge cases)");
+const pt = WB.table([["Date", "Cost"], ["46296", "10"], ["2026-12-15", "5"], ["n/a", "3"], ["", "1"], ["46300", "2"]], 0);
+const wp = WB.withPeriod(pt, 0, "month", true);
+same(wp.periods, ["Oct 2026", "Nov 2026", "Dec 2026"], "every month from first to last, gap month included");
+same(wp.t.rows.map((r) => r[2]), ["Oct 2026", "Dec 2026", "(no date)", "(no date)", "Oct 2026"], "period per row; text and blank dates as (no date)");
+same(wp.unread, [{ row: 4, text: "n/a" }], "the text date is named by its sheet row");
+const wm = WB.multi(wp.t, [0, 1, 2, 3, 4], wp.col, [{ val: 1, how: "sum" }, { val: 1, how: "mean" }], true);
+same(WB.chartRows(wm.groups, [{ how: "sum" }, { how: "mean" }], { order: "time", periods: wp.periods }).map((r) => [r.label, r.vals]),
+  [["Oct 2026", [12, 6]], ["Nov 2026", [0, null]], ["Dec 2026", [5, 5]], ["(no date)", [4, 2]]], "time order: gap month 0 (no average), (no date) last");
+same(WB.chartRows(wm.groups, [{ how: "sum" }, { how: "mean" }], { order: "time", periods: wp.periods, max: 2 }).map((r) => r.label), ["Dec 2026", "(no date)"], "time order keeps the most recent, never All others");
+const ww = WB.withPeriod(WB.table([["Date"], ["2026-12-30"], ["2027-01-12"]], 0), 0, "week", true);
+same(ww.periods, ["2026-W53", "2027-W01", "2027-W02"], "weeks across a 53-week year end");
+same([WB.looksDates(pt, 0, null, true), WB.looksDates(pt, 1, null, true)], [false, false], "a column with a text date in 4 is not 90% dates; cost is not dates");
+same(WB.looksDates(WB.table([["When"], ["2026-10-01"], ["10/02/2026"]], 0), 0, null, true), true, "text dates recognised without 'date' in the name");
+
+/* ---- combine values into one group ---- */
+const gt = WB.table([["Dept", "Cost"], ["Dep 10", "1"], ["dep 10 ", "2"], ["Dep 20", "4"], ["Paint", "8"]], 0);
+const cb = WB.combine(gt, [{ col: "Dept", keys: ["dep 10", "dep 20"], label: "Machining" }, { col: "Nope", keys: ["x"], label: "y" }], true);
+same(cb.t.rows.map((r) => r[0]), ["Machining", "Machining", "Machining", "Paint"], "Dep 10 (two spellings) and Dep 20 read as Machining");
+same(cb.hits, [3, -1], "rows changed; missing column reported");
+same(gt.rows[0][0], "Dep 10", "the original table is not changed");
+same(WB.summarize(cb.t, [0, 1, 2, 3], { g1: 0, g2: -1, val: 1, how: "sum", clean: true }).groups.map((g) => [g.label, g.value]), [["Machining", 7], ["Paint", 8]], "combined group totals 1 + 2 + 4 = 7");
+
 console.log(fail ? `wb.test: ${fail} FAILED, ${pass} passed` : `wb.test: OK (${pass} checks)`);
 process.exit(fail ? 1 : 0);

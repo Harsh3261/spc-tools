@@ -8,7 +8,8 @@ independently of the app's code, for the e2e scenario:
   new column Total pieces = Saved qty + Scrap qty (blank counts as 0; text is not
   worked out); exclude reason RC-04 and department Paint; group by reason code;
   measure 1 = total Cost (bars), measure 2 = total of Total pieces (line, right
-  axis); largest cost first with a cumulative % of cost.
+  axis); largest cost first with a cumulative % of cost. Then by month, and by
+  department with Assembly and Welding combined as "Fabrication".
 Run: python3 tests/make_wbnc_fixture.py   (needs openpyxl and pandas)"""
 import datetime as dt, json, os, random, re
 from openpyxl import Workbook
@@ -56,5 +57,13 @@ out = {"bad_rows": bad_rows, "rows_kept": int(len(df)),
        "total_cost": round(float(tot), 2), "total_pieces": float(g["pieces"].sum())}
 top4 = g.iloc[:4]; rest = g.iloc[4:]
 out["top5"] = [[k.upper(), round(float(r.cost), 2), float(r.pieces)] for k, r in top4.iterrows()] + [["All others (%d)" % len(rest), round(float(rest["cost"].sum()), 2), float(rest["pieces"].sum())]]
+# by month (dates are real dates in the sheet), same exclusions
+mo = df.groupby(df["Date"].map(lambda d: d.strftime("%b %Y")), sort=False).agg(cost=("cost", "sum"), pieces=("pieces", "sum"))
+order = sorted(mo.index, key=lambda s: dt.datetime.strptime(s, "%b %Y"))
+out["months"] = [[m, round(float(mo.loc[m, "cost"]), 2), float(mo.loc[m, "pieces"])] for m in order]
+# Assembly and Welding (any spelling) combined as "Fabrication", grouped by department, same exclusions
+dk = df["Dept"].map(key).map(lambda k: "Fabrication" if k in ("assembly", "welding") else k)
+dd = df.groupby(dk).agg(cost=("cost", "sum"), n=("cost", "size")).sort_values("cost", ascending=False)
+out["dept_combined"] = [[k, round(float(r.cost), 2), int(r.n)] for k, r in dd.iterrows()]
 json.dump(out, open(os.path.join(HERE, "wbnc-fixture-expected.json"), "w"), indent=1)
 print(json.dumps(out)[:400])

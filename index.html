@@ -2430,6 +2430,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             <div id="wbColInfo"></div>
 
             <h3>Filters</h3>
+            <div id="wbCombos"></div>
             <div id="wbFilters"></div>
 
             <h3>Rows after filters</h3>
@@ -2452,6 +2453,10 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
               <div><label class="flabel" for="wbG1">Group by</label><select id="wbG1" class="biginput"></select></div>
               <div><label class="flabel" for="wbG2">Split each group by (optional)</label><select id="wbG2" class="biginput"></select></div>
             </div>
+            <div class="row2 hidden" id="wbPerWrap">
+              <div><label class="flabel" for="wbPer">Group the dates by</label><select id="wbPer" class="biginput"><option value="">Each date as it is</option><option value="day">Day</option><option value="week">Week (ISO, Monday to Sunday)</option><option value="month" selected>Month</option><option value="quarter">Quarter</option><option value="year">Year</option></select></div>
+              <div><label class="flabel" for="wbMdy">Dates typed with slashes, like 03/04/2026, are</label><select id="wbMdy" class="biginput"><option value="1">month/day/year (North America)</option><option value="0">day/month/year</option></select></div>
+            </div>
             <div class="wbmeas"><h4>Measure 1</h4>
             <div class="row2">
               <div><label class="flabel" for="wbVal">Value</label><select id="wbVal" class="biginput"></select></div>
@@ -2473,7 +2478,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
               <div><label class="flabel" for="wbMax">Bars shown</label><select id="wbMax" class="biginput"><option value="5">Top 5, then "All others"</option><option value="10">Top 10, then "All others"</option><option value="15" selected>Top 15, then "All others"</option><option value="25">Top 25, then "All others"</option><option value="1000">All</option></select></div>
             </div>
             <div class="row2 wbcombo">
-              <div><label class="flabel" for="wbOrder">Order of the groups</label><select id="wbOrder" class="biginput"><option value="desc">Largest first, by measure 1 (Pareto order)</option><option value="az">A to Z</option><option value="sheet">As they first appear in the sheet</option></select></div>
+              <div><label class="flabel" for="wbOrder">Order of the groups</label><select id="wbOrder" class="biginput"><option value="desc">Largest first, by measure 1 (Pareto order)</option><option value="az">A to Z</option><option value="sheet">As they first appear in the sheet</option><option value="time">Time order, oldest first (dates grouped by period)</option></select></div>
               <div><label class="flabel" for="wbTitle">Chart title (optional)</label><input type="text" id="wbTitle" class="biginput" placeholder="Made from the measures if blank" autocomplete="off"></div>
             </div>
             <label class="ncpcheck wbcombo"><input type="checkbox" id="wbCum"> Add a cumulative % line for measure 1 (makes it a Pareto)</label>
@@ -6007,6 +6012,92 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           });
           return zip(files);
         }
+        /* ---------- dates into periods ----------
+           A cell is a date when it is an Excel date serial (1954 to 2119), text yyyy-mm-dd, or
+           text with slashes. Slash dates follow mdy (true: 03/04/2026 = March 4, North America;
+           false: = 3 April); a slash date that cannot be either is not read. A time after the
+           date is ignored. Returns a UTC Date at midnight, or null. */
+        function dateOf(v, mdy){
+          var p = num(v);
+          if(p.kind === "num"){ if(p.value >= 20000 && p.value <= 80000) return new Date(Date.UTC(1899, 11, 30) + Math.floor(p.value + 1e-9) * 86400000); return null; }
+          var s = str(v).trim(), m, y, mo, d;
+          if((m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T].*)?$/.exec(s))){ y = +m[1]; mo = +m[2]; d = +m[3]; }
+          else if((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s.*)?$/.exec(s))){ y = +m[3]; if(mdy){ mo = +m[1]; d = +m[2]; } else { d = +m[1]; mo = +m[2]; } }
+          else return null;
+          var dt = new Date(Date.UTC(y, mo - 1, d));
+          return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d ? dt : null;
+        }
+        var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        function pad2(n){ return (n < 10 ? "0" : "") + n; }
+        /* ISO 8601 week: weeks start Monday; week 1 holds the year's first Thursday. */
+        function isoWeek(dt){
+          var t = new Date(dt.getTime()), dow = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - dow + 3);
+          var y = t.getUTCFullYear(), jan4 = new Date(Date.UTC(y, 0, 4)), w = 1 + Math.round(((t - jan4) / 86400000 - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7);
+          return { y: y, w: w };
+        }
+        /* period of a date: { key (sorts in time order), label } */
+        function periodOf(dt, unit){
+          var y = dt.getUTCFullYear(), m = dt.getUTCMonth();
+          if(unit === "day"){ var k = y + "-" + pad2(m + 1) + "-" + pad2(dt.getUTCDate()); return { key: k, label: k }; }
+          if(unit === "week"){ var w = isoWeek(dt); return { key: w.y + "-W" + pad2(w.w), label: w.y + "-W" + pad2(w.w) }; }
+          if(unit === "month") return { key: y + "-" + pad2(m + 1), label: MON[m] + " " + y };
+          if(unit === "quarter"){ var q = Math.floor(m / 3) + 1; return { key: y + "-Q" + q, label: "Q" + q + " " + y }; }
+          return { key: String(y), label: String(y) };
+        }
+        /* the first day of the next period, for listing every period from first to last */
+        function nextStart(dt, unit){
+          var y = dt.getUTCFullYear(), m = dt.getUTCMonth(), d = dt.getUTCDate();
+          if(unit === "day") return new Date(Date.UTC(y, m, d + 1));
+          if(unit === "week") return new Date(Date.UTC(y, m, d + 7));
+          if(unit === "month") return new Date(Date.UTC(y, m + 1, 1));
+          if(unit === "quarter") return new Date(Date.UTC(y, Math.floor(m / 3) * 3 + 3, 1));
+          return new Date(Date.UTC(y + 1, 0, 1));
+        }
+        /* A copy of t with a period column added for date column c. Returns { t, col, unread:
+           [{ row, text }] (cells that are not dates; they group as "(no date)"), periods: every
+           period label from the first to the last date in time order, gaps included }. */
+        function withPeriod(t, c, unit, mdy, idx){
+          var out = { cols: t.cols.concat([t.cols[c] + " (" + unit + ")"]), rows: [], rowNo: t.rowNo, dates: t.dates.concat([false]), calc: (t.calc || []).concat([false]) };
+          var unread = [], lo = null, hi = null, seen = {};
+          t.rows.forEach(function(r, i){
+            var v = r[c], dt = isBlank(v) ? null : dateOf(v, mdy), lab = "";
+            if(dt){ lab = periodOf(dt, unit).label; if(!lo || dt < lo) lo = dt; if(!hi || dt > hi) hi = dt; }
+            else lab = "(no date)";
+            out.rows.push(r.concat([lab]));
+          });
+          (idx || allIdx(t)).forEach(function(i){ var v = t.rows[i][c]; if(!isBlank(v) && !dateOf(v, mdy)) unread.push({ row: t.rowNo[i], text: str(v) }); });
+          var periods = [];
+          if(lo){
+            var d = lo;
+            if(unit === "week"){ var dow = (d.getUTCDay() + 6) % 7; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow)); }
+            else if(unit === "month") d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
+            else if(unit === "quarter") d = new Date(Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / 3) * 3, 1));
+            else if(unit === "year") d = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            var guard = 0;
+            while(d <= hi && guard++ < 5000){ var p = periodOf(d, unit); if(!seen[p.key]){ seen[p.key] = 1; periods.push(p.label); } d = nextStart(d, unit); }
+          }
+          return { t: out, col: out.cols.length - 1, unread: unread, periods: periods };
+        }
+        /* Does most of column c (over rows idx) read as dates? */
+        function looksDates(t, c, idx, mdy){
+          if(t.dates[c]) return true;
+          var n = 0, ok = 0; (idx || allIdx(t)).forEach(function(i){ var v = t.rows[i][c]; if(isBlank(v)) return; n++; if(num(v).kind !== "num" && dateOf(v, mdy)) ok++; });
+          return n > 0 && ok / n >= 0.9;
+        }
+        /* ---------- combine values into one named group ----------
+           rules: [{ col: column NAME, keys: [...], label }] in order. Each cell of that column whose
+           key is listed takes the label. Returns { t: copy, hits: rows changed per rule }. */
+        function combine(t, rules, clean){
+          var out = { cols: t.cols, rows: t.rows.map(function(r){ return r.slice(); }), rowNo: t.rowNo, dates: t.dates.slice(), calc: t.calc };
+          var hits = (rules || []).map(function(rl){
+            var c = t.cols.indexOf(rl.col); if(c < 0) return -1;
+            var set = {}, n = 0; rl.keys.forEach(function(k){ set[k] = 1; });
+            out.rows.forEach(function(r){ var v = r[c], k = isBlank(v) ? "" : key(v, clean); if(set[k] === 1){ r[c] = rl.label; n++; } });
+            if(n) out.dates[c] = false;
+            return n;
+          });
+          return { t: out, hits: hits };
+        }
         /* ---------- formula columns (Excel-style, no eval) ----------
            A formula uses column names in square brackets, numbers, + - * / and
            brackets, e.g. [Saved qty] + [Scrap qty]  or  [Cost] / ([Saved] + [Scrap]).
@@ -6113,6 +6204,16 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           var g = groups.slice(), s = o.sortBy || 0;
           if(o.order === "desc") g.sort(function(a, b){ var x = a.vals[s] === null ? -Infinity : a.vals[s], y = b.vals[s] === null ? -Infinity : b.vals[s]; return y - x || (a.label < b.label ? -1 : a.label > b.label ? 1 : 0); });
           else if(o.order === "az") g.sort(function(a, b){ return a.label.localeCompare(b.label, "en", { numeric:true }); });
+          if(o.order === "time"){
+            /* every period in time order, gaps as 0 (an average has no value there); "(no date)" last.
+               With more periods than max, the most recent max are kept: time is never folded into "All others". */
+            var by = {}; g.forEach(function(x){ by[x.label] = x; });
+            var tl = o.periods.map(function(lab){ return by[lab] || { key: key(lab, true), label: lab, n: 0, gap: true,
+              vals: measures.map(function(m){ return m.how === "mean" ? null : 0; }), parts: measures.map(function(){ return { n:0, sum:0, nv:0 }; }) }; });
+            if(by["(no date)"]) tl.push(by["(no date)"]);
+            if(o.max && tl.length > o.max) tl = tl.slice(tl.length - o.max);
+            return tl;
+          }
           var max = o.max || 1e9;
           if(g.length > max){
             var rest = g.slice(max - 1); g = g.slice(0, max - 1);
@@ -6147,7 +6248,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         }
         return { key:key, num:num, guessHeader:guessHeader, table:table, show:show, profile:profile, apply:apply,
                  find:find, summarize:summarize, pareto:pareto, xlsx:xlsx, crc32:crc32, serialDate:serialDate, isBlank:isBlank,
-                 parse:parse, evalRow:evalRow, addCalcs:addCalcs, multi:multi, chartRows:chartRows, cumPct:cumPct, niceAxis:niceAxis, chartXml:chartXml };
+                 parse:parse, evalRow:evalRow, addCalcs:addCalcs, dateOf:dateOf, isoWeek:isoWeek, periodOf:periodOf, withPeriod:withPeriod, looksDates:looksDates, combine:combine, multi:multi, chartRows:chartRows, cumPct:cumPct, niceAxis:niceAxis, chartXml:chartXml };
       })();
       /* @@WB-CALC END */
       /* ======================================================================
@@ -6159,7 +6260,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
          The maths is in the WB block above (tests/wb.test.js). Nothing is
          stored: reloading the page forgets the file.
          ====================================================================== */
-      var wb = { name:"", sheets:[], sheet:0, hdr:0, t:null, base:null, calcs:[], calcRes:[], more:[], filters:[], sel:-1, kept:null, vals:[], res:null, opts:null, M:null, meas:null, chart:null };
+      var wb = { name:"", sheets:[], sheet:0, hdr:0, t:null, base:null, calcs:[], calcRes:[], groups:[], groupHits:[], tb:null, periods:null, more:[], filters:[], sel:-1, kept:null, vals:[], res:null, opts:null, M:null, meas:null, chart:null };
       var WB_HEX = ["257DE0", "00B894", "6A4CE2", "F2A600"]; /* Excel export: the light-surface steps of --s1..--s4 */
       function wbClean(){ return $("wbClean").checked; }
       function wbN(x){ /* numbers for people: thousands separators, 2 decimals unless whole */
@@ -6215,7 +6316,19 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         wbHowState(); wbRenderMore();
       }
       /* ---- formula columns ---- */
-      function wbApplyCalcs(){ var r = WB.addCalcs(wb.base, wb.calcs, true); wb.t = r.t; wb.calcRes = r.results; }
+      function wbApplyCalcs(){ var r = WB.addCalcs(wb.base, wb.calcs, true); wb.calcRes = r.results; var c = WB.combine(r.t, wb.groups, wbClean()); wb.t = c.t; wb.groupHits = c.hits; }
+      function wbRenderCombos(){
+        $("wbCombos").innerHTML = wb.groups.map(function(g, i){
+          var h = wb.groupHits[i], labs = g.labels.slice(0, 8).join(", ") + (g.labels.length > 8 ? " and " + (g.labels.length - 8) + " more" : "");
+          return '<div class="wbfilter"><span><b>Combine</b> '+esc(g.col)+': '+esc(labs)+' → <b>'+esc(g.label)+'</b><br><span class="small">'+(h < 0 ? "Column not in this sheet — skipped" : h + " row" + (h === 1 ? "" : "s") + " now read as " + esc(g.label))+'</span></span>'+
+            '<button type="button" class="ghost" data-wbgdel="'+i+'" aria-label="Undo this combine">✕</button></div>';
+        }).join("");
+      }
+      function wbPeriodCol(){ var c = Number($("wbG1").value); return c >= 0 && wb.t && wb.t.cols[c] !== undefined && WB.looksDates(wb.t, c, wb.kept, $("wbMdy").value === "1") ? c : -1; }
+      function wbPerState(fromG1){
+        var on = wbPeriodCol() >= 0; $("wbPerWrap").classList.toggle("hidden", !on);
+        if(fromG1){ if(on && $("wbPer").value) $("wbOrder").value = "time"; else if(!on && $("wbOrder").value === "time") $("wbOrder").value = "desc"; }
+      }
       function wbRenderCalcs(){
         var t = wb.t;
         $("wbCIns").innerHTML = t.cols.map(function(c){ return '<button type="button" class="wbchip" data-wbins="'+esc(c)+'">'+esc(c)+'</button>'; }).join("");
@@ -6287,7 +6400,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           var p = WB.profile(t, i, ap.idx, clean), kind = t.dates[i] ? "dates" : p.nums && !p.text ? "numbers" : p.nums ? "mixed" : "text";
           return '<button type="button" class="wbchip'+(i === wb.sel ? ' on' : '')+'" data-wbcol="'+i+'">'+esc(c)+'<span class="small">'+kind+' · '+p.values.length+' different</span></button>';
         }).join("");
-        wbRenderCol(); wbRenderFind(); wbRenderGrid(); wbRenderCalcs();
+        wbRenderCol(); wbRenderFind(); wbRenderGrid(); wbRenderCalcs(); wbRenderCombos(); wbPerState(false);
       }
       function wbRenderCol(){
         var box = $("wbColInfo"), t = wb.t;
@@ -6302,7 +6415,8 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           '<input type="search" id="wbValFind" class="biginput" placeholder="Narrow this list, e.g. dep 10" autocomplete="off" spellcheck="false" value="'+esc(prevQ)+'">'+
           '<div class="btnrow"><button type="button" class="ghost" id="wbTickAll">Tick all shown</button><button type="button" class="ghost" id="wbTickNone">Untick all</button></div>'+
           '<div class="ncpchecks" id="wbVals"></div>'+
-          '<div class="btnrow"><button type="button" class="act" id="wbExcl">Exclude ticked</button><button type="button" class="ghost" id="wbKeep">Keep only ticked</button><button type="button" class="ghost" id="wbGroupHere">Group by this column</button></div></div>';
+          '<div class="btnrow"><button type="button" class="act" id="wbExcl">Exclude ticked</button><button type="button" class="ghost" id="wbKeep">Keep only ticked</button><button type="button" class="ghost" id="wbGroupHere">Group by this column</button></div>'+
+          '<label class="flabel" for="wbCombName">Or combine the ticked values into one group named</label><div class="btnrow" style="margin-top:4px"><input type="text" id="wbCombName" class="biginput" style="flex:1" placeholder="e.g. Machining" autocomplete="off"><button type="button" class="ghost" id="wbComb">Combine</button></div></div>';
         wbDrawVals();
       }
       function wbDrawVals(){
@@ -6347,13 +6461,20 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         if(!wb.kept.length){ showMsg(msg, "No rows left after the filters — remove one."); return; }
         var o = { g1: Number($("wbG1").value), g2: Number($("wbG2").value), val: Number($("wbVal").value), how: $("wbVal").value === "-1" ? "count" : $("wbHow").value, clean: wbClean() };
         if(o.g2 === o.g1) o.g2 = -1;
+        var per = wbPeriodCol() === o.g1 ? $("wbPer").value : "", perFlag = "";
+        wb.periods = null; wb.per = per; wb.perCol = t.cols[o.g1];
+        if(per){
+          var PP = WB.withPeriod(t, o.g1, per, $("wbMdy").value === "1", wb.kept); t = PP.t; o.g1 = PP.col; wb.periods = PP.periods;
+          if(PP.unread.length) perFlag = '<div class="flag amber"><strong>'+PP.unread.length+' value'+(PP.unread.length === 1 ? '' : 's')+' in '+esc(wb.perCol)+' could not be read as a date</strong> and '+(PP.unread.length === 1 ? 'is' : 'are')+' grouped as “(no date)”: '+esc(PP.unread.slice(0, 10).map(function(u){ return "row " + u.row + " “" + u.text + "”"; }).join(", "))+(PP.unread.length > 10 ? " and " + (PP.unread.length - 10) + " more" : "")+'.</div>';
+        }
+        wb.tb = t;
         var r = WB.summarize(t, wb.kept, o); wb.res = r; wb.opts = o;
         hideMsg(msg);
         var vName = o.val < 0 ? "Rows" : (o.how === "mean" ? "Average " : "Total ") + t.cols[o.val];
         var tiles = statTile("Rows used", String(r.rows)) + statTile("Groups", String(r.groups.length)) + statTile(o.val < 0 ? "Rows" : (o.how === "mean" ? "Overall average" : "Grand total"), wbN(r.total));
         if(o.val >= 0) tiles += statTile("Values not read", String(r.unread.length), r.unread.length ? "warn" : "");
         $("wbTiles").innerHTML = tiles;
-        var flags = "";
+        var flags = perFlag;
         if(r.unread.length) flags += '<div class="flag amber"><strong>'+r.unread.length+' value'+(r.unread.length === 1 ? '' : 's')+' in '+esc(t.cols[o.val])+' could not be read as a number and '+(r.unread.length === 1 ? 'was' : 'were')+' left out of the totals:</strong> '+
           esc(r.unread.slice(0, 10).map(function(u){ return "row " + u.row + " “" + u.text + "”"; }).join(", ")) + (r.unread.length > 10 ? " and " + (r.unread.length - 10) + " more" : "") + '. Fix them in the sheet, or exclude those rows.</div>';
         if(r.blanks) flags += '<div class="flag amber">'+r.blanks+' row'+(r.blanks === 1 ? '' : 's')+' had no value in '+esc(t.cols[o.val])+'; '+(r.blanks === 1 ? 'it counts' : 'they count')+' in the row counts but add nothing to the totals.</div>';
@@ -6369,7 +6490,10 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var chart = $("wbChart").value, out = "";
         if(chart !== "combo" && meas.length > 1) flags += '<div class="flag green">Only measure 1 is charted with this chart type. Choose “Excel-style chart” to draw every measure; all measures are in the table below.</div>';
         if(chart === "combo"){
-          var order = $("wbOrder").value, cr = WB.chartRows(M.groups, meas, { order: order, sortBy: 0, max: mx }), cum = null;
+          var order = $("wbOrder").value; if(order === "time" && !per) order = "sheet";
+          var cr = WB.chartRows(M.groups, meas, { order: order, sortBy: 0, max: mx, periods: wb.periods }), cum = null;
+          if(order === "time" && wb.periods.length > mx) flags += '<div class="flag green">'+wb.periods.length+' periods from first to last date; the most recent '+mx+' are charted (change “Bars shown” for more). All are in the table.</div>';
+          if(order === "time" && cr.some(function(x){ return x.gap; })) flags += '<div class="flag green">Periods with no rows are shown as 0 so the time scale has no holes.</div>';
           if($("wbCum").checked){
             if(meas[0].how === "mean") flags += '<div class="flag amber">A cumulative % line needs measure 1 to be a total or a count, not an average, so it is not drawn.</div>';
             else if(order !== "desc") flags += '<div class="flag amber">A cumulative % line only makes sense largest first, so it is drawn only when the order is “Largest first”.</div>';
@@ -6398,6 +6522,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         }
         /* table */
         var sorted = r.groups.slice().sort(function(a, b){ return (b.value === null ? -Infinity : b.value) - (a.value === null ? -Infinity : a.value); });
+        if(per){ var pos = {}; wb.periods.forEach(function(p, i){ pos[p] = i; }); sorted.sort(function(a, b){ return (pos[a.label] === undefined ? 1e9 : pos[a.label]) - (pos[b.label] === undefined ? 1e9 : pos[b.label]); }); }
         var showPct = o.how !== "mean" && r.total > 0 && r.groups.every(function(g){ return g.value >= 0; }), cum = 0;
         var byKey = {}; M.groups.forEach(function(g){ byKey[g.key] = g; });
         var extraH = meas.slice(1).map(function(m){ return '<th>'+esc(m.name)+'</th>'; }).join("");
@@ -6418,7 +6543,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       }
       /* cross-tab as plain rows: header, one row per group (largest first), then a total row */
       function wbCrossRows(r, sorted){
-        var o = wb.opts, t = wb.t, cols = r.cross.cols, rows = [[t.cols[o.g1]].concat(cols.map(function(c){ return c.label; }), [o.how === "mean" ? "All" : "Total"])];
+        var o = wb.opts, t = (wb.res && wb.tb) || wb.t, cols = r.cross.cols, rows = [[t.cols[o.g1]].concat(cols.map(function(c){ return c.label; }), [o.how === "mean" ? "All" : "Total"])];
         sorted.forEach(function(g){ rows.push([g.label].concat(cols.map(function(c){ return r.cross.cell(g.key, c.key); }), [g.value])); });
         rows.push([o.how === "mean" ? "All rows" : "Total"].concat(cols.map(function(c){ return c.value; }), [r.total]));
         return rows;
@@ -6507,7 +6632,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       function wbStamp(){ var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
       function wbBaseName(){ return (wb.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9 _.-]+/g, " ").trim() || "data") + " - workbench " + wbStamp(); }
       function wbDownloadXlsx(){
-        var t = wb.t, r = wb.res, o = wb.opts; if(!t) return;
+        var t = (wb.res && wb.tb) || wb.t, r = wb.res, o = wb.opts; if(!t) return;
         var sheets = [];
         var rows = [["Sheet row"].concat(t.cols)];
         wb.kept.forEach(function(i){ rows.push([t.rowNo[i]].concat(t.rows[i])); });
@@ -6537,7 +6662,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       }
       /* the plotted rows, in chart order, with a native Excel chart built on them */
       function wbChartSheet(){
-        var c = wb.chart, meas = wb.meas, t = wb.t, ks = c.meas;
+        var c = wb.chart, meas = wb.meas, t = (wb.res && wb.tb) || wb.t, ks = c.meas;
         var hasR = !c.force && ks.some(function(k){ return meas[k].axis === "R"; }) && !ks.every(function(k){ return meas[k].axis === "R"; });
         var head = [t.cols[wb.opts.g1]].concat(ks.map(function(k){ return meas[k].name; }), c.cum ? ["Cumulative %"] : []);
         var rows = [head].concat(c.rows.map(function(r, i){
@@ -6551,16 +6676,17 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       }
       /* what was done, in order — so the file explains itself */
       function wbSteps(){
-        var t = wb.t, o = wb.opts, r = wb.res, ap = WB.apply(t, wb.filters, wbClean()), s = [["Step", "Detail"]];
+        var t = (wb.res && wb.tb) || wb.t, o = wb.opts, r = wb.res, ap = WB.apply(t, wb.filters, wbClean()), s = [["Step", "Detail"]];
         s.push(["File", wb.name]); s.push(["Sheet", wb.sheets[wb.sheet].name]);
         s.push(["Column names", wb.hdr >= 0 ? "Row " + wbRowNum(wb.hdr) : "None (Column A, B…)"]);
         s.push(["Data rows", String(t.rows.length) + " (blank rows skipped)"]);
         s.push(["Matching", wbClean() ? "Upper/lower case and extra spaces ignored" : "Exact text only"]);
+        wb.groups.forEach(function(g, i){ s.push(["Combined", g.col + ": " + g.labels.join(", ") + " → " + g.label + " (" + (wb.groupHits[i] < 0 ? "column missing, skipped" : wb.groupHits[i] + " rows") + ")"]); });
         wb.calcs.forEach(function(cf, i){ var cr = wb.calcRes[i] || {}; s.push(["Formula column", cf.name + " = " + cf.formula + (cf.blankZero ? " (blank cells as 0)" : " (blank cell gives blank)") + (cr.ok ? (cr.bad.length ? " — not worked out for " + cr.bad.map(function(b){ return "row " + b.row + " (" + b.why + ")"; }).join(", ") : "") : " — not added: " + cr.error)]); });
         wb.filters.forEach(function(f, i){ s.push(["Filter " + (i + 1), (f.mode === "keep" ? "Keep only " : "Exclude ") + f.col + ": " + f.labels.join(", ") + " — " + (ap.steps[i].missing ? "column missing, skipped" : ap.steps[i].removed + " rows removed")]); });
         s.push(["Rows kept", String(ap.idx.length)]);
         if(r){
-          s.push(["Grouped by", t.cols[o.g1] + (o.g2 >= 0 ? ", split by " + t.cols[o.g2] : "")]);
+          s.push(["Grouped by", (wb.per ? wb.perCol + " by " + wb.per + " (ISO weeks start Monday; slash dates read as " + ($("wbMdy").value === "1" ? "month/day/year" : "day/month/year") + ")" : t.cols[o.g1]) + (o.g2 >= 0 ? ", split by " + t.cols[o.g2] : "")]);
           s.push(["Value", o.val < 0 ? "Number of rows" : (o.how === "mean" ? "Average of " : "Total of ") + t.cols[o.val]]);
           (wb.meas || []).slice(1).forEach(function(m, k){ s.push(["Measure " + (k + 2), m.name]); });
           if(wb.chart){
@@ -6575,7 +6701,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         return s;
       }
       function wbDownloadCsv(){
-        var t = wb.t, r = wb.res, o = wb.opts; if(!r) return;
+        var t = (wb.res && wb.tb) || wb.t, r = wb.res, o = wb.opts; if(!r) return;
         var vName = o.val < 0 ? "Rows" : (o.how === "mean" ? "Average " : "Total ") + t.cols[o.val];
         var lines = [csvq(t.cols[o.g1]) + ",Rows" + (o.val >= 0 ? "," + csvq(vName) : "")];
         r.groups.slice().sort(function(a, b){ return (b.value || 0) - (a.value || 0); }).forEach(function(g){ lines.push(csvq(g.label) + "," + g.n + (o.val >= 0 ? "," + (g.value === null ? "" : g.value) : "")); });
@@ -6622,12 +6748,16 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         /* the stored keys of each filter were made with the old rule — rebuild them from their labels */
         var clean = wbClean();
         wb.filters.forEach(function(f){ f.keys = f.raw.map(function(x){ return x === null ? "" : WB.key(x, clean); }); });
-        holdScroll(wbRender); if(wb.res) wbBuild();
+        wb.groups.forEach(function(g){ g.keys = g.labels.map(function(l){ return l === "(blank)" ? "" : WB.key(l, clean); }); });
+        wbApplyCalcs(); holdScroll(wbRender); if(wb.res) wbBuild();
       });
       $("wbFind").addEventListener("input", function(){ wbRenderFind(); });
       $("wbVal").addEventListener("change", wbHowState);
       $("wbGo").addEventListener("click", wbBuild);
       $("wbCAdd").addEventListener("click", wbAddCalc);
+      $("wbG1").addEventListener("change", function(){ wbPerState(true); });
+      $("wbPer").addEventListener("change", function(){ wbPerState(true); });
+      $("wbMdy").addEventListener("change", function(){ wbPerState(false); });
       $("wbChart").addEventListener("change", wbComboState);
       $("wbAddM").addEventListener("click", function(){ if(wb.more.length >= 3) return; wb.more.push({ val:-1, how:"sum", show: wb.more.length ? "line" : "line", axis:"R" }); holdScroll(wbRenderMore); });
       $("wbMore").addEventListener("change", function(e){
@@ -6651,6 +6781,16 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           return;
         }
         if(b.hasAttribute("data-wbcdel")){ wb.calcs.splice(Number(b.getAttribute("data-wbcdel")), 1); wb.res = null; $("wbResults").classList.add("hidden"); $("wbDl").classList.add("hidden"); wbApplyCalcs(); wbFillSummarySelects(); holdScroll(wbRender); return; }
+        if(b.hasAttribute("data-wbgdel")){ wb.groups.splice(Number(b.getAttribute("data-wbgdel")), 1); wb.res = null; $("wbResults").classList.add("hidden"); $("wbDl").classList.add("hidden"); wbApplyCalcs(); wbFillSummarySelects(); holdScroll(wbRender); return; }
+        if(b.id === "wbComb"){
+          var tk = Array.prototype.map.call($("wbVals").querySelectorAll("input:checked"), function(i){ return wb.vals[Number(i.getAttribute("data-wbv"))]; }), nm = $("wbCombName").value.replace(/\s+/g, " ").trim();
+          if(tk.length < 2){ showMsg($("wbMsg"), "Tick two or more values to combine."); return; }
+          if(!nm){ showMsg($("wbMsg"), "Type a name for the combined group."); return; }
+          hideMsg($("wbMsg"));
+          wb.groups.push({ col: wb.t.cols[wb.sel], keys: tk.map(function(v){ return v.key; }), labels: tk.map(function(v){ return v.label; }), label: nm });
+          wb.res = null; $("wbResults").classList.add("hidden"); $("wbDl").classList.add("hidden");
+          wbApplyCalcs(); holdScroll(wbRender); return;
+        }
         if(b.hasAttribute("data-wbmdel")){ wb.more.splice(Number(b.getAttribute("data-wbmdel")), 1); holdScroll(wbRenderMore); return; }
         if(b.hasAttribute("data-wbdel")){ wb.filters.splice(Number(b.getAttribute("data-wbdel")), 1); wb.res = null; $("wbResults").classList.add("hidden"); $("wbDl").classList.add("hidden"); holdScroll(wbRender); return; }
         if(b.hasAttribute("data-wbfind")){
