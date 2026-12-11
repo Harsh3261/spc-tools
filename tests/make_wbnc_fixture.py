@@ -65,5 +65,14 @@ out["months"] = [[m, round(float(mo.loc[m, "cost"]), 2), float(mo.loc[m, "pieces
 dk = df["Dept"].map(key).map(lambda k: "Fabrication" if k in ("assembly", "welding") else k)
 dd = df.groupby(dk).agg(cost=("cost", "sum"), n=("cost", "size")).sort_values("cost", ascending=False)
 out["dept_combined"] = [[k, round(float(r.cost), 2), int(r.n)] for k, r in dd.iterrows()]
+# stacked: cost by department (spellings joined), split by reason; reasons largest first, top 4 named, rest "Other (n)"
+rk = df["Reason"].map(key); dk2 = df["Dept"].map(key)
+rt = df.groupby(rk)["cost"].sum().sort_values(ascending=False)
+top = list(rt.index[:4]); nrest = len(rt) - 4
+seg = rk.map(lambda k: k.upper() if k in top else "Other (%d)" % nrest)
+ct = df.groupby([dk2, seg])["cost"].sum().unstack(fill_value=0)
+cols = [k.upper() for k in top] + ["Other (%d)" % nrest]
+ct = ct[cols]; ct["Total"] = ct.sum(axis=1); ct = ct.sort_values("Total", ascending=False)
+out["stack"] = {"segs": cols, "rows": [[k] + [round(float(x), 2) for x in r] for k, r in ct.iterrows()]}
 json.dump(out, open(os.path.join(HERE, "wbnc-fixture-expected.json"), "w"), indent=1)
 print(json.dumps(out)[:400])

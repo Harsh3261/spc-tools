@@ -116,6 +116,24 @@ print(json.dumps({"sheets": wb.sheetnames, "chart": [list(r) for r in wb["Chart"
   ok((await pg.textContent("#wbFlags")).includes("A cumulative % line needs measure 1 to be a total or a count"), "no cumulative % of an average");
   await pg.screenshot({ path: "/tmp/wbc-phone.png", fullPage: false });
 
+  /* stacked: cost by department split by reason, top 4 reasons named, rest as Other */
+  await pg.selectOption("#wbHow", "sum");
+  await pg.selectOption("#wbG1", String(await col("Department"))); await pg.dispatchEvent("#wbG1", "change");
+  await pg.selectOption("#wbG2", String(await col("Reason code"))); await pg.selectOption("#wbChart", "stacked"); await pg.dispatchEvent("#wbChart", "change");
+  ok(await pg.isVisible("#wbOrder") && !(await pg.isVisible("#wbCum")), "stacked: order shown, Pareto line hidden");
+  await pg.selectOption("#wbOrder", "desc"); await pg.fill("#wbTitle", ""); await pg.click("#wbGo");
+  const sv = await pg.$eval("#wbOut .qcchart svg", (s) => [...s.querySelectorAll("rect.wbbar title")].map((t) => t.textContent.toLowerCase()));
+  const expS = []; EXP.stack.rows.forEach((r) => EXP.stack.segs.forEach((sg, k) => { if (r[k + 1] > 0) expS.push((r[0] + " — " + sg + ": " + money(r[k + 1])).toLowerCase()); }));
+  ok(sv.join("|") === expS.join("|"), "stacked segments: department by reason, top 4 + Other", [sv, expS]);
+  const legS = await pg.$eval("#wbOut .wblegend", (e) => e.innerText.replace(/\s+/g, " ").trim());
+  ok(legS === EXP.stack.segs.join(" "), "stack legend", legS);
+  { const [dl3] = await Promise.all([pg.waitForEvent("download"), pg.click("#wbXlsx")]); const f3 = path.join(os.tmpdir(), "wbc3-" + process.pid + ".xlsx"); fs.copyFileSync(await dl3.path(), f3);
+    const p3 = spawnSync("python3", ["-c", "import sys,json,zipfile\nfrom openpyxl import load_workbook\nc=zipfile.ZipFile(sys.argv[1]).read('xl/charts/chart1.xml').decode()\nprint(json.dumps({'st': 'grouping val=\"stacked\"' in c and 'overlap val=\"100\"' in c, 'rows': [list(r) for r in load_workbook(sys.argv[1])['Chart'].iter_rows(values_only=True)]}))", f3], { encoding: "utf8" }); fs.unlinkSync(f3);
+    const x3 = JSON.parse(p3.stdout);
+    ok(x3.st, "native Excel chart is stacked");
+    ok(x3.rows[0].slice(1).join() === EXP.stack.segs.concat(["Total"]).join() && EXP.stack.rows.every((r, i) => x3.rows[i + 1][0].toLowerCase() === r[0] && r.slice(1).every((v, k) => Math.abs(x3.rows[i + 1][k + 1] - v) < 0.005)), "Chart sheet: segments and totals", x3.rows); }
+  await pg.selectOption("#wbG2", "-1"); await pg.selectOption("#wbChart", "combo"); await pg.dispatchEvent("#wbChart", "change");
+
   /* by month: the Date column is recognised, months in time order */
   await pg.selectOption("#wbHow", "sum");
   await pg.selectOption("#wbG1", String(await col("Date"))); await pg.dispatchEvent("#wbG1", "change");

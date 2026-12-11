@@ -235,5 +235,16 @@ same(cb.hits, [3, -1], "rows changed; missing column reported");
 same(gt.rows[0][0], "Dep 10", "the original table is not changed");
 same(WB.summarize(cb.t, [0, 1, 2, 3], { g1: 0, g2: -1, val: 1, how: "sum", clean: true }).groups.map((g) => [g.label, g.value]), [["Machining", 7], ["Paint", 8]], "combined group totals 1 + 2 + 4 = 7");
 
+/* ---- stacked bars ---- */
+const stt = WB.table([["Dept", "Reason", "Cost"], ["A", "R1", "10"], ["A", "R2", "5"], ["B", "R1", "1"], ["B", "R3", "2"], ["C", "R4", "4"], ["C", "R5", "3"], ["A", "R5", "1"]], 0);
+const sr = WB.summarize(stt, [0, 1, 2, 3, 4, 5, 6], { g1: 0, g2: 1, val: 2, how: "sum", clean: true });
+const S1 = WB.stackRows(sr, { order: "desc", nSeg: 3 });
+same(S1.segs, ["R1", "R2", "R4", "Other (2)"], "split values largest first (R1 11, R2 5, R4 4), the rest (R5 4, R3 2) as Other; tie R4/R5 kept in sheet order");
+same(S1.rows.map((r) => [r.label, r.segs, r.total]), [["A", [10, 5, 0, 1], 16], ["C", [0, 0, 4, 3], 7], ["B", [1, 0, 0, 2], 3]], "segments per group, groups by total");
+const S2 = WB.stackRows(sr, { order: "desc", nSeg: 3, max: 2 });
+same(S2.rows.map((r) => [r.label, r.segs, r.total]), [["A", [10, 5, 0, 1], 16], ["All others (2)", [1, 0, 4, 5], 10]], "All others adds the folded groups segment by segment");
+const sn = WB.summarize(WB.table([["G", "S", "V"], ["A", "x", "-1"], ["A", "y", "3"]], 0), [0, 1], { g1: 0, g2: 1, val: 2, how: "sum", clean: true });
+same(WB.stackRows(sn, { order: "desc" }).error, "neg", "a negative value is refused, not stacked");
+
 console.log(fail ? `wb.test: ${fail} FAILED, ${pass} passed` : `wb.test: OK (${pass} checks)`);
 process.exit(fail ? 1 : 0);

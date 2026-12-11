@@ -779,7 +779,7 @@
       .qcchart .wbs1{fill:var(--s1); stroke:var(--s1)} .qcchart .wbs2{fill:var(--s2); stroke:var(--s2)} .qcchart .wbs3{fill:var(--s3); stroke:var(--s3)} .qcchart .wbs4{fill:var(--s4); stroke:var(--s4)}
       .qcchart .wbbar{stroke:none} .qcchart .wbline{fill:none; stroke-width:2; stroke-linejoin:round} .qcchart .wbpt{stroke:var(--panel); stroke-width:2}
       .qcchart .wbcum{fill:none; stroke:var(--ink-dim); stroke-width:2; stroke-dasharray:6 4} .qcchart .wbcumpt{fill:var(--ink-dim); stroke:var(--panel); stroke-width:2}
-      .qcchart .wbgrid0{stroke:var(--grid); stroke-width:1} .qcchart .wbbase{stroke:var(--line); stroke-width:1} .qcchart .wbhit{fill:transparent}
+      .qcchart .wbgrid0{stroke:var(--grid); stroke-width:1} .qcchart .wbbase{stroke:var(--line); stroke-width:1} .qcchart .wbhit{fill:transparent} .qcchart .wbseg-o{fill:var(--ink-faint); fill-opacity:.7}
       .wblegend{display:flex; flex-wrap:wrap; gap:6px 14px; margin:6px 0; font-size:13.5px; color:var(--ink)}
       .wblegend span{display:inline-flex; align-items:center; gap:6px} .wblegend i{display:inline-block; width:14px; height:10px; border-radius:2px}
       .wblegend i.ln{height:3px; border-radius:2px} .wblegend i.cum{height:0; border-top:2px dashed var(--ink-dim); background:none}
@@ -2471,13 +2471,14 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             <div class="row2">
               <div><label class="flabel" for="wbChart">Chart</label><select id="wbChart" class="biginput">
                 <option value="combo">Excel-style chart: every measure as bars or a line</option>
+                <option value="stacked">Stacked bars: measure 1 split by the second column</option>
                 <option value="pareto">Pareto (largest first, cumulative %)</option>
                 <option value="bar">Bar chart, largest first</option>
                 <option value="az">Bar chart, A to Z</option>
                 <option value="none">No chart</option></select></div>
               <div><label class="flabel" for="wbMax">Bars shown</label><select id="wbMax" class="biginput"><option value="5">Top 5, then "All others"</option><option value="10">Top 10, then "All others"</option><option value="15" selected>Top 15, then "All others"</option><option value="25">Top 25, then "All others"</option><option value="1000">All</option></select></div>
             </div>
-            <div class="row2 wbcombo">
+            <div class="row2 wbcombo wbord">
               <div><label class="flabel" for="wbOrder">Order of the groups</label><select id="wbOrder" class="biginput"><option value="desc">Largest first, by measure 1 (Pareto order)</option><option value="az">A to Z</option><option value="sheet">As they first appear in the sheet</option><option value="time">Time order, oldest first (dates grouped by period)</option></select></div>
               <div><label class="flabel" for="wbTitle">Chart title (optional)</label><input type="text" id="wbTitle" class="biginput" placeholder="Made from the measures if blank" autocomplete="off"></div>
             </div>
@@ -5953,7 +5954,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           function valAx(id, cross, pos, t, pct){ return '<c:valAx><c:axId val="' + id + '"/><c:scaling><c:orientation val="minMax"/>' + (pct ? '<c:max val="1"/><c:min val="0"/>' : '') + '</c:scaling><c:delete val="0"/><c:axPos val="' + pos + '"/>' + (pos === "l" ? '<c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="D9D9D9"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>' : '') + (t ? title(t, true) : '') +
             '<c:numFmt formatCode="' + (pct ? '0%' : 'General') + '" sourceLinked="0"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="' + cross + '"/><c:crosses val="' + (pos === "r" ? 'max' : 'autoZero') + '"/><c:crossBetween val="between"/></c:valAx>'; }
           var plot = '<c:plotArea><c:layout/>';
-          if(bars) plot += '<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/>' + bars + '<c:gapWidth val="60"/><c:axId val="101"/><c:axId val="102"/></c:barChart>';
+          if(bars) plot += '<c:barChart><c:barDir val="col"/><c:grouping val="' + (spec.stacked ? 'stacked' : 'clustered') + '"/><c:varyColors val="0"/>' + bars + '<c:gapWidth val="60"/>' + (spec.stacked ? '<c:overlap val="100"/>' : '') + '<c:axId val="101"/><c:axId val="102"/></c:barChart>';
           if(linesL) plot += '<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>' + linesL + '<c:marker val="1"/><c:axId val="101"/><c:axId val="102"/></c:lineChart>';
           if(linesR) plot += '<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>' + linesR + '<c:marker val="1"/><c:axId val="103"/><c:axId val="104"/></c:lineChart>';
           plot += catAx(101, 102, false) + valAx(102, 101, "l", spec.yTitle, false);
@@ -6011,6 +6012,38 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             files.push({ name:"xl/worksheets/sheet" + (si + 1) + ".xml", text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' + cols + '<sheetData>' + body + '</sheetData>' + draw + '</worksheet>' });
           });
           return zip(files);
+        }
+        /* ---------- stacked bars from a summary with a split ----------
+           r: summarize() result with r.cross (counts or totals). The split values are taken
+           largest first; up to nSeg keep their names and the rest join "Other". Groups are ordered
+           (desc by group total, az, sheet, or time with every period), and past max the rest fold
+           into "All others". Returns { segs: [names], rows: [{ label, segs: [values], total, other? }] }
+           or { error } when a value is below zero (a stack cannot show it). */
+        function stackRows(r, o){
+          var cols = r.cross.cols, nSeg = o.nSeg || 4, named = cols.length > nSeg ? cols.slice(0, nSeg) : cols, rest = cols.slice(named.length);
+          var segs = named.map(function(c){ return c.label; }).concat(rest.length ? ["Other (" + rest.length + ")"] : []);
+          var neg = false;
+          var rows = r.groups.map(function(g){
+            var v = named.map(function(c){ var x = r.cross.cell(g.key, c.key); return x === null ? 0 : x; });
+            if(rest.length) v.push(rest.reduce(function(s, c){ var x = r.cross.cell(g.key, c.key); return s + (x === null ? 0 : x); }, 0));
+            v.forEach(function(x){ if(x < 0) neg = true; });
+            return { key: g.key, label: g.label, segs: v, total: v.reduce(function(s, x){ return s + x; }, 0) };
+          });
+          if(neg) return { error: "neg" };
+          if(o.order === "desc") rows.sort(function(a, b){ return b.total - a.total || (a.label < b.label ? -1 : a.label > b.label ? 1 : 0); });
+          else if(o.order === "az") rows.sort(function(a, b){ return a.label.localeCompare(b.label, "en", { numeric:true }); });
+          else if(o.order === "time"){
+            var by = {}; rows.forEach(function(x){ by[x.label] = x; });
+            var tl = o.periods.map(function(lab){ return by[lab] || { key: key(lab, true), label: lab, segs: segs.map(function(){ return 0; }), total: 0, gap: true }; });
+            if(by["(no date)"]) tl.push(by["(no date)"]);
+            if(o.max && tl.length > o.max) tl = tl.slice(tl.length - o.max);
+            return { segs: segs, rows: tl };
+          }
+          if(o.max && rows.length > o.max){
+            var fold = rows.slice(o.max - 1), sum = segs.map(function(_, k){ return fold.reduce(function(s, x){ return s + x.segs[k]; }, 0); });
+            rows = rows.slice(0, o.max - 1).concat([{ key:"\u0001others", label: "All others (" + fold.length + ")", other: true, segs: sum, total: sum.reduce(function(s, x){ return s + x; }, 0) }]);
+          }
+          return { segs: segs, rows: rows };
         }
         /* ---------- dates into periods ----------
            A cell is a date when it is an Excel date serial (1954 to 2119), text yyyy-mm-dd, or
@@ -6248,7 +6281,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         }
         return { key:key, num:num, guessHeader:guessHeader, table:table, show:show, profile:profile, apply:apply,
                  find:find, summarize:summarize, pareto:pareto, xlsx:xlsx, crc32:crc32, serialDate:serialDate, isBlank:isBlank,
-                 parse:parse, evalRow:evalRow, addCalcs:addCalcs, dateOf:dateOf, isoWeek:isoWeek, periodOf:periodOf, withPeriod:withPeriod, looksDates:looksDates, combine:combine, multi:multi, chartRows:chartRows, cumPct:cumPct, niceAxis:niceAxis, chartXml:chartXml };
+                 parse:parse, evalRow:evalRow, addCalcs:addCalcs, stackRows:stackRows, dateOf:dateOf, isoWeek:isoWeek, periodOf:periodOf, withPeriod:withPeriod, looksDates:looksDates, combine:combine, multi:multi, chartRows:chartRows, cumPct:cumPct, niceAxis:niceAxis, chartXml:chartXml };
       })();
       /* @@WB-CALC END */
       /* ======================================================================
@@ -6375,7 +6408,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         $("wbAddM").disabled = wb.more.length >= 3;
         wbComboState();
       }
-      function wbComboState(){ var on = $("wbChart").value === "combo"; document.querySelectorAll("#tool-wb .wbcombo").forEach(function(e){ e.classList.toggle("hidden", !on); }); }
+      function wbComboState(){ var c = $("wbChart").value, on = c === "combo", st = c === "stacked"; document.querySelectorAll("#tool-wb .wbcombo").forEach(function(e){ e.classList.toggle("hidden", !(on || (st && e.classList.contains("wbord")))); }); }
       function wbMName(m){ var t = wb.t; if(m.val < 0) return "Rows"; var c = t.cols[m.val]; return m.how === "mean" ? "Average " + c : (/^total\b/i.test(c) ? c : "Total " + c); }
       function wbMeasures(){
         var v = Number($("wbVal").value), list = [{ val: v, how: v < 0 ? "count" : $("wbHow").value, show: $("wbShow1").value, axis: $("wbAxis1").value }];
@@ -6488,7 +6521,23 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         });
         /* chart */
         var chart = $("wbChart").value, out = "";
-        if(chart !== "combo" && meas.length > 1) flags += '<div class="flag green">Only measure 1 is charted with this chart type. Choose “Excel-style chart” to draw every measure; all measures are in the table below.</div>';
+        if(chart === "stacked"){
+          var sOrder = $("wbOrder").value; if(sOrder === "time" && !per) sOrder = "sheet";
+          if(o.g2 < 0) flags += '<div class="flag amber">Stacked bars need a second column to split each group by. Choose one in “Split each group by”.</div>';
+          else if(o.how === "mean") flags += '<div class="flag amber">Averages cannot be stacked (they do not add up). Use a total or a count for measure 1.</div>';
+          else {
+            var S = WB.stackRows(r, { order: sOrder, max: mx, periods: wb.periods, nSeg: 4 });
+            if(S.error) flags += '<div class="flag amber">Some values are below zero, and a stacked bar cannot show them. Use the Excel-style chart, or exclude those rows.</div>';
+            else {
+              var sT = $("wbTitle").value.trim() || (vName + " by " + t.cols[o.g1] + ", split by " + t.cols[o.g2]);
+              out += '<h3>'+esc(sT)+'</h3><div class="wblegend">'+S.segs.map(function(nm, k){ return '<span><i style="background:'+(k < 4 && !/^Other \(/.test(nm) ? 'var(--s'+(k + 1)+')' : 'var(--ink-faint)')+'"></i>'+esc(nm)+'</span>'; }).join("")+'</div><div class="chartbox qcchart">'+wbStackSVG(S)+'</div>'+
+                '<p class="small">Each column is the '+(o.how === "count" ? "row count" : "total")+' for one '+esc(t.cols[o.g1])+', split by '+esc(t.cols[o.g2])+(S.segs.length > 4 ? '; split values past the largest 4 are joined as “Other”' : '')+'. Every value is in the cross-tab table below.</p>';
+              if(sOrder === "time" && cr0Gap(S.rows)) flags += '<div class="flag green">Periods with no rows are shown as 0 so the time scale has no holes.</div>';
+              wb.chart = { title: sT, stack: S };
+            }
+          }
+        }
+        if(chart !== "combo" && chart !== "stacked" && meas.length > 1) flags += '<div class="flag green">Only measure 1 is charted with this chart type. Choose “Excel-style chart” to draw every measure; all measures are in the table below.</div>';
         if(chart === "combo"){
           var order = $("wbOrder").value; if(order === "time" && !per) order = "sheet";
           var cr = WB.chartRows(M.groups, meas, { order: order, sortBy: 0, max: mx, periods: wb.periods }), cum = null;
@@ -6608,6 +6657,33 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         }
         return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Chart of '+esc(meas.map(function(m){ return m.name; }).join(", "))+'">'+g+'</svg>';
       }
+      /* stacked columns: one colour per split value in fixed order (--s1..--s4), "Other" grey,
+         2px gaps between segments, the column total above each column when there is room */
+      function wbStackSVG(S){
+        var rows = S.rows, n = rows.length, W = chN() ? 460 : 720, fs = chFS(), H0 = chN() ? 250 : 260;
+        var hi = Math.max.apply(null, rows.map(function(r){ return r.total; }).concat([0])), ax = WB.niceAxis(0, hi);
+        var padL = Math.max.apply(null, ax.ticks.map(function(v){ return wbAxN(v, ax.step).length; })) * fs * 0.6 + 12, padR = 10;
+        var labs = rows.map(function(r){ var s = String(r.label); return s.length > 16 ? s.slice(0, 15) + "…" : s; });
+        var pw = W - padL - padR, cw = pw / Math.max(1, n), longest = Math.max.apply(null, labs.map(function(s){ return s.length; }).concat([1]));
+        var rot = longest * fs * 0.6 > cw - 4, padB = rot ? Math.min(16, longest) * fs * 0.6 * 0.71 + fs + 12 : fs + 12, padT = fs + 8;
+        var H = padT + H0 + padB, y = function(v){ return padT + H0 - (v - ax.min) / (ax.max - ax.min) * H0; }, g = "";
+        ax.ticks.forEach(function(v){ var yy = y(v); g += '<line class="'+(v === 0 ? 'wbbase' : 'wbgrid0')+'" x1="'+padL+'" x2="'+(W - padR)+'" y1="'+yy+'" y2="'+yy+'"/><text class="qc-ax" x="'+(padL - 6)+'" y="'+(yy + fs * 0.35)+'" font-size="'+fs+'" text-anchor="end">'+esc(wbAxN(v, ax.step))+'</text>'; });
+        var bw = Math.min(cw * 0.7, 56), showTot = cw > fs * 3.2;
+        rows.forEach(function(r, i){
+          var cx = padL + cw * (i + 0.5), base = 0;
+          r.segs.forEach(function(v, k){
+            if(!(v > 0)) return;
+            var y0 = y(base), y1 = y(base + v), h = y0 - y1 - 2; base += v;
+            if(h < 0.6) h = 0.6;
+            var cls = k < 4 && !/^Other \(/.test(S.segs[k]) ? 'wbbar wbs' + (k + 1) : 'wbbar wbseg-o';
+            g += '<rect class="'+cls+'" x="'+(cx - bw / 2)+'" y="'+y1+'" width="'+bw+'" height="'+h+'"><title>'+esc(r.label + " — " + S.segs[k] + ": " + wbN(v))+'</title></rect>';
+          });
+          if(showTot && r.total > 0) g += '<text class="qc-val" x="'+cx+'" y="'+(y(r.total) - 5)+'" font-size="'+(fs - 1)+'" text-anchor="middle">'+esc(wbN(r.total))+'</text>';
+          g += rot ? '<text class="qc-ax qc-plab" font-size="'+fs+'" text-anchor="end" transform="translate('+cx+','+(padT + H0 + fs * 0.9)+') rotate(-45)"><title>'+esc(r.label)+'</title>'+esc(labs[i])+'</text>'
+                   : '<text class="qc-ax qc-plab" x="'+cx+'" y="'+(padT + H0 + fs + 4)+'" font-size="'+fs+'" text-anchor="middle"><title>'+esc(r.label)+'</title>'+esc(labs[i])+'</text>';
+        });
+        return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Stacked bar chart">'+g+'</svg>';
+      }
       function wbComboBlock(title, rows, meas, cum){
         if(!rows.length) return '<h3>'+esc(title)+'</h3><p class="small">Nothing to chart.</p>';
         var R = meas.filter(function(m){ return m.axis === "R"; }).length, allR = R === meas.length;
@@ -6654,14 +6730,20 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             sheets.push({ name:"Cross-tab", rows: X.map(function(row, ri){ return ri === 0 ? row : row.map(function(v, ci){ return ci === 0 ? v : (v === null ? null : (o.val < 0 ? v : { f: v, fmt:"money" })); }); }) });
           }
         }
-        if(r && wb.chart && wb.chart.rows.length) sheets.push(wbChartSheet());
+        if(r && wb.chart && (wb.chart.stack ? wb.chart.stack.rows.length : wb.chart.rows.length)) sheets.push(wbChartSheet());
         sheets.push({ name:"Steps", rows: wbSteps() });
         var bytes = WB.xlsx(sheets), blob = new Blob([bytes], { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
         var url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = wbBaseName() + ".xlsx";
         document.body.appendChild(a); a.click(); setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
       }
+      function cr0Gap(rows){ return rows.some(function(x){ return x.gap; }); }
       /* the plotted rows, in chart order, with a native Excel chart built on them */
       function wbChartSheet(){
+        if(wb.chart.stack){
+          var S = wb.chart.stack, cnt = wb.opts.how === "count", cell = function(v){ return cnt || Number.isInteger(v) ? v : { f: v, fmt:"money" }; };
+          var rows = [[(wb.tb || wb.t).cols[wb.opts.g1]].concat(S.segs, ["Total"])].concat(S.rows.map(function(r){ return [r.label].concat(r.segs.map(cell), [cell(r.total)]); }));
+          return { name:"Chart", rows: rows, chart: { title: wb.chart.title, catCol: 0, stacked: true, yTitle: wbMName(wb.meas[0]), series: S.segs.map(function(nm, k){ return { col: k + 1, kind:"bar", axis:"L", color: k < 4 && !/^Other \(/.test(nm) ? WB_HEX[k] : "9E9E9E" }; }) } };
+        }
         var c = wb.chart, meas = wb.meas, t = (wb.res && wb.tb) || wb.t, ks = c.meas;
         var hasR = !c.force && ks.some(function(k){ return meas[k].axis === "R"; }) && !ks.every(function(k){ return meas[k].axis === "R"; });
         var head = [t.cols[wb.opts.g1]].concat(ks.map(function(k){ return meas[k].name; }), c.cum ? ["Cumulative %"] : []);
@@ -6689,7 +6771,8 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           s.push(["Grouped by", (wb.per ? wb.perCol + " by " + wb.per + " (ISO weeks start Monday; slash dates read as " + ($("wbMdy").value === "1" ? "month/day/year" : "day/month/year") + ")" : t.cols[o.g1]) + (o.g2 >= 0 ? ", split by " + t.cols[o.g2] : "")]);
           s.push(["Value", o.val < 0 ? "Number of rows" : (o.how === "mean" ? "Average of " : "Total of ") + t.cols[o.val]]);
           (wb.meas || []).slice(1).forEach(function(m, k){ s.push(["Measure " + (k + 2), m.name]); });
-          if(wb.chart){
+          if(wb.chart && wb.chart.stack) s.push(["Chart", wb.chart.title + " — stacked, on the Chart sheet" + (wb.chart.stack.segs.length > 4 ? "; split values past the largest 4 joined as Other" : "")]);
+          else if(wb.chart){
             var c = wb.chart, R = !c.force && c.meas.some(function(k){ return wb.meas[k].axis === "R"; }) && !c.meas.every(function(k){ return wb.meas[k].axis === "R"; });
             s.push(["Chart", c.title + " — on the Chart sheet" + (c.rows.some(function(x){ return x.other; }) ? "; “All others” totals the groups not shown" : "")]);
             if(c.cum && R) s.push(["Cumulative %", "In the Chart sheet column; not drawn in the Excel chart because the right axis holds a measure"]);
