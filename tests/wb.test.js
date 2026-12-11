@@ -1,0 +1,133 @@
+/* Verification for the Data workbench maths (WB block in index.html).
+   Run: node tests/wb.test.js
+   The WB block is extracted verbatim from index.html, so the tested code is the
+   shipped code. Expected values are worked by hand from the small tables below.
+   The Excel writer is checked by reading its file back with Python's zipfile
+   (CRC check) and openpyxl, which are independent of this code. */
+"use strict";
+const fs = require("fs"), path = require("path"), vm = require("vm"), os = require("os"), { spawnSync } = require("child_process");
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const m = html.match(/\/\* @@WB-CALC BEGIN[\s\S]*?\/\* @@WB-CALC END \*\//);
+if (!m) { console.error("WB block not found in index.html"); process.exit(1); }
+const ctx = { TextEncoder }; vm.createContext(ctx); vm.runInContext(m[0] + "\nthis.WB = WB;", ctx);
+const WB = ctx.WB;
+let pass = 0, fail = 0;
+const same = (a, b, label) => { const ok = JSON.stringify(a) === JSON.stringify(b); if (ok) pass++; else { fail++; console.log("FAIL", label, "got", JSON.stringify(a), "expected", JSON.stringify(b)); } };
+const near = (a, b, label) => { if (Math.abs(a - b) < 1e-9) pass++; else { fail++; console.log("FAIL", label, "got", a, "expected", b); } };
+
+/* ---- number reading ---- */
+const N = (s) => { const r = WB.num(s); return r.kind === "num" ? r.value : r.kind; };
+same(N("1234.5"), 1234.5, "plain");
+same(N("-3"), -3, "negative");
+same(N("1,234.50"), 1234.5, "thousands comma");
+same(N("$1,234.50"), 1234.5, "dollar");
+same(N("-$12"), -12, "minus dollar");
+same(N("($12.00)"), -12, "brackets = credit");
+same(N("12 CAD"), 12, "CAD suffix");
+same(N("CA$12"), 12, "CA$ prefix");
+same(N(" 7 "), 7, "spaces");
+same(N(""), "blank", "blank");
+same(N("   "), "blank", "spaces only");
+same(N("1,5"), "bad", "decimal comma not guessed");
+same(N("12,34"), "bad", "odd comma group");
+same(N("n/a"), "bad", "text");
+same(N("12%"), "bad", "percent not guessed");
+same(N("1e3"), 1000, "exponent (as Excel writes big numbers)");
+
+/* ---- keys ---- */
+same(WB.key("  Dep  10 ", true), "dep 10", "clean key");
+same(WB.key("Dep 10", true), "dep 10", "non-breaking space");
+same(WB.key(" Dep 10", false), " Dep 10", "exact key");
+
+/* ---- header guess and table ---- */
+const grid = [["Scrap log"], [], ["Department", "Reason", "Cost", ""], ["Dep 10", "RC-1", "100", ""], ["dep 10 ", "RC-2", "$50.50", ""], ["", "", "", ""], ["Dep 20", "RC-1", "n/a"], ["DEP 20", "RC-4", "(10)"], ["Dep 30", "", ""]];
+same(WB.guessHeader(grid), 2, "header row skips title and blank row");
+same(WB.guessHeader([["1", "2"], ["3", "4"]]), 0, "all numbers: first row");
+const t = WB.table(grid, 2);
+same(t.cols, ["Department", "Reason", "Cost"], "columns (trailing empty column dropped)");
+same(t.rows.length, 5, "blank rows dropped");
+same(t.rowNo, [4, 5, 7, 8, 9], "sheet row numbers kept");
+same(WB.table([["A", "A", ""], ["1", "2", "3"]], 0).cols, ["A", "A (2)", "Column C"], "duplicate and missing names");
+
+/* ---- profile ---- */
+const p = WB.profile(t, 0, null, true);
+same(p.values.map((v) => [v.label, v.n, v.spellings]), [["Dep 10", 2, 2], ["Dep 20", 2, 2], ["Dep 30", 1, 1]], "values merged by clean key");
+same(WB.profile(t, 0, null, false).values.length, 5, "exact matching keeps every spelling");
+const pc = WB.profile(t, 2, null, true);
+same([pc.blanks, pc.nums, pc.text], [1, 3, 1], "cost column: 1 blank, 3 numbers, 1 text");
+
+/* ---- filters ---- */
+let ap = WB.apply(t, [{ col: "Reason", mode: "exclude", keys: ["rc-4"] }], true);
+same(ap.idx, [0, 1, 2, 4], "exclude RC-4");
+same(ap.steps[0].removed, 1, "one row removed");
+ap = WB.apply(t, [{ col: "Reason", mode: "exclude", keys: [""] }], true);
+same(ap.idx, [0, 1, 2, 3], "exclude blank");
+ap = WB.apply(t, [{ col: "Department", mode: "keep", keys: ["dep 10", "dep 20"] }, { col: "Reason", mode: "exclude", keys: ["rc-1"] }], true);
+same(ap.idx, [1, 3], "keep then exclude, in order");
+same(ap.steps.map((s) => s.removed), [1, 2], "removed per step");
+same(WB.apply(t, [{ col: "Nope", mode: "keep", keys: ["x"] }], true).steps[0], { removed: 0, missing: true }, "missing column skipped");
+
+/* ---- find ---- */
+const f = WB.find(t, ap.idx.length ? [0, 1, 2, 3, 4] : [], "dep 2", true);
+same(f.vals.map((h) => [t.cols[h.col], h.values.map((v) => v.label)]), [["Department", ["Dep 20"]]], "find 'dep 2'");
+same(WB.find(t, [0, 1, 2, 3, 4], "cost", true).cols, [2], "find a column by name");
+
+/* ---- summarize: cost by department, all rows ----
+   Dep 10: 100 + 50.50 = 150.50 (2 rows); Dep 20: n/a unreadable, (10) = -10 -> -10 (2 rows, 1 unread);
+   Dep 30: blank -> 0 (1 row, 1 blank). Total 140.50. */
+const s = WB.summarize(t, [0, 1, 2, 3, 4], { g1: 0, g2: -1, val: 2, how: "sum", clean: true });
+same(s.groups.map((g) => [g.label, g.n, g.value]), [["Dep 10", 2, 150.5], ["Dep 20", 2, -10], ["Dep 30", 1, 0]], "sum by department");
+near(s.total, 140.5, "grand total");
+same(s.unread, [{ row: 7, text: "n/a" }], "unreadable cell listed by sheet row");
+same(s.blanks, 1, "blank value counted");
+const sm = WB.summarize(t, [0, 1, 2, 3, 4], { g1: 0, g2: -1, val: 2, how: "mean", clean: true });
+same(sm.groups.map((g) => g.value), [75.25, -10, null], "averages (no numbers -> none)");
+near(sm.total, 140.5 / 3, "overall average of the 3 numbers");
+const sc = WB.summarize(t, [0, 1, 2, 3, 4], { g1: 0, g2: -1, val: -1, how: "count", clean: true });
+same([sc.groups.map((g) => g.value), sc.total], [[2, 2, 1], 5], "counts");
+const sx = WB.summarize(t, [0, 1, 2, 3, 4], { g1: 0, g2: 1, val: 2, how: "sum", clean: true });
+same([sx.cross.cell("dep 10", "rc-1"), sx.cross.cell("dep 10", "rc-2"), sx.cross.cell("dep 20", "rc-4"), sx.cross.cell("dep 30", "rc-1")], [100, 50.5, -10, null], "cross-tab cells");
+
+/* ---- pareto ---- */
+const P = WB.pareto([{ label: "A", value: 50, n: 1 }, { label: "B", value: 30, n: 1 }, { label: "C", value: 15, n: 1 }, { label: "D", value: 5, n: 1 }, { label: "E", value: 0, n: 1 }, { label: "F", value: -2, n: 1 }]);
+same(P.rows.map((r) => [r.label, r.pct, r.cum]), [["A", 50, 50], ["B", 30, 80], ["C", 15, 95], ["D", 5, 100]], "pareto % and cumulative %");
+same(P.vital.map((r) => r.label), ["A", "B"], "vital few up to 80%");
+same(P.left.map((g) => g.label), ["E", "F"], "zero and negative left out");
+
+/* ---- dates ---- */
+same(WB.serialDate(46296), "2026-10-01", "Excel serial 46296 = 2026-10-01");
+const td = WB.table([["Date", "x"], ["46296", "a"], ["46297", "b"]], 0);
+same([td.dates, WB.show(td, 0, "46296")], [[true, false], "2026-10-01"], "date column shown as yyyy-mm-dd");
+
+/* ---- Excel writer, read back by Python ---- */
+const out = path.join(os.tmpdir(), "wb-test-" + process.pid + ".xlsx");
+fs.writeFileSync(out, Buffer.from(WB.xlsx([
+  { name: "Rows: kept/[1]", rows: [["Date", "Part", "Cost", "Note"], ["46296", "0012", "1234.5", "ok & <fine>"], ["46297", "XA-1", "$1,200.00", ""]], dateCols: [true, false, false, false] },
+  { name: "Summary", rows: [["Dept", "Rows", "Total"], ["Dep 10", 2, { f: 150.5, fmt: "money" }], ["Total", 5, { f: 0.25, fmt: "pct" }]] },
+])));
+const py = spawnSync("python3", ["-c", `
+import zipfile, json, sys
+from openpyxl import load_workbook
+z = zipfile.ZipFile(sys.argv[1]); bad = z.testzip()
+wb = load_workbook(sys.argv[1])
+ws = wb.worksheets[0]; ws2 = wb.worksheets[1]
+print(json.dumps({"crc": bad, "names": wb.sheetnames,
+  "r2": [str(ws.cell(2, 1).value)[:10], ws.cell(2, 2).value, ws.cell(2, 3).value, ws.cell(2, 4).value],
+  "r3": [ws.cell(3, 2).value, ws.cell(3, 3).value, ws.cell(3, 4).value],
+  "bold": ws.cell(1, 1).font.b, "datefmt": ws.cell(2, 1).number_format,
+  "s": [ws2.cell(2, 2).value, ws2.cell(2, 3).value, ws2.cell(3, 3).value, ws2.cell(3, 3).number_format], "freeze": ws.freeze_panes}))
+`, out], { encoding: "utf8" });
+fs.unlinkSync(out);
+if (py.status) { fail++; console.log("FAIL python read-back", py.stderr); }
+else {
+  const r = JSON.parse(py.stdout);
+  same(r.crc, null, "zip CRCs valid");
+  same(r.names, ["Rows kept 1", "Summary"], "sheet name cleaned of : / [ ]");
+  same(r.r2, ["2026-10-01", "0012", 1234.5, "ok & <fine>"], "date as a date, leading-zero part as text, number as number, text escaped");
+  same(r.r3, ["XA-1", "$1,200.00", null], "currency text kept as typed; empty cell empty");
+  same([r.bold, r.datefmt, r.freeze], [true, "yyyy\\-mm\\-dd", "A2"], "bold header, date format, frozen header");
+  same(r.s, [2, 150.5, 0.25, "0.0%"], "summary numbers and % format");
+}
+
+console.log(fail ? `wb.test: ${fail} FAILED, ${pass} passed` : `wb.test: OK (${pass} checks)`);
+process.exit(fail ? 1 : 0);

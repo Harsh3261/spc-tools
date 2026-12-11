@@ -1,0 +1,64 @@
+{
+ "blank_cost": 3,
+ "by_dept_cost": {
+  "dep 10": 7939.01,
+  "dep 20": 8368.79,
+  "dep 30": 12307.51,
+  "paint": 8130.3,
+  "welding": 13828.39
+ },
+ "by_dept_rows": {
+  "dep 10": 26,
+  "dep 20": 14,
+  "dep 30": 20,
+  "paint": 9,
+  "welding": 18
+ },
+ "cross_cost": {
+  "dep 10|RC-01": 2176.22,
+  "dep 10|RC-02": 1653.14,
+  "dep 10|RC-07": 1295.2,
+  "dep 10|RC-12": 2814.45,
+  "dep 20|RC-01": 1750.75,
+  "dep 20|RC-02": 3927.36,
+  "dep 20|RC-07": 1637.48,
+  "dep 20|RC-12": 1053.2,
+  "dep 30|RC-01": 5289.27,
+  "dep 30|RC-02": 808.16,
+  "dep 30|RC-07": 4232.54,
+  "dep 30|RC-12": 1977.54,
+  "paint|RC-01": 3862.97,
+  "paint|RC-02": 4130.38,
+  "paint|RC-12": 136.95,
+  "welding|RC-01": 936.35,
+  "welding|RC-02": 4035.39,
+  "welding|RC-07": 8275.98,
+  "welding|RC-12": 580.67
+ },
+ "data_rows": 120,
+ "dep10_rows_all": 39,
+ "dept_values_all": [
+  "dep 10",
+  "dep 20",
+  "dep 30",
+  "paint",
+  "welding"
+ ],
+ "header_row": 3,
+ "kept_rows": 87,
+ "labels": {
+  "dep 10": "dep 10",
+  "dep 20": "Dep 20",
+  "dep 30": "Dep 30",
+  "paint": "Paint",
+  "welding": "welding"
+ },
+ "removed_rc04": 12,
+ "removed_rc11": 21,
+ "total_cost": 50574.0,
+ "unread_rows": [
+  12,
+  42,
+  80
+ ]
+}
