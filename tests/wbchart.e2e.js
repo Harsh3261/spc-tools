@@ -106,6 +106,15 @@ print(json.dumps({"sheets": wb.sheetnames, "chart": [list(r) for r in wb["Chart"
   }
   fs.unlinkSync(file);
 
+  /* save these steps as a recipe */
+  await pg.click("#wbRecBox summary"); await pg.fill("#wbRecName", "Monthly NCR Pareto"); await pg.click("#wbRecSave");
+  ok((await pg.textContent("#wbRecOut")).includes("Saved recipe “Monthly NCR Pareto”") && (await pg.inputValue("#wbRecSel")) === "0", "recipe saved", await pg.textContent("#wbRecOut"));
+  const [dlr] = await Promise.all([pg.waitForEvent("download"), pg.click("#wbRecExport")]);
+  const recFile = path.join(os.tmpdir(), "rec-" + process.pid + ".recipe.json"); fs.copyFileSync(await dlr.path(), recFile);
+  const rec = JSON.parse(fs.readFileSync(recFile, "utf8"));
+  ok(rec.name === "Monthly NCR Pareto" && rec.calcs[0].formula === "[Saved qty] + [Scrap qty]" && rec.filters.length === 2 && rec.g1 === "Reason code" && rec.more[0].col === "Total pieces", "recipe file holds the steps by column name", rec);
+  ok(!JSON.stringify(rec).includes("NCR-0"), "recipe holds no data rows");
+
   /* "All others" when there are more groups than bars */
   await pg.selectOption("#wbMax", "5"); await pg.click("#wbGo");
   const bars5 = await pg.$eval("#wbOut .qcchart svg", (s) => [...s.querySelectorAll("rect.wbbar title")].map((t) => t.textContent));
@@ -156,6 +165,29 @@ print(json.dumps({"sheets": wb.sheetnames, "chart": [list(r) for r in wb["Chart"
   const st2 = await (async () => { const [dl2] = await Promise.all([pg.waitForEvent("download"), pg.click("#wbXlsx")]); const f2 = path.join(os.tmpdir(), "wbc2-" + process.pid + ".xlsx"); fs.copyFileSync(await dl2.path(), f2);
     const p2 = spawnSync("python3", ["-c", "import sys,json\nfrom openpyxl import load_workbook\nprint(json.dumps([list(r) for r in load_workbook(sys.argv[1])['Steps'].iter_rows(values_only=True)], default=str))", f2], { encoding: "utf8" }); fs.unlinkSync(f2); return JSON.parse(p2.stdout).map((r) => r.join(": ")).join("\n"); })();
   ok(/Combined: Department: .*→ Fabrication \(\d+ rows\)/.test(st2), "steps record the combine", st2);
+
+  /* next month's export, columns in another order: apply the saved recipe in a new page */
+  const EXP2 = JSON.parse(fs.readFileSync(path.join(__dirname, "wbnc-fixture-2-expected.json"), "utf8"));
+  const checkRecipe = async (p2, label) => {
+    await p2.goto("file://" + path.join(ROOT, "index.html"));
+    await p2.click("#clbtn-analyse"); await p2.click("#toolPicker"); await p2.waitForTimeout(250); await p2.click("#tabbtn-wb"); await p2.waitForTimeout(250);
+    await p2.setInputFiles("#wbFile", path.join(__dirname, "wbnc-fixture-2.xlsx")); await p2.waitForSelector("#wbSetup:not(.hidden)");
+    if (label === "imported") { await p2.click("#wbRecBox summary"); await p2.setInputFiles("#wbRecFile", recFile); await p2.waitForTimeout(200); }
+    else await p2.click("#wbRecBox summary");
+    await p2.click("#wbRecApply"); await p2.waitForSelector("#wbResults:not(.hidden)");
+    const b2 = await p2.$eval("#wbOut .qcchart svg", (s) => ({ bars: [...s.querySelectorAll("rect.wbbar title")].map((t) => t.textContent), pts: [...s.querySelectorAll("circle.wbpt title")].map((t) => t.textContent), cum: !!s.querySelector("path.wbcum") }));
+    ok(b2.bars.join("|") === EXP2.groups.map((g) => g[0] + " — Total Cost: " + money(g[1])).join("|") && b2.pts.join("|") === EXP2.groups.map((g) => g[0] + " — Total pieces: " + money(g[2])).join("|") && b2.cum,
+      "recipe (" + label + ") on next month's file: same steps, new totals", [b2, EXP2.groups]);
+    ok((await p2.textContent("#wbRecOut")).includes("every step matched"), "recipe (" + label + "): every step matched", await p2.textContent("#wbRecOut"));
+  };
+  const p2 = await ctx.newPage(); p2.on("pageerror", (e) => errs.push(String(e))); await checkRecipe(p2, "saved");
+  const ctx3 = await b.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, locale: "en-US" });
+  const p3 = await ctx3.newPage(); p3.on("pageerror", (e) => errs.push(String(e))); await checkRecipe(p3, "imported");
+  /* a recipe whose column is missing says so */
+  await p3.evaluate(() => { const r = JSON.parse(localStorage.getItem("spcTools.wb.recipes.v1"))[0]; r.g2 = "Shift"; localStorage.setItem("spcTools.wb.recipes.v1", JSON.stringify([r])); });
+  await p3.click("#wbRecApply");
+  ok((await p3.textContent("#wbRecOut")).includes("column Shift (split by)"), "missing column named, step skipped", await p3.textContent("#wbRecOut"));
+  fs.unlinkSync(recFile);
 
   ok(errs.length === 0, "no page errors", errs);
   await b.close();

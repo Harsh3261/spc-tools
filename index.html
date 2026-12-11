@@ -2420,6 +2420,18 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             <label class="ncpcheck"><input type="checkbox" id="wbClean" checked> Treat spellings that differ only in upper/lower case or extra spaces as the same value</label>
             <p class="small" id="wbInfo"></p>
 
+            <details class="lesson" id="wbRecBox"><summary>Recipes: repeat saved steps on a new file</summary>
+              <p class="small">A recipe remembers the steps, not the data: formula columns, combines, filters, grouping, measures and chart. Columns are found by name, so next month’s export works even if its columns move. Recipes stay in this browser on this device; use “Save recipe file” to keep a copy or move it to another device.</p>
+              <label class="flabel" for="wbRecSel">Saved recipes</label>
+              <select id="wbRecSel" class="biginput"></select>
+              <div class="btnrow"><button type="button" class="act" id="wbRecApply">Apply to this file</button><button type="button" class="ghost" id="wbRecDel">Delete</button><button type="button" class="ghost" id="wbRecExport">Save recipe file</button></div>
+              <label class="flabel" for="wbRecName">Save the current steps as a recipe named</label>
+              <div class="btnrow" style="margin-top:4px"><input type="text" id="wbRecName" class="biginput" style="flex:1" placeholder="e.g. Monthly NCR Pareto" autocomplete="off"><button type="button" class="ghost" id="wbRecSave">Save</button></div>
+              <label class="flabel" for="wbRecFile">Open a recipe file (.json)</label>
+              <input type="file" id="wbRecFile" accept=".json,application/json">
+              <div id="wbRecOut"></div>
+            </details>
+
             <h3>Find</h3>
             <input type="search" id="wbFind" class="biginput" placeholder="Type a column name or a value, e.g. cost or dep 10" autocomplete="off" spellcheck="false">
             <div id="wbFindOut"></div>
@@ -6837,6 +6849,91 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       $("wbFind").addEventListener("input", function(){ wbRenderFind(); });
       $("wbVal").addEventListener("change", wbHowState);
       $("wbGo").addEventListener("click", wbBuild);
+
+      /* ---- recipes: the steps (never the data), by column NAME, kept in localStorage ---- */
+      var WB_REC_KEY = "spcTools.wb.recipes.v1";
+      function wbRecLoad(){ try { var a = JSON.parse(localStorage.getItem(WB_REC_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+      function wbRecStore(a){ try { localStorage.setItem(WB_REC_KEY, JSON.stringify(a)); return true; } catch(e){ return false; } }
+      function wbRecFill(sel){
+        var a = wbRecLoad();
+        $("wbRecSel").innerHTML = a.length ? a.map(function(r, i){ return '<option value="'+i+'">'+esc(r.name)+'</option>'; }).join("") : '<option value="-1">No recipes saved yet</option>';
+        if(sel !== undefined && sel >= 0) $("wbRecSel").value = String(sel);
+        ["wbRecApply", "wbRecDel", "wbRecExport"].forEach(function(id){ $(id).disabled = !a.length; });
+      }
+      function wbColName(id){ var v = Number($(id).value); return v >= 0 && wb.t.cols[v] !== undefined ? wb.t.cols[v] : null; }
+      function wbRecipe(name){
+        return { app:"SPC Tools data workbench recipe", version:1, name: name, saved: wbStamp(), clean: wbClean(),
+          calcs: wb.calcs.map(function(c){ return { name:c.name, formula:c.formula, blankZero: !!c.blankZero }; }),
+          groups: wb.groups.map(function(g){ return { col:g.col, keys:g.keys, labels:g.labels, label:g.label }; }),
+          filters: wb.filters.map(function(f){ return { col:f.col, mode:f.mode, keys:f.keys, labels:f.labels, raw:f.raw }; }),
+          g1: wbColName("wbG1"), g2: wbColName("wbG2"), per: $("wbPer").value, mdy: $("wbMdy").value,
+          m1: { col: wbColName("wbVal"), how: $("wbHow").value, show: $("wbShow1").value, axis: $("wbAxis1").value },
+          more: wb.more.map(function(m){ return { col: m.val >= 0 ? wb.t.cols[m.val] : null, how:m.how, show:m.show, axis:m.axis }; }),
+          chart: $("wbChart").value, order: $("wbOrder").value, title: $("wbTitle").value, cum: $("wbCum").checked, max: $("wbMax").value };
+      }
+      /* Apply a recipe to the loaded file. Everything is matched by column name; what cannot be
+         matched is listed, never guessed. Then the summary is built. */
+      function wbApplyRecipe(rc){
+        var miss = [], t;
+        if(!rc || rc.version !== 1 || !Array.isArray(rc.filters)){ showMsg($("wbMsg"), "That is not a workbench recipe."); return false; }
+        $("wbClean").checked = rc.clean !== false;
+        wb.calcs = (rc.calcs || []).map(function(c){ return { name:c.name, formula:c.formula, blankZero: !!c.blankZero }; });
+        wb.groups = (rc.groups || []).map(function(g){ return { col:g.col, keys:g.keys.slice(), labels:g.labels.slice(), label:g.label }; });
+        wb.filters = rc.filters.map(function(f){ return { col:f.col, mode:f.mode, keys:f.keys.slice(), labels:f.labels.slice(), raw:(f.raw || f.labels).slice() }; });
+        wb.more = []; wb.sel = -1; wb.res = null;
+        wbApplyCalcs(); t = wb.t;
+        wb.calcRes.forEach(function(r, i){ if(!r.ok) miss.push("formula column " + wb.calcs[i].name + " (" + r.error + ")"); });
+        wb.groups.forEach(function(g){ if(t.cols.indexOf(g.col) < 0) miss.push("column " + g.col + " (used to combine values)"); });
+        wb.filters.forEach(function(f){ if(t.cols.indexOf(f.col) < 0) miss.push("column " + f.col + " (used by a filter)"); });
+        wbFillSummarySelects();
+        var setCol = function(id, name, what, none){ if(name === null || name === undefined){ $(id).value = none; return true; } var c = t.cols.indexOf(name); if(c < 0){ miss.push("column " + name + " (" + what + ")"); return false; } $(id).value = String(c); return true; };
+        setCol("wbG1", rc.g1, "group by", "0"); setCol("wbG2", rc.g2, "split by", "-1");
+        if(rc.m1 && !setCol("wbVal", rc.m1.col, "measure 1", "-1")) $("wbVal").value = "-1";
+        if(rc.m1){ $("wbHow").value = rc.m1.how || "sum"; $("wbShow1").value = rc.m1.show || "bar"; $("wbAxis1").value = rc.m1.axis || "L"; }
+        wbHowState();
+        (rc.more || []).forEach(function(m, i){
+          var c = m.col === null ? -1 : t.cols.indexOf(m.col);
+          if(m.col !== null && c < 0){ miss.push("column " + m.col + " (measure " + (i + 2) + ")"); return; }
+          wb.more.push({ val:c, how:m.how || "sum", show:m.show || "line", axis:m.axis || "R" });
+        });
+        wbRenderMore();
+        ["wbChart", "wbOrder", "wbMax", "wbPer", "wbMdy"].forEach(function(id){ var k = { wbChart:"chart", wbOrder:"order", wbMax:"max", wbPer:"per", wbMdy:"mdy" }[id]; if(rc[k] !== undefined && $(id).querySelector('option[value="'+rc[k]+'"]')) $(id).value = rc[k]; });
+        $("wbTitle").value = rc.title || ""; $("wbCum").checked = !!rc.cum;
+        wbComboState(); wbRender(); wbPerState(false);
+        if(rc.order && $("wbOrder").querySelector('option[value="'+rc.order+'"]')) $("wbOrder").value = rc.order;
+        wbBuild();
+        $("wbRecOut").innerHTML = miss.length ? '<div class="flag amber"><strong>Recipe “'+esc(rc.name)+'” applied, but '+miss.length+' step'+(miss.length === 1 ? '' : 's')+' could not be matched in this file:</strong> '+esc(miss.join("; "))+'. Those steps were skipped; check the column names.</div>'
+          : '<div class="flag green">Recipe “'+esc(rc.name)+'” applied: every step matched this file. The summary is built below.</div>';
+        return true;
+      }
+      $("wbRecSave").addEventListener("click", function(){
+        var nm = $("wbRecName").value.replace(/\s+/g, " ").trim(); if(!nm){ showMsg($("wbMsg"), "Type a name for the recipe."); return; }
+        var a = wbRecLoad(), i = a.map(function(r){ return r.name.toLowerCase(); }).indexOf(nm.toLowerCase()), rc = wbRecipe(nm);
+        if(i >= 0) a[i] = rc; else { a.push(rc); i = a.length - 1; }
+        if(!wbRecStore(a)){ showMsg($("wbMsg"), "This browser would not save the recipe (private browsing?). Use “Save recipe file” instead."); return; }
+        $("wbRecName").value = ""; wbRecFill(i);
+        $("wbRecOut").innerHTML = '<div class="flag green">Saved recipe “'+esc(nm)+'”.</div>';
+      });
+      $("wbRecApply").addEventListener("click", function(){ var a = wbRecLoad(), i = Number($("wbRecSel").value); if(a[i]) wbApplyRecipe(a[i]); });
+      $("wbRecDel").addEventListener("click", function(){ var a = wbRecLoad(), i = Number($("wbRecSel").value); if(!a[i]) return; var nm = a[i].name; a.splice(i, 1); wbRecStore(a); wbRecFill(); $("wbRecOut").innerHTML = '<div class="flag green">Deleted recipe “'+esc(nm)+'”.</div>'; });
+      $("wbRecExport").addEventListener("click", function(){
+        var a = wbRecLoad(), i = Number($("wbRecSel").value); if(!a[i]) return;
+        var blob = new Blob([JSON.stringify(a[i], null, 1)], { type:"application/json" }), url = URL.createObjectURL(blob), el = document.createElement("a");
+        el.href = url; el.download = (a[i].name.replace(/[^A-Za-z0-9 _.-]+/g, " ").trim() || "recipe") + ".recipe.json"; document.body.appendChild(el); el.click();
+        setTimeout(function(){ document.body.removeChild(el); URL.revokeObjectURL(url); }, 300);
+      });
+      $("wbRecFile").addEventListener("change", function(){
+        var f = this.files && this.files[0]; if(!f) return; var rd = new FileReader(), inp = this;
+        rd.onload = function(){
+          var rc; try { rc = JSON.parse(String(rd.result)); } catch(e){ rc = null; }
+          if(!rc || rc.version !== 1 || !rc.name){ showMsg($("wbMsg"), "That file is not a workbench recipe."); return; }
+          var a = wbRecLoad(), i = a.map(function(r){ return r.name.toLowerCase(); }).indexOf(String(rc.name).toLowerCase());
+          if(i >= 0) a[i] = rc; else { a.push(rc); i = a.length - 1; }
+          wbRecStore(a); wbRecFill(i); $("wbRecOut").innerHTML = '<div class="flag green">Added recipe “'+esc(rc.name)+'” from the file. Tap “Apply to this file” to run it.</div>';
+        };
+        rd.readAsText(f); inp.value = "";
+      });
+      wbRecFill();
       $("wbCAdd").addEventListener("click", wbAddCalc);
       $("wbG1").addEventListener("change", function(){ wbPerState(true); });
       $("wbPer").addEventListener("change", function(){ wbPerState(true); });

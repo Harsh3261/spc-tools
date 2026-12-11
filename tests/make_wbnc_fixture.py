@@ -76,3 +76,20 @@ ct = ct[cols]; ct["Total"] = ct.sum(axis=1); ct = ct.sort_values("Total", ascend
 out["stack"] = {"segs": cols, "rows": [[k] + [round(float(x), 2) for x in r] for k, r in ct.iterrows()]}
 json.dump(out, open(os.path.join(HERE, "wbnc-fixture-expected.json"), "w"), indent=1)
 print(json.dumps(out)[:400])
+
+# ---- second month's export for the recipe test: other data, columns in another order ----
+random.seed(23)
+rows2 = []
+for i in range(60):
+    saved = random.choice([None, 0, 1, 3, 6]); scrap = random.randint(0, 12)
+    cost = round(random.uniform(10, 2000), 2)
+    rows2.append([random.choice(CODES), dt.date(2026, 12, 1) + dt.timedelta(days=i % 28), cost, random.choice(DEPTS), scrap, "NCR-%04d" % (900 + i), saved])
+wb2 = Workbook(); ws2 = wb2.active; ws2.title = "December"
+ws2.append(["Reason code", "Date", "Cost", "Department", "Scrap qty", "NCR #", "Saved qty"])
+for r in rows2: ws2.append(r)
+wb2.save(os.path.join(HERE, "wbnc-fixture-2.xlsx"))
+d2 = pd.DataFrame(rows2, columns=["Reason", "Date", "Cost", "Dept", "Scrap", "NCR", "Saved"])
+d2["cost"] = d2["Cost"].map(num); d2["pieces"] = d2.apply(pieces, axis=1)
+d2 = d2[(d2["Reason"].map(key) != "rc-04") & (d2["Dept"].map(key) != "paint")]
+g2 = d2.groupby(d2["Reason"].map(key)).agg(cost=("cost", "sum"), pieces=("pieces", "sum")).sort_values("cost", ascending=False)
+json.dump({"groups": [[k.upper(), round(float(r.cost), 2), float(r.pieces)] for k, r in g2.iterrows()]}, open(os.path.join(HERE, "wbnc-fixture-2-expected.json"), "w"), indent=1)
