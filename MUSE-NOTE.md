@@ -1,3 +1,33 @@
+# Note for Muse — Workbench: stacked bars, recipes, statistics (2026-12-11, v74)
+
+Harsh asked to finish the list. Feature only; no reference data was added or changed (NIST StRD files are test data).
+- Stacked bars: chart type "Stacked bars: measure 1 split by the second column". Split values largest first; the top 4 are
+  named (--s1..--s4), the rest join "Other (n)" in grey. Group order desc / A–Z / sheet / time. Averages and negative
+  values are refused with a reason. Excel download: the Chart sheet holds the stacked rows and a native stacked chart.
+- Recipes: save the steps (formula columns, combines, filters, grouping, measures, chart) by name, matched by column NAME
+  so a reordered export works; kept in this browser (localStorage), and can be saved to / opened from a .json file. A
+  recipe holds no data rows (values ticked in filters and combines are stored, e.g. "RC-04"). Steps that cannot be matched
+  are listed and skipped.
+- Statistics (new Statistics section in the workbench, on the rows kept): Describe (N, N missing, mean, SE mean, StDev,
+  min, Q1, median, Q3, max; quartiles by the (n + 1)p rule as Minitab), one-way ANOVA with group means and pooled 95% CIs
+  and a warning when spreads differ more than 2×, two-sample t (Welch) with 95% CI, chi-square test of association
+  (Pearson, no continuity correction, warns when expected counts are below 5), simple regression and Pearson r with a
+  scatter plot and fitted line. Each result has a plain reading at the 5% level. Results go to a Statistics sheet in the
+  Excel download, only while the rows are unchanged.
+  Numbers are centred on the data using their decimal text (so 13 constant leading digits keep their precision) and sums
+  use Kahan summation.
+Verification (tests/wbstats.test.js, 161 checks): NIST StRD certified values, ANOVA SiRstv, SmLs01–09, AtmWtAg and
+regression Norris (files in tests/nist, from SciPy's test data). Minimum log relative error (digits agreeing):
+AtmWtAg 10.8, SiRstv 14.7, SmLs01–09 15.0, Norris 13.3. p-values (t, F, chi-square), Welch t / df / p / CI, chi-square
+statistic and (n+1)p quartiles agree with SciPy / NumPy to 1e-9 or better. tests/wbstats.e2e.js (14 checks) runs every test
+in the browser at phone width against SciPy results for a made-up workbook. tests/wbchart.e2e.js now 45 checks
+(stacked bars against a pandas cross-tab; a recipe applied to a second made-up export with reordered columns, saved and
+imported). All *.test.js and e2e OK; no page errors. sw.js → spc-tools-v74-stats-recipes.
+Flags for Satureday:
+- Not in this release (Minitab has them): Tukey pairwise comparisons after ANOVA, normality tests, multiple regression,
+  nonparametric tests (Mann-Whitney, Kruskal-Wallis). Propose if Harsh wants them.
+- Recipes live in the browser; clearing Safari website data deletes them. The recipe file is the backup.
+
 # Note for Muse — Workbench: dates by period, and combining values (2026-12-11, v73)
 
 Harsh asked for grouping by month/week next, and for removing a reason code or grouping certain departments together.

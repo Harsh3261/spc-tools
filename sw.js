@@ -1,4 +1,4 @@
-const CACHE = "spc-tools-v73-periods-combine";
+const CACHE = "spc-tools-v74-stats-recipes";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

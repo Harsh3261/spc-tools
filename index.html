@@ -2496,6 +2496,27 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             </div>
             <label class="ncpcheck wbcombo"><input type="checkbox" id="wbCum"> Add a cumulative % line for measure 1 (makes it a Pareto)</label>
             <div class="btnrow"><button type="button" class="act" id="wbGo">Build summary</button></div>
+
+            <h3>Statistics</h3>
+            <p class="small">Tests on the rows kept after your filters and combines. Results are checked against NIST’s certified reference datasets and SciPy.</p>
+            <label class="flabel" for="wbStT">What do you want to know?</label>
+            <select id="wbStT" class="biginput">
+              <option value="describe">Describe a number column (average, spread, quartiles)</option>
+              <option value="anova">Do the averages differ between groups? (one-way ANOVA)</option>
+              <option value="ttest">Do two groups have different averages? (2-sample t, Welch)</option>
+              <option value="chisq">Are two text columns linked? (chi-square test of association)</option>
+              <option value="reg">Does one number go with another? (regression and correlation)</option>
+            </select>
+            <div class="row2">
+              <div><label class="flabel" for="wbStA" id="wbStAL">Number column</label><select id="wbStA" class="biginput"></select></div>
+              <div><label class="flabel" for="wbStB" id="wbStBL">By group (optional)</label><select id="wbStB" class="biginput"></select></div>
+            </div>
+            <div class="row2 hidden" id="wbStPair">
+              <div><label class="flabel" for="wbStV1">Group 1</label><select id="wbStV1" class="biginput"></select></div>
+              <div><label class="flabel" for="wbStV2">Group 2</label><select id="wbStV2" class="biginput"></select></div>
+            </div>
+            <div class="btnrow"><button type="button" class="act" id="wbStGo">Run</button></div>
+            <div id="wbStOut"></div>
           </div>
 
           <div id="wbResults" class="hidden">
@@ -5763,7 +5784,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           if(/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
           if(!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s)) return { kind:"bad" };
           var v = Number(s); if(!isFinite(v)) return { kind:"bad" };
-          return { kind:"num", value: neg ? -v : v };
+          return { kind:"num", value: neg ? -v : v, text: (neg ? "-" : "") + s.replace(/^\+/, "") };
         }
         /* The header row: among the first 15 rows, the first that fills at least half the
            widest row's cells and holds more text than numbers. */
@@ -6295,6 +6316,115 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
                  find:find, summarize:summarize, pareto:pareto, xlsx:xlsx, crc32:crc32, serialDate:serialDate, isBlank:isBlank,
                  parse:parse, evalRow:evalRow, addCalcs:addCalcs, stackRows:stackRows, dateOf:dateOf, isoWeek:isoWeek, periodOf:periodOf, withPeriod:withPeriod, looksDates:looksDates, combine:combine, multi:multi, chartRows:chartRows, cumPct:cumPct, niceAxis:niceAxis, chartXml:chartXml };
       })();
+      /* ---------- WBS: statistics tests for the workbench (pure; tests/wbstats.test.js) ----------
+         Checked against the NIST StRD certified values (one-way ANOVA: SiRstv, SmLs01-09, AtmWtAg;
+         linear regression: Norris) and against SciPy for p-values, t-tests and chi-square. */
+      var WBS = (function(){
+        /* log gamma (Lanczos, g = 7, n = 9) */
+        var LG = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+        function lgam(x){
+          if(x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lgam(1 - x);
+          x -= 1; var a = LG[0], t = x + 7.5; for(var i = 1; i < 9; i++) a += LG[i] / (x + i);
+          return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+        }
+        function cf(a, b, x){
+          var FP = 1e-300, qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap; if(Math.abs(d) < FP) d = FP; d = 1 / d; var h = d;
+          for(var m = 1; m <= 500; m++){
+            var m2 = 2 * m, aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+            d = 1 + aa * d; if(Math.abs(d) < FP) d = FP; c = 1 + aa / c; if(Math.abs(c) < FP) c = FP; d = 1 / d; h *= d * c;
+            aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+            d = 1 + aa * d; if(Math.abs(d) < FP) d = FP; c = 1 + aa / c; if(Math.abs(c) < FP) c = FP; d = 1 / d; var del = d * c; h *= del;
+            if(Math.abs(del - 1) < 1e-15) break;
+          }
+          return h;
+        }
+        /* regularised incomplete beta I_x(a, b) */
+        function ibeta(a, b, x){
+          if(x <= 0) return 0; if(x >= 1) return 1;
+          var bt = Math.exp(lgam(a + b) - lgam(a) - lgam(b) + a * Math.log(x) + b * Math.log(1 - x));
+          return x < (a + 1) / (a + b + 2) ? bt * cf(a, b, x) / a : 1 - bt * cf(b, a, 1 - x) / b;
+        }
+        /* upper regularised gamma Q(a, x) */
+        function gammaQ(a, x){
+          if(x <= 0) return 1;
+          var gln = lgam(a), i, del, sum, ap;
+          if(x < a + 1){ ap = a; sum = del = 1 / a; for(i = 0; i < 2000; i++){ ap++; del *= x / ap; sum += del; if(Math.abs(del) < Math.abs(sum) * 1e-16) break; } return Math.max(0, 1 - sum * Math.exp(-x + a * Math.log(x) - gln)); }
+          var b = x + 1 - a, c = 1 / 1e-300, d = 1 / b, h = d, an;
+          for(i = 1; i < 2000; i++){ an = -i * (i - a); b += 2; d = an * d + b; if(Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if(Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; del = d * c; h *= del; if(Math.abs(del - 1) < 1e-16) break; }
+          return Math.exp(-x + a * Math.log(x) - gln) * h;
+        }
+        function tP2(t, df){ return ibeta(df / 2, 0.5, df / (df + t * t)); }            /* two-sided p of Student t */
+        function fP(F, d1, d2){ return F <= 0 ? 1 : ibeta(d2 / 2, d1 / 2, d2 / (d2 + d1 * F)); } /* upper tail of F */
+        function chiP(x, df){ return gammaQ(df / 2, x / 2); }                               /* upper tail of chi-square */
+        function tCrit(p2, df){ var lo = 0, hi = 1e4; for(var i = 0; i < 200; i++){ var mid = (lo + hi) / 2; if(tP2(mid, df) > p2) lo = mid; else hi = mid; } return (lo + hi) / 2; }
+        /* Numbers as typed, centred on a reference near the data so that sums of squares keep
+           their digits (NIST SmLs07-09 have 13 constant leading digits). x = ref + c[i], where c is
+           worked out from the decimal text: whole part minus the reference, plus the fraction. */
+        function centre(texts){
+          var ref = null, c = [];
+          texts.forEach(function(s){
+            var m = /^(-?)(\d*)(?:\.(\d*))?$/.exec(s), v;
+            if(!m){ v = Number(s); if(ref === null) ref = Math.trunc(v); c.push(v - ref); return; }
+            var sign = m[1] ? -1 : 1, ip = Number(m[2] || "0"), fr = m[3] ? Number("0." + m[3]) : 0;
+            if(ref === null) ref = sign * ip;
+            c.push(sign * ip - ref + sign * fr);
+          });
+          return { ref: ref || 0, c: c };
+        }
+        function sum(a){ var s = 0, k = 0; for(var i = 0; i < a.length; i++){ var y = a[i] - k, t = s + y; k = (t - s) - y; s = t; } return s; } /* Kahan */
+        function meanC(c){ return c.length ? sum(c) / c.length : NaN; }
+        function ssd(c, m){ return sum(c.map(function(x){ return (x - m) * (x - m); })); }
+        /* quartile by the (n + 1)p rule, as Minitab does */
+        function quart(sorted, p){
+          var n = sorted.length, h = (n + 1) * p; if(h <= 1) return sorted[0]; if(h >= n) return sorted[n - 1];
+          var lo = Math.floor(h); return sorted[lo - 1] + (h - lo) * (sorted[lo] - sorted[lo - 1]);
+        }
+        /* texts: cleaned number texts (WB.num(...).text) */
+        function describe(texts){
+          var C = centre(texts), n = C.c.length; if(!n) return { n: 0 };
+          var m = meanC(C.c), sd = n > 1 ? Math.sqrt(ssd(C.c, m) / (n - 1)) : null, s = C.c.slice().sort(function(a, b){ return a - b; });
+          var back = function(v){ return C.ref + v; };
+          return { n: n, mean: back(m), sd: sd, se: sd === null ? null : sd / Math.sqrt(n), min: back(s[0]), q1: back(quart(s, 0.25)), median: back(quart(s, 0.5)), q3: back(quart(s, 0.75)), max: back(s[n - 1]) };
+        }
+        /* one-way ANOVA. groups: [{ label, texts }] (at least 2 groups, every group at least 1 value) */
+        function anova(groups){
+          var all = []; groups.forEach(function(g){ all = all.concat(g.texts); });
+          var C = centre(all), at = 0, N = all.length, k = groups.length;
+          var gs = groups.map(function(g){ var c = C.c.slice(at, at + g.texts.length); at += c.length; var m = meanC(c); return { label: g.label, n: c.length, c: c, m: m }; });
+          var gm = meanC(C.c), ssb = sum(gs.map(function(g){ return g.n * (g.m - gm) * (g.m - gm); })), ssw = sum(gs.map(function(g){ return ssd(g.c, g.m); }));
+          var dfb = k - 1, dfw = N - k, msb = ssb / dfb, msw = ssw / dfw, F = msw > 0 ? msb / msw : (msb > 0 ? Infinity : NaN);
+          return { k: k, N: N, dfb: dfb, dfw: dfw, ssb: ssb, ssw: ssw, sst: ssb + ssw, msb: msb, msw: msw, F: F, p: isFinite(F) ? fP(F, dfb, dfw) : (F === Infinity ? 0 : NaN),
+                   r2: ssb / (ssb + ssw), s: Math.sqrt(msw),
+                   groups: gs.map(function(g){ return { label: g.label, n: g.n, mean: C.ref + g.m, sd: g.n > 1 ? Math.sqrt(ssd(g.c, g.m) / (g.n - 1)) : null }; }) };
+        }
+        /* Welch two-sample t-test (no equal-variance assumption), mean of a minus mean of b */
+        function welch(ta, tb){
+          var C = centre(ta.concat(tb)), a = C.c.slice(0, ta.length), b = C.c.slice(ta.length), na = a.length, nb = b.length;
+          var ma = meanC(a), mb = meanC(b), va = ssd(a, ma) / (na - 1), vb = ssd(b, mb) / (nb - 1), se = Math.sqrt(va / na + vb / nb);
+          var df = Math.pow(va / na + vb / nb, 2) / (Math.pow(va / na, 2) / (na - 1) + Math.pow(vb / nb, 2) / (nb - 1)), d = ma - mb, t = d / se, tc = tCrit(0.05, df);
+          return { na: na, nb: nb, ma: C.ref + ma, mb: C.ref + mb, sa: Math.sqrt(va), sb: Math.sqrt(vb), diff: d, se: se, t: t, df: df, p: tP2(t, df), lo: d - tc * se, hi: d + tc * se };
+        }
+        /* Pearson chi-square test of association on a table of counts (no continuity correction, as Minitab) */
+        function chisq(tab){
+          var R = tab.length, Cn = tab[0].length, rs = tab.map(function(r){ return sum(r); }), cs = [], N = sum(rs);
+          for(var j = 0; j < Cn; j++){ var s = 0; for(var i = 0; i < R; i++) s += tab[i][j]; cs.push(s); }
+          var x2 = 0, low = 0, minE = Infinity, exp = tab.map(function(r, i){ return r.map(function(o, j){ var e = rs[i] * cs[j] / N; if(e < 5) low++; if(e < minE) minE = e; x2 += (o - e) * (o - e) / e; return e; }); });
+          var df = (R - 1) * (Cn - 1);
+          return { chi2: x2, df: df, p: chiP(x2, df), N: N, expected: exp, low: low, cells: R * Cn, minE: minE };
+        }
+        /* simple linear regression y = b0 + b1 x */
+        function linreg(tx, ty){
+          var X = centre(tx), Y = centre(ty), n = X.c.length, mx = meanC(X.c), my = meanC(Y.c);
+          var sxx = sum(X.c.map(function(x){ return (x - mx) * (x - mx); })), syy = sum(Y.c.map(function(y){ return (y - my) * (y - my); })), sxy = sum(X.c.map(function(x, i){ return (x - mx) * (Y.c[i] - my); }));
+          var b1 = sxy / sxx, b0c = my - b1 * mx, b0 = Y.ref + b0c - b1 * X.ref;
+          var sse = sum(X.c.map(function(x, i){ var r = Y.c[i] - (b0c + b1 * x); return r * r; })), ssr = syy - sse, df = n - 2, mse = sse / df, s = Math.sqrt(mse);
+          var se1 = s / Math.sqrt(sxx), xbar = X.ref + mx, se0 = s * Math.sqrt(1 / n + xbar * xbar / sxx), F = ssr / mse;
+          var r = sxy / Math.sqrt(sxx * syy);
+          return { n: n, b0: b0, b1: b1, se0: se0, se1: se1, t0: b0 / se0, t1: b1 / se1, p0: tP2(b0 / se0, df), p1: tP2(b1 / se1, df), s: s, r2: ssr / syy, r2adj: 1 - (sse / df) / (syy / (n - 1)),
+                   ssr: ssr, sse: sse, df: df, F: F, pF: fP(F, 1, df), r: r, xbar: xbar, ybar: Y.ref + my };
+        }
+        return { lgam: lgam, ibeta: ibeta, gammaQ: gammaQ, tP2: tP2, fP: fP, chiP: chiP, tCrit: tCrit, centre: centre, describe: describe, anova: anova, welch: welch, chisq: chisq, linreg: linreg };
+      })();
       /* @@WB-CALC END */
       /* ======================================================================
          SECTION · DATA WORKBENCH (tool wb) — 2026-12-10
@@ -6445,7 +6575,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           var p = WB.profile(t, i, ap.idx, clean), kind = t.dates[i] ? "dates" : p.nums && !p.text ? "numbers" : p.nums ? "mixed" : "text";
           return '<button type="button" class="wbchip'+(i === wb.sel ? ' on' : '')+'" data-wbcol="'+i+'">'+esc(c)+'<span class="small">'+kind+' · '+p.values.length+' different</span></button>';
         }).join("");
-        wbRenderCol(); wbRenderFind(); wbRenderGrid(); wbRenderCalcs(); wbRenderCombos(); wbPerState(false);
+        wbRenderCol(); wbRenderFind(); wbRenderGrid(); wbRenderCalcs(); wbRenderCombos(); wbPerState(false); wbStFill();
       }
       function wbRenderCol(){
         var box = $("wbColInfo"), t = wb.t;
@@ -6743,6 +6873,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           }
         }
         if(r && wb.chart && (wb.chart.stack ? wb.chart.stack.rows.length : wb.chart.rows.length)) sheets.push(wbChartSheet());
+        if(wb.stat && wb.stat.kept === wb.kept.join(",") + "|" + wb.t.cols.join("\u0001")) sheets.push({ name:"Statistics", rows: wb.stat.rows });
         sheets.push({ name:"Steps", rows: wbSteps() });
         var bytes = WB.xlsx(sheets), blob = new Blob([bytes], { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
         var url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = wbBaseName() + ".xlsx";
@@ -6934,6 +7065,139 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         rd.readAsText(f); inp.value = "";
       });
       wbRecFill();
+
+      /* ---- statistics (maths in the WBS block; tests/wbstats.test.js) ---- */
+      function wbSig(x, d){ if(x === null || x === undefined || !isFinite(x)) return "—"; d = d || 5; var a = Math.abs(x); if(a !== 0 && (a >= 1e7 || a < 1e-4)) return x.toExponential(d - 1); return String(Number(x.toPrecision(d))); }
+      function wbP(p){ return !isFinite(p) ? "—" : p < 0.001 ? "< 0.001" : p.toFixed(3); }
+      function wbStNumCols(){ var t = wb.t; return t.cols.map(function(c, i){ var pr = WB.profile(t, i, wb.kept, true); return pr.nums ? i : -1; }).filter(function(i){ return i >= 0; }); }
+      function wbStFill(){
+        if(!wb.t) return;
+        var t = wb.t, ty = $("wbStT").value, nums = wbStNumCols(), opt = function(i){ return '<option value="'+i+'">'+esc(t.cols[i])+'</option>'; }, all = t.cols.map(function(c, i){ return opt(i); }).join("");
+        var keepA = $("wbStA").value, keepB = $("wbStB").value;
+        if(ty === "chisq"){ $("wbStAL").textContent = "First text column"; $("wbStBL").textContent = "Second text column"; $("wbStA").innerHTML = all; $("wbStB").innerHTML = all; }
+        else if(ty === "reg"){ $("wbStAL").textContent = "X (the one that might explain)"; $("wbStBL").textContent = "Y (the result)"; $("wbStA").innerHTML = nums.map(opt).join(""); $("wbStB").innerHTML = nums.map(opt).join(""); }
+        else { $("wbStAL").textContent = ty === "describe" ? "Number column" : "Number column (the result)"; $("wbStBL").textContent = ty === "describe" ? "By group (optional)" : "Group column";
+          $("wbStA").innerHTML = nums.map(opt).join(""); $("wbStB").innerHTML = (ty === "describe" ? '<option value="-1">— none —</option>' : '') + all; }
+        [["wbStA", keepA], ["wbStB", keepB]].forEach(function(k){ if(k[1] !== "" && $(k[0]).querySelector('option[value="'+k[1]+'"]')) $(k[0]).value = k[1]; });
+        if(ty === "reg" && $("wbStA").value === $("wbStB").value && nums.length > 1) $("wbStB").value = String(nums[1]);
+        if(ty === "chisq" && $("wbStA").value === $("wbStB").value && t.cols.length > 1) $("wbStB").value = String(Number($("wbStA").value) === 0 ? 1 : 0);
+        wbStPairs();
+      }
+      function wbStGroups(c){ /* rows kept, grouped by the (cleaned) value of column c */
+        var t = wb.t, clean = wbClean(), map = {}, order = [];
+        wb.kept.forEach(function(i){ var v = t.rows[i][c], k = WB.isBlank(v) ? "" : WB.key(v, clean); if(!map[k]){ map[k] = { key:k, label: k === "" ? "(blank)" : WB.show(t, c, v), rows: [] }; order.push(k); } map[k].rows.push(i); });
+        return order.map(function(k){ return map[k]; });
+      }
+      function wbStPairs(){
+        var on = $("wbStT").value === "ttest"; $("wbStPair").classList.toggle("hidden", !on); if(!on) return;
+        var b = Number($("wbStB").value); if(!(b >= 0)) return;
+        var gs = wbStGroups(b), k1 = $("wbStV1").value, k2 = $("wbStV2").value, o = gs.map(function(g, i){ return '<option value="'+i+'">'+esc(g.label)+' ('+g.rows.length+')</option>'; }).join("");
+        $("wbStV1").innerHTML = o; $("wbStV2").innerHTML = o;
+        if(k1 !== "" && $("wbStV1").querySelector('option[value="'+k1+'"]')) $("wbStV1").value = k1;
+        $("wbStV2").value = k2 !== "" && $("wbStV2").querySelector('option[value="'+k2+'"]') ? k2 : (gs.length > 1 ? "1" : "0");
+      }
+      function wbStNums(c, rows){ var t = wb.t, out = { texts: [], rows: [], bad: [], blank: 0 }; rows.forEach(function(i){ var p = WB.num(t.rows[i][c]); if(p.kind === "num"){ out.texts.push(p.text); out.rows.push(i); } else if(p.kind === "blank") out.blank++; else out.bad.push(t.rowNo[i]); }); return out; }
+      function wbStTable(head, rows){ return '<div class="wbgrid"><table><tr>'+head.map(function(h){ return '<th>'+esc(h)+'</th>'; }).join("")+'</tr>'+rows.map(function(r){ return '<tr>'+r.map(function(v, i){ return i ? '<td class="n">'+esc(String(v))+'</td>' : '<td>'+esc(String(v))+'</td>'; }).join("")+'</tr>'; }).join("")+'</table></div>'; }
+      function wbStRun(){
+        var t = wb.t, ty = $("wbStT").value, a = Number($("wbStA").value), b = Number($("wbStB").value), out = "", sheet = [], flags = "";
+        if(!wb.kept || !wb.kept.length){ $("wbStOut").innerHTML = '<div class="flag amber">No rows left after the filters.</div>'; return; }
+        var badNote = function(nm, x){ if(x.bad.length) flags += '<div class="flag amber">'+x.bad.length+' value'+(x.bad.length === 1 ? '' : 's')+' in '+esc(nm)+' could not be read as a number and '+(x.bad.length === 1 ? 'was' : 'were')+' left out: rows '+esc(x.bad.slice(0, 12).join(", "))+(x.bad.length > 12 ? " and " + (x.bad.length - 12) + " more" : "")+'.</div>'; if(x.blank) flags += '<div class="flag green">'+x.blank+' blank cell'+(x.blank === 1 ? '' : 's')+' in '+esc(nm)+' left out.</div>'; };
+        var title = "";
+        if(ty === "describe"){
+          var gs = b >= 0 ? wbStGroups(b) : [{ label: "All rows kept", rows: wb.kept }], head = [b >= 0 ? t.cols[b] : "", "N", "N missing", "Mean", "SE mean", "StDev", "Minimum", "Q1", "Median", "Q3", "Maximum"], rows = [], allBad = { bad: [], blank: 0 };
+          gs.forEach(function(g){ var x = wbStNums(a, g.rows), d = WBS.describe(x.texts); allBad.bad = allBad.bad.concat(x.bad); allBad.blank += x.blank;
+            rows.push([g.label, d.n, x.bad.length + x.blank].concat(d.n ? [wbSig(d.mean), wbSig(d.se), wbSig(d.sd), wbSig(d.min), wbSig(d.q1), wbSig(d.median), wbSig(d.q3), wbSig(d.max)] : ["—", "—", "—", "—", "—", "—", "—", "—"])); });
+          badNote(t.cols[a], allBad);
+          title = "Describe " + t.cols[a] + (b >= 0 ? " by " + t.cols[b] : "");
+          out = wbStTable(head, rows) + '<p class="small">StDev is the sample standard deviation (n − 1). Quartiles use the (n + 1)p position, as Minitab does. SE mean = StDev / √N.</p>';
+          sheet = [head].concat(rows);
+        }
+        else if(ty === "anova" || ty === "ttest"){
+          if(b < 0 || b === a){ $("wbStOut").innerHTML = '<div class="flag amber">Choose a group column that is not the number column.</div>'; return; }
+          var gs2 = wbStGroups(b), allB = { bad: [], blank: 0 }, groups = gs2.map(function(g){ var x = wbStNums(a, g.rows); allB.bad = allB.bad.concat(x.bad); allB.blank += x.blank; return { label: g.label, texts: x.texts }; }).filter(function(g){ return g.texts.length; });
+          badNote(t.cols[a], allB);
+          if(ty === "anova"){
+            title = "One-way ANOVA: " + t.cols[a] + " by " + t.cols[b];
+            if(groups.length < 2){ $("wbStOut").innerHTML = flags + '<div class="flag amber">ANOVA needs at least two groups with numbers.</div>'; return; }
+            if(groups.length > 100){ $("wbStOut").innerHTML = '<div class="flag amber">'+groups.length+' groups is too many for an ANOVA here; combine or exclude values first.</div>'; return; }
+            var A = WBS.anova(groups);
+            if(A.dfw < 1){ $("wbStOut").innerHTML = flags + '<div class="flag amber">Every group has only one value, so there is no within-group spread to compare against.</div>'; return; }
+            var tc = WBS.tCrit(0.05, A.dfw), at = [["Source", "DF", "Adj SS", "Adj MS", "F-Value", "P-Value"], [t.cols[b], A.dfb, wbSig(A.ssb, 6), wbSig(A.msb, 6), wbSig(A.F, 5), wbP(A.p)], ["Error", A.dfw, wbSig(A.ssw, 6), wbSig(A.msw, 6), "", ""], ["Total", A.N - 1, wbSig(A.sst, 6), "", "", ""]];
+            var mt = [[t.cols[b], "N", "Mean", "StDev", "95% CI (pooled StDev)"]].concat(A.groups.map(function(g){ var h = tc * A.s / Math.sqrt(g.n); return [g.label, g.n, wbSig(g.mean), g.sd === null ? "—" : wbSig(g.sd), "(" + wbSig(g.mean - h) + ", " + wbSig(g.mean + h) + ")"]; }));
+            var sds = A.groups.filter(function(g){ return g.sd !== null && g.n > 1; }).map(function(g){ return g.sd; }), ratio = sds.length > 1 ? Math.max.apply(null, sds) / Math.min.apply(null, sds) : 1;
+            if(ratio > 2) flags += '<div class="flag amber">The groups’ spreads differ a lot (largest StDev is '+fmt(ratio, 1)+' × the smallest). ANOVA assumes similar spreads; read the p-value with care, or compare two groups at a time with the Welch t-test, which does not assume it.</div>';
+            out = '<h4>Analysis of variance</h4>' + wbStTable(at[0], at.slice(1)) + '<p class="small">S = '+wbSig(A.s)+' (pooled StDev) · R-sq = '+fmt(A.r2 * 100, 2)+'%</p><h4>Means</h4>' + wbStTable(mt[0], mt.slice(1)) +
+              '<div class="flag '+(A.p < 0.05 ? 'green' : 'amber')+'"><strong>'+(A.p < 0.05 ? 'At the 5% level, the averages are not all the same.' : 'No evidence at the 5% level that the averages differ.')+'</strong> '+
+              (A.p < 0.05 ? 'The differences between the group averages are bigger than the spread inside the groups would usually produce by chance (p = '+wbP(A.p)+'). It does not say which groups differ; use the 2-sample t-test on the pairs you care about.' : 'The differences between the group averages are within what chance alone would usually produce (p = '+wbP(A.p)+'). This does not prove the averages are equal; more data may show a difference.')+'</div>';
+            sheet = at.concat([[], ["S", A.s], ["R-sq", A.r2], []], mt);
+          } else {
+            var i1 = Number($("wbStV1").value), i2 = Number($("wbStV2").value), g1 = gs2[i1], g2 = gs2[i2];
+            if(!g1 || !g2 || i1 === i2){ $("wbStOut").innerHTML = '<div class="flag amber">Choose two different groups.</div>'; return; }
+            var x1 = wbStNums(a, g1.rows), x2 = wbStNums(a, g2.rows);
+            title = "Two-sample t-test (Welch): " + t.cols[a] + ", " + g1.label + " vs " + g2.label;
+            if(x1.texts.length < 2 || x2.texts.length < 2){ $("wbStOut").innerHTML = flags + '<div class="flag amber">Each group needs at least 2 numbers.</div>'; return; }
+            var W = WBS.welch(x1.texts, x2.texts), st = [["Sample", "N", "Mean", "StDev", "SE mean"], [g1.label, W.na, wbSig(W.ma), wbSig(W.sa), wbSig(W.sa / Math.sqrt(W.na))], [g2.label, W.nb, wbSig(W.mb), wbSig(W.sb), wbSig(W.sb / Math.sqrt(W.nb))]];
+            out = wbStTable(st[0], st.slice(1)) + '<p class="small">Difference (μ₁ − μ₂) = '+wbSig(W.diff)+' · 95% CI ('+wbSig(W.lo)+', '+wbSig(W.hi)+') · T = '+wbSig(W.t, 4)+' · DF = '+fmt(W.df, 1)+' · P = '+wbP(W.p)+'. Equal spreads are not assumed (Welch).</p>' +
+              '<div class="flag '+(W.p < 0.05 ? 'green' : 'amber')+'"><strong>'+(W.p < 0.05 ? 'At the 5% level, the two averages differ.' : 'No evidence at the 5% level that the two averages differ.')+'</strong> '+
+              (W.p < 0.05 ? esc(g1.label)+' averages '+wbSig(Math.abs(W.diff))+(W.diff > 0 ? ' more' : ' less')+' than '+esc(g2.label)+'; the true difference is likely between '+wbSig(W.lo)+' and '+wbSig(W.hi)+'.' : 'The 95% interval for the difference ('+wbSig(W.lo)+' to '+wbSig(W.hi)+') includes 0. This does not prove they are equal.')+'</div>';
+            sheet = st.concat([[], ["Difference", W.diff], ["95% CI low", W.lo], ["95% CI high", W.hi], ["T", W.t], ["DF", W.df], ["P", W.p]]);
+          }
+        }
+        else if(ty === "chisq"){
+          if(a === b){ $("wbStOut").innerHTML = '<div class="flag amber">Choose two different columns.</div>'; return; }
+          var ga = wbStGroups(a), gb = wbStGroups(b);
+          title = "Chi-square test of association: " + t.cols[a] + " and " + t.cols[b];
+          if(ga.length < 2 || gb.length < 2){ $("wbStOut").innerHTML = '<div class="flag amber">Each column needs at least two different values.</div>'; return; }
+          if(ga.length * gb.length > 400){ $("wbStOut").innerHTML = '<div class="flag amber">'+ga.length+' × '+gb.length+' values is too many cells; combine or exclude values first.</div>'; return; }
+          var pos = {}; gb.forEach(function(g, j){ g.rows.forEach(function(i){ pos[i] = j; }); });
+          var tab = ga.map(function(g){ var r = gb.map(function(){ return 0; }); g.rows.forEach(function(i){ r[pos[i]]++; }); return r; });
+          var X = WBS.chisq(tab), head = [t.cols[a] + " \\ " + t.cols[b]].concat(gb.map(function(g){ return g.label; }));
+          var rows = ga.map(function(g, i){ return [g.label].concat(tab[i].map(function(o, j){ return o + " (" + wbSig(X.expected[i][j], 3) + ")"; })); });
+          if(X.low) flags += '<div class="flag amber">'+X.low+' of '+X.cells+' cells have an expected count below 5 (smallest '+wbSig(X.minE, 3)+'). The p-value may not be reliable; combine small values into larger groups first.</div>';
+          out = '<p class="small">Each cell: count of rows (expected count if the columns were not linked).</p>' + wbStTable(head, rows) + '<p class="small">Pearson chi-square = '+wbSig(X.chi2)+' · DF = '+X.df+' · P = '+wbP(X.p)+' · '+X.N+' rows.</p>' +
+            '<div class="flag '+(X.p < 0.05 ? 'green' : 'amber')+'"><strong>'+(X.p < 0.05 ? 'At the 5% level, the two columns are linked.' : 'No evidence at the 5% level of a link.')+'</strong> '+
+            (X.p < 0.05 ? 'How rows split across '+esc(t.cols[b])+' depends on '+esc(t.cols[a])+' more than chance would usually produce. Compare each count with its expected count to see where.' : 'The counts are close to what you would expect if the columns were unrelated.')+'</div>';
+          sheet = [head].concat(rows, [[], ["Pearson chi-square", X.chi2], ["DF", X.df], ["P", X.p]]);
+        }
+        else {
+          if(a === b){ $("wbStOut").innerHTML = '<div class="flag amber">Choose two different number columns.</div>'; return; }
+          var xs = [], ys = [], pts = [], skip = 0;
+          wb.kept.forEach(function(i){ var px = WB.num(t.rows[i][a]), py = WB.num(t.rows[i][b]); if(px.kind === "num" && py.kind === "num"){ xs.push(px.text); ys.push(py.text); pts.push([px.value, py.value]); } else skip++; });
+          title = "Regression: " + t.cols[b] + " versus " + t.cols[a];
+          if(skip) flags += '<div class="flag green">'+skip+' row'+(skip === 1 ? '' : 's')+' without a number in both columns left out.</div>';
+          if(xs.length < 3){ $("wbStOut").innerHTML = flags + '<div class="flag amber">Regression needs at least 3 rows with both numbers.</div>'; return; }
+          var L = WBS.linreg(xs, ys);
+          if(!isFinite(L.b1)){ $("wbStOut").innerHTML = '<div class="flag amber">All X values are the same, so no line can be fitted.</div>'; return; }
+          var ct = [["Term", "Coef", "SE Coef", "T-Value", "P-Value"], ["Constant", wbSig(L.b0, 6), wbSig(L.se0, 5), wbSig(L.t0, 4), wbP(L.p0)], [t.cols[a], wbSig(L.b1, 6), wbSig(L.se1, 5), wbSig(L.t1, 4), wbP(L.p1)]];
+          var av = [["Source", "DF", "Adj SS", "Adj MS", "F-Value", "P-Value"], ["Regression", 1, wbSig(L.ssr, 6), wbSig(L.ssr, 6), wbSig(L.F, 5), wbP(L.pF)], ["Error", L.df, wbSig(L.sse, 6), wbSig(L.sse / L.df, 6), "", ""], ["Total", L.n - 1, wbSig(L.ssr + L.sse, 6), "", "", ""]];
+          out = '<p><b>'+esc(t.cols[b])+' = '+wbSig(L.b0, 6)+(L.b1 < 0 ? ' − ' : ' + ')+wbSig(Math.abs(L.b1), 6)+' × '+esc(t.cols[a])+'</b></p>' + wbStScatter(pts, L, t.cols[a], t.cols[b]) +
+            '<h4>Coefficients</h4>' + wbStTable(ct[0], ct.slice(1)) + '<p class="small">S = '+wbSig(L.s)+' · R-sq = '+fmt(L.r2 * 100, 2)+'% · R-sq(adj) = '+fmt(L.r2adj * 100, 2)+'% · Pearson r = '+wbSig(L.r, 4)+' · '+L.n+' rows.</p><h4>Analysis of variance</h4>' + wbStTable(av[0], av.slice(1)) +
+            '<div class="flag '+(L.p1 < 0.05 ? 'green' : 'amber')+'"><strong>'+(L.p1 < 0.05 ? 'At the 5% level, '+esc(t.cols[b])+' goes '+(L.b1 > 0 ? 'up' : 'down')+' with '+esc(t.cols[a])+'.' : 'No evidence at the 5% level of a straight-line link.')+'</strong> '+
+            (L.p1 < 0.05 ? 'Each 1 more in '+esc(t.cols[a])+' goes with about '+wbSig(Math.abs(L.b1), 4)+(L.b1 > 0 ? ' more' : ' less')+' in '+esc(t.cols[b])+'; the line explains '+fmt(L.r2 * 100, 1)+'% of the variation. A link is not proof that one causes the other.' : 'The slope could be zero (p = '+wbP(L.p1)+'). There may still be a curved link; look at the plot.')+'</div>';
+          sheet = ct.concat([[], ["S", L.s], ["R-sq", L.r2], ["R-sq(adj)", L.r2adj], ["Pearson r", L.r], []], av);
+        }
+        $("wbStOut").innerHTML = '<h3>'+esc(title)+'</h3>' + flags + out;
+        wb.stat = { title: title, rows: [[title]].concat([[]], sheet.map(function(r){ return r.map(function(v){ return typeof v === "number" ? v : String(v); }); })), kept: wb.kept.join(",") + "|" + wb.t.cols.join("\u0001") };
+        $("wbDl").classList.remove("hidden");
+      }
+      function wbStScatter(pts, L, xn, yn){
+        var W = chN() ? 460 : 720, fs = chFS(), H0 = chN() ? 240 : 250;
+        var xs = pts.map(function(p){ return p[0]; }), ys = pts.map(function(p){ return p[1]; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+        var nice = function(lo, hi){ var A = WB.niceAxis(0, hi - lo); var st = A.step, a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st; if(b === a) b = a + st; var tk = []; for(var v = a; v <= b + st / 2; v += st) tk.push(Number(v.toPrecision(12))); return { min:a, max:b, step:st, ticks:tk }; };
+        var ax = nice(x0, x1), ay = nice(y0, y1), padL = Math.max.apply(null, ay.ticks.map(function(v){ return wbAxN(v, ay.step).length; })) * fs * 0.6 + 12, padR = Math.max(12, wbAxN(ax.ticks[ax.ticks.length - 1], ax.step).length * fs * 0.32 + 4), padT = 8, padB = fs * 2 + 16;
+        var X = function(v){ return padL + (v - ax.min) / (ax.max - ax.min) * (W - padL - padR); }, Y = function(v){ return padT + H0 - (v - ay.min) / (ay.max - ay.min) * H0; }, g = "";
+        ay.ticks.forEach(function(v){ g += '<line class="wbgrid0" x1="'+padL+'" x2="'+(W - padR)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="qc-ax" x="'+(padL - 6)+'" y="'+(Y(v) + fs * 0.35)+'" font-size="'+fs+'" text-anchor="end">'+esc(wbAxN(v, ay.step))+'</text>'; });
+        ax.ticks.forEach(function(v){ g += '<text class="qc-ax" x="'+X(v)+'" y="'+(padT + H0 + fs + 4)+'" font-size="'+fs+'" text-anchor="middle">'+esc(wbAxN(v, ax.step))+'</text>'; });
+        g += '<text class="qc-ax" x="'+((padL + W - padR) / 2)+'" y="'+(padT + H0 + fs * 2 + 10)+'" font-size="'+fs+'" text-anchor="middle">'+esc(xn)+'</text>';
+        var step = Math.max(1, Math.ceil(pts.length / 2000));
+        for(var i = 0; i < pts.length; i += step) g += '<circle class="wbpt wbs1" cx="'+X(pts[i][0])+'" cy="'+Y(pts[i][1])+'" r="4"><title>'+esc(xn + " " + wbN(pts[i][0]) + ", " + yn + " " + wbN(pts[i][1]))+'</title></circle>';
+        var la = Math.max(ax.min, x0), lb = Math.min(ax.max, x1);
+        g += '<line class="wbcum" style="stroke-dasharray:none; stroke:var(--s4)" x1="'+X(la)+'" y1="'+Y(L.b0 + L.b1 * la)+'" x2="'+X(lb)+'" y2="'+Y(L.b0 + L.b1 * lb)+'"/>';
+        return '<div class="wblegend"><span><i style="background:var(--s1); border-radius:50%; width:10px"></i>Rows</span><span><i class="ln" style="background:var(--s4)"></i>Fitted line</span></div><div class="chartbox qcchart"><svg viewBox="0 0 '+W+' '+(padT + H0 + padB)+'" role="img" aria-label="Scatter plot with fitted line">'+g+'</svg></div>';
+      }
+      $("wbStT").addEventListener("change", wbStFill);
+      $("wbStB").addEventListener("change", wbStPairs);
+      $("wbStGo").addEventListener("click", wbStRun);
       $("wbCAdd").addEventListener("click", wbAddCalc);
       $("wbG1").addEventListener("change", function(){ wbPerState(true); });
       $("wbPer").addEventListener("change", function(){ wbPerState(true); });

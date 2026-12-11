@@ -10,7 +10,7 @@ Live: https://Harsh3261.github.io/spc-tools/
 - Gage R&R — crossed ANOVA study per AIAG MSA: EV, AV, PV, GRR, % tolerance, % study, ndc, AIAG verdict
 - AQL Lookup — ANSI/ASQ Z1.4 single sampling, normal inspection (Tables I and II-A, arrow rules resolved)
 - Pareto — sorted defect chart with cumulative % and the vital few
-- Data workbench — import a sheet, find values, keep/exclude rows, total or average a column by group (with cross-tab), Pareto or bar chart, download the result as Excel with a Steps sheet
+- Data workbench — import a sheet, find values, keep/exclude or combine values, Excel-style formula columns, several measures per group, dates by day/week/month/quarter/year, Excel-style charts (bars and lines, right axis, Pareto line), stacked bars, saved recipes for next month's file, statistics (describe, one-way ANOVA, Welch t-test, chi-square, regression; checked against NIST StRD and SciPy), and an Excel download with native charts and a Steps sheet
 - Thread masters — ISO 1502 limits for metric GO/NOGO thread plugs and rings, check plugs (TT, TZ, TS, ZT, ZZ, ZS) and setting plugs, with a thread-gauge calibration guide
 
 Methods: AIAG SPC & MSA reference manuals · ANSI/ASQ Z1.4. Published 2026-11-09.
