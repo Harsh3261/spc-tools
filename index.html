@@ -2466,7 +2466,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
               <div><label class="flabel" for="wbG2">Split each group by (optional)</label><select id="wbG2" class="biginput"></select></div>
             </div>
             <div class="row2 hidden" id="wbPerWrap">
-              <div><label class="flabel" for="wbPer">Group the dates by</label><select id="wbPer" class="biginput"><option value="">Each date as it is</option><option value="day">Day</option><option value="week">Week (ISO, Monday to Sunday)</option><option value="month" selected>Month</option><option value="quarter">Quarter</option><option value="year">Year</option></select></div>
+              <div><label class="flabel" for="wbPer">Group the dates by</label><select id="wbPer" class="biginput"><option value="">Each date as it is</option><option value="day">Day</option><option value="week">Week (ISO, Monday to Sunday)</option><option value="sweek">Week (Sunday to Saturday)</option><option value="month" selected>Month</option><option value="quarter">Quarter</option><option value="year">Year</option></select></div>
               <div><label class="flabel" for="wbMdy">Dates typed with slashes, like 03/04/2026, are</label><select id="wbMdy" class="biginput"><option value="1">month/day/year (North America)</option><option value="0">day/month/year</option></select></div>
             </div>
             <div class="wbmeas"><h4>Measure 1</h4>
@@ -2502,8 +2502,11 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             <label class="flabel" for="wbStT">What do you want to know?</label>
             <select id="wbStT" class="biginput">
               <option value="describe">Describe a number column (average, spread, quartiles)</option>
-              <option value="anova">Do the averages differ between groups? (one-way ANOVA)</option>
+              <option value="norm">Is a number column normal? (Anderson–Darling, probability plot)</option>
+              <option value="anova">Do the averages differ between groups, and which? (one-way ANOVA, Tukey)</option>
               <option value="ttest">Do two groups have different averages? (2-sample t, Welch)</option>
+              <option value="mw">Do two groups differ, without assuming normal data? (Mann–Whitney)</option>
+              <option value="kw">Do several groups differ, without assuming normal data? (Kruskal–Wallis)</option>
               <option value="chisq">Are two text columns linked? (chi-square test of association)</option>
               <option value="reg">Does one number go with another? (regression and correlation)</option>
             </select>
@@ -6106,6 +6109,9 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           var y = dt.getUTCFullYear(), m = dt.getUTCMonth();
           if(unit === "day"){ var k = y + "-" + pad2(m + 1) + "-" + pad2(dt.getUTCDate()); return { key: k, label: k }; }
           if(unit === "week"){ var w = isoWeek(dt); return { key: w.y + "-W" + pad2(w.w), label: w.y + "-W" + pad2(w.w) }; }
+          /* Sunday-to-Saturday week (v75), named by the Sunday it starts on: no week numbers, so a week
+             across New Year is one week and nothing depends on a numbering rule */
+          if(unit === "sweek"){ var su = new Date(Date.UTC(y, m, dt.getUTCDate() - dt.getUTCDay())), sk = su.toISOString().slice(0, 10); return { key: sk, label: "Week of " + sk }; }
           if(unit === "month") return { key: y + "-" + pad2(m + 1), label: MON[m] + " " + y };
           if(unit === "quarter"){ var q = Math.floor(m / 3) + 1; return { key: y + "-Q" + q, label: "Q" + q + " " + y }; }
           return { key: String(y), label: String(y) };
@@ -6114,7 +6120,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         function nextStart(dt, unit){
           var y = dt.getUTCFullYear(), m = dt.getUTCMonth(), d = dt.getUTCDate();
           if(unit === "day") return new Date(Date.UTC(y, m, d + 1));
-          if(unit === "week") return new Date(Date.UTC(y, m, d + 7));
+          if(unit === "week" || unit === "sweek") return new Date(Date.UTC(y, m, d + 7));
           if(unit === "month") return new Date(Date.UTC(y, m + 1, 1));
           if(unit === "quarter") return new Date(Date.UTC(y, Math.floor(m / 3) * 3 + 3, 1));
           return new Date(Date.UTC(y + 1, 0, 1));
@@ -6123,7 +6129,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
            [{ row, text }] (cells that are not dates; they group as "(no date)"), periods: every
            period label from the first to the last date in time order, gaps included }. */
         function withPeriod(t, c, unit, mdy, idx){
-          var out = { cols: t.cols.concat([t.cols[c] + " (" + unit + ")"]), rows: [], rowNo: t.rowNo, dates: t.dates.concat([false]), calc: (t.calc || []).concat([false]) };
+          var out = { cols: t.cols.concat([t.cols[c] + " (" + (unit === "sweek" ? "week, Sun–Sat" : unit) + ")"]), rows: [], rowNo: t.rowNo, dates: t.dates.concat([false]), calc: (t.calc || []).concat([false]) };
           var unread = [], lo = null, hi = null, seen = {};
           t.rows.forEach(function(r, i){
             var v = r[c], dt = isBlank(v) ? null : dateOf(v, mdy), lab = "";
@@ -6136,6 +6142,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           if(lo){
             var d = lo;
             if(unit === "week"){ var dow = (d.getUTCDay() + 6) % 7; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow)); }
+            else if(unit === "sweek") d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - d.getUTCDay()));
             else if(unit === "month") d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
             else if(unit === "quarter") d = new Date(Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / 3) * 3, 1));
             else if(unit === "year") d = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
@@ -6423,7 +6430,176 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           return { n: n, b0: b0, b1: b1, se0: se0, se1: se1, t0: b0 / se0, t1: b1 / se1, p0: tP2(b0 / se0, df), p1: tP2(b1 / se1, df), s: s, r2: ssr / syy, r2adj: 1 - (sse / df) / (syy / (n - 1)),
                    ssr: ssr, sse: sse, df: df, F: F, pF: fP(F, 1, df), r: r, xbar: xbar, ybar: Y.ref + my };
         }
-        return { lgam: lgam, ibeta: ibeta, gammaQ: gammaQ, tP2: tP2, fP: fP, chiP: chiP, tCrit: tCrit, centre: centre, describe: describe, anova: anova, welch: welch, chisq: chisq, linreg: linreg };
+        /* ---------- added 2026-12-11 (v75): normal distribution, Tukey, rank tests, Anderson-Darling ---------- */
+        /* standard normal: tails from the incomplete gamma, erfc(x) = Q(1/2, x^2), so small tails keep their digits */
+        function normTail(z){ return 0.5 * gammaQ(0.5, z * z / 2); }                 /* P(Z > |z|) */
+        function normCdf(z){ var q = normTail(z); return z < 0 ? q : 1 - q; }
+        function normP2(z){ return Math.min(1, 2 * normTail(z)); }                     /* two-sided p of a z statistic */
+        /* inverse normal (Acklam, |rel. error| < 1.2e-9), one Newton step on normCdf */
+        function normInv(p){
+          if(p <= 0) return -Infinity; if(p >= 1) return Infinity;
+          if(p > 0.5) return -normInv(1 - p); /* (the lower tail keeps the Newton step's digits) */
+          var a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00],
+              b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01],
+              c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00],
+              d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00], q, r, x;
+          if(p < 0.02425){ q = Math.sqrt(-2 * Math.log(p)); x = (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+          else if(p > 1 - 0.02425){ q = Math.sqrt(-2 * Math.log(1 - p)); x = -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+          else { q = p - 0.5; r = q * q; x = (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1); }
+          var e = normCdf(x) - p, u = e * Math.sqrt(2 * Math.PI) * Math.exp(x * x / 2); return x - u / (1 + x * u / 2);
+        }
+        /* Studentized range distribution P(Q <= q) for k means and df error degrees of freedom:
+           Copenhaver & Holland (1988), the algorithm of R's ptukey (Gauss-Legendre quadrature). */
+        var XL = [0.981560634246719250690549090149, 0.904117256370474856678465866119, 0.769902674194304687036893833213, 0.587317954286617447296702418941, 0.367831498998180193752691536644, 0.125233408511468915472441369464],
+            AL = [0.047175336386511827194615961485, 0.106939325995318430960254718194, 0.160078328543346226334652529543, 0.203167426723065921749064455810, 0.233492536538354808760849898925, 0.249147045813402785000562436043],
+            XQ = [0.989400934991649932596154173450, 0.944575023073232576077988415535, 0.865631202387831743880467897712, 0.755404408355003033895101194847, 0.617876244402643748446671764049, 0.458016777657227386342419442984, 0.281603550779258913230460501460, 0.950125098376374401853193354250e-1],
+            AQ = [0.271524594117540948517805724560e-1, 0.622535239386478928628438369944e-1, 0.951585116824927848099251076022e-1, 0.124628971255533872052476282192, 0.149595988816576732081501730547, 0.169156519395002538189312079030, 0.182603415044923588866763667969, 0.189450610455068496285396723208];
+        function wprob(w, cc){
+          var qsqz = w * 0.5; if(qsqz >= 8) return 1;
+          var pr = 2 * normCdf(qsqz) - 1; pr = pr >= Math.exp(-50 / cc) ? Math.pow(pr, cc) : 0;
+          var wincr = w > 3 ? 2 : 3, blb = qsqz, binc = (8 - qsqz) / wincr, bub = blb + binc, einsum = 0, cc1 = cc - 1;
+          for(var wi = 1; wi <= wincr; wi++){
+            var elsum = 0, a = 0.5 * (bub + blb), b = 0.5 * (bub - blb);
+            for(var jj = 1; jj <= 12; jj++){
+              var j, xx; if(6 < jj){ j = 12 - jj + 1; xx = XL[j - 1]; } else { j = jj; xx = -XL[j - 1]; }
+              var ac = a + b * xx, qexpo = ac * ac; if(qexpo > 60) break;
+              var rinsum = normCdf(ac) - normCdf(ac - w);
+              if(rinsum >= Math.exp(-30 / cc1)) elsum += AL[j - 1] * Math.exp(-0.5 * qexpo) * Math.pow(rinsum, cc1);
+            }
+            einsum += elsum * 2 * b * cc / Math.sqrt(2 * Math.PI); blb = bub; bub += binc;
+          }
+          pr += einsum; if(pr <= Math.exp(-30)) return 0;
+          return Math.min(1, pr);
+        }
+        function ptukey(q, k, df){
+          if(!(q > 0)) return 0; if(!isFinite(q)) return 1;
+          var f2 = df * 0.5;
+          /* Very large DF (over 5000): the chi-square weight is narrow (SD sqrt(2/df) around 1), so it is
+             integrated directly over 1 +/- 12 SD in 48 pieces of 16-point Gauss-Legendre instead of
+             R's unit-interval scheme (which here would be too coarse) or its df > 25000 shortcut. */
+          if(df > 5000){
+            var sdx = Math.sqrt(2 / df), x0 = Math.max(1e-9, 1 - 12 * sdx), x1 = 1 + 12 * sdx, nPc = 48, hw = (x1 - x0) / nPc / 2, cst = f2 * Math.log(f2) - lgam(f2), tot = 0;
+            for(var pc = 0; pc < nPc; pc++){ var mid = x0 + (2 * pc + 1) * hw;
+              for(var nd = 0; nd < 16; nd++){ var xi = XQ[nd % 8] * (nd < 8 ? -1 : 1), x = mid + hw * xi; tot += AQ[nd % 8] * hw * Math.exp(cst + (f2 - 1) * Math.log(x) - f2 * x) * wprob(q * Math.sqrt(x), k); } }
+            return Math.min(1, tot);
+          }
+          var f2lf = f2 * Math.log(df) - df * Math.LN2 - lgam(f2), f21 = f2 - 1, ff4 = df * 0.25;
+          var ulen = df <= 100 ? 1 : df <= 800 ? 0.5 : df <= 5000 ? 0.25 : 0.125; f2lf += Math.log(ulen);
+          var ans = 0, otsum = 0;
+          for(var i = 1; i <= 50; i++){
+            otsum = 0; var twa1 = (2 * i - 1) * ulen;
+            for(var jj = 1; jj <= 16; jj++){
+              var j, t1, u;
+              if(8 < jj){ j = jj - 9; u = XQ[j] * ulen; t1 = f2lf + f21 * Math.log(twa1 + u) - (u + twa1) * ff4; }
+              else { j = jj - 1; u = XQ[j] * ulen; t1 = f2lf + f21 * Math.log(twa1 - u) + (u - twa1) * ff4; }
+              if(t1 >= -30){ var qs = q * Math.sqrt((8 < jj ? u + twa1 : twa1 - u) * 0.5); otsum += wprob(qs, k) * AQ[j] * Math.exp(t1); }
+            }
+            if(i * ulen >= 1 && otsum <= 1e-14) break;
+            ans += otsum;
+          }
+          return Math.min(1, ans);
+        }
+        function qtukey(p, k, df){ var lo = 0, hi = 1; while(ptukey(hi, k, df) < p && hi < 1e4) hi *= 2; for(var i = 0; i < 100; i++){ var m = (lo + hi) / 2; if(ptukey(m, k, df) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+        /* Tukey pairwise comparisons after a one-way ANOVA (Tukey-Kramer when group sizes differ):
+           every difference of means with its simultaneous 95% interval and adjusted p-value, and
+           grouping letters (groups that share no letter differ at the 5% family level). A = anova(). */
+        function tukey(A, conf){
+          conf = conf || 0.95;
+          var g = A.groups, k = g.length, s = A.s, df = A.dfw, qc = qtukey(conf, k, df), pairs = [], sig = {};
+          for(var i = 0; i < k; i++) for(var j = i + 1; j < k; j++){
+            var se = s * Math.sqrt(0.5 * (1 / g[i].n + 1 / g[j].n)), d = g[j].mean - g[i].mean, q = Math.abs(d) / se;
+            var p = Math.max(0, 1 - ptukey(q, k, df)), h = qc * se;
+            pairs.push({ a: j, b: i, diff: d, se: se * Math.SQRT2, lo: d - h, hi: d + h, t: d / (se * Math.SQRT2), p: p, sig: p < 1 - conf });
+            sig[i + "," + j] = sig[j + "," + i] = p < 1 - conf;
+          }
+          /* letters: means high to low; each run of means with no significant pair between any two of
+             them gets a letter (runs inside an earlier run are dropped); a non-significant pair left
+             without a shared letter gets its own letter. */
+          var ord = g.map(function(x, i){ return i; }).sort(function(a, b){ return g[b].mean - g[a].mean; }), runs = [];
+          for(var a = 0; a < k; a++){
+            var e = a;
+            while(e + 1 < k){ var ok = true; for(var m = a; m <= e; m++) if(sig[ord[m] + "," + ord[e + 1]]){ ok = false; break; } if(!ok) break; e++; }
+            if(!runs.some(function(r){ return r[0] <= a && e <= r[1]; })) runs.push([a, e]);
+          }
+          var letters = g.map(function(){ return ""; }), L = 0, sets = [];
+          runs.forEach(function(r){ var set = []; for(var m = r[0]; m <= r[1]; m++) set.push(ord[m]); sets.push(set); });
+          for(var x = 0; x < k; x++) for(var y = x + 1; y < k; y++) if(!sig[x + "," + y] && !sets.some(function(st){ return st.indexOf(x) >= 0 && st.indexOf(y) >= 0; })) sets.push([x, y]);
+          sets.forEach(function(st){ var ch = L < 26 ? String.fromCharCode(65 + L) : "a" + (L - 25); L++; st.forEach(function(i){ letters[i] += (letters[i] ? " " : "") + ch; }); });
+          return { q: qc, conf: conf, pairs: pairs, letters: letters, order: ord };
+        }
+        /* average ranks (1-based) of all values; ties get the mean of their ranks. Returns { r, ties: sum(t^3 - t) } */
+        function ranks(v){
+          var o = v.map(function(x, i){ return i; }).sort(function(a, b){ return v[a] - v[b]; }), r = new Array(v.length), T = 0;
+          for(var i = 0; i < o.length;){ var j = i; while(j + 1 < o.length && v[o[j + 1]] === v[o[i]]) j++; var avg = (i + j + 2) / 2, t = j - i + 1; for(var m = i; m <= j; m++) r[o[m]] = avg; if(t > 1) T += t * t * t - t; i = j + 1; }
+          return { r: r, ties: T };
+        }
+        function median(v){ var s = v.slice().sort(function(a, b){ return a - b; }), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : NaN; }
+        /* exact distribution of the Mann-Whitney U (no ties): counts of U = 0..n1*n2, from the
+           Gaussian binomial [n1+n2 choose n1] = prod (1 - q^(n2+i)) / (1 - q^i) */
+        function uCounts(n1, n2){
+          var c = [1];
+          for(var i = 1; i <= n1; i++){
+            var a = n2 + i, nx = c.concat(new Array(a).fill(0));
+            for(var u = nx.length - 1; u >= a; u--) nx[u] -= nx[u - a];          /* times (1 - q^a) */
+            for(var w = i; w < nx.length; w++) nx[w] += nx[w - i];                /* divided by (1 - q^i) */
+            c = nx.slice(0, i * n2 + 1);
+          }
+          return c;
+        }
+        /* Mann-Whitney (Wilcoxon rank-sum) test of sample a against sample b (numbers).
+           W = sum of a's ranks (as Minitab). Exact p when there are no ties and n1 + n2 <= 50;
+           otherwise the normal approximation corrected for ties and continuity (as SciPy's
+           "asymptotic" method). Estimate of the difference in location: the Hodges-Lehmann median of
+           all differences a - b (Minitab's point estimate for eta1 - eta2). */
+        function mannWhitney(a, b){
+          var n1 = a.length, n2 = b.length, N = n1 + n2, R = ranks(a.concat(b)), W = 0;
+          for(var i = 0; i < n1; i++) W += R.r[i];
+          var U1 = W - n1 * (n1 + 1) / 2, U2 = n1 * n2 - U1, mu = n1 * n2 / 2, p, z = null, method;
+          if(R.ties === 0 && N <= 50){
+            var c = uCounts(n1, n2), tot = c.reduce(function(s, x){ return s + x; }, 0), lo = 0, hi = 0, u = Math.round(U1);
+            for(var k = 0; k <= u; k++) lo += c[k]; for(var k2 = u; k2 < c.length; k2++) hi += c[k2];
+            p = Math.min(1, 2 * Math.min(lo, hi) / tot); method = "exact";
+          } else {
+            var sd = Math.sqrt(n1 * n2 / 12 * ((N + 1) - R.ties / (N * (N - 1))));
+            z = sd > 0 ? (Math.max(U1, U2) - mu - 0.5) / sd : 0; p = sd > 0 ? Math.min(1, 2 * (z >= 0 ? normTail(z) : 1 - normTail(z))) : 1;
+            method = "normal";
+          }
+          var hl = null;
+          if(n1 * n2 <= 2e6){ var dd = new Float64Array(n1 * n2), m = 0; for(var x = 0; x < n1; x++) for(var y = 0; y < n2; y++) dd[m++] = a[x] - b[y]; dd.sort(); var nn = dd.length; hl = nn % 2 ? dd[(nn - 1) / 2] : (dd[nn / 2 - 1] + dd[nn / 2]) / 2; }
+          return { n1: n1, n2: n2, med1: median(a), med2: median(b), W: W, U: U1, z: z, p: p, method: method, ties: R.ties > 0, hl: hl };
+        }
+        /* Kruskal-Wallis test. groups: [{ label, values }]. H as defined, H adjusted for ties, p from
+           chi-square with k - 1 DF on the adjusted H (as SciPy and Minitab's "adjusted for ties");
+           per group: N, median, mean rank and Minitab's Z = (Rbar_i - (N+1)/2) / sqrt((N+1)(N/n_i - 1)/12). */
+        function kruskal(groups){
+          var all = [], at = 0; groups.forEach(function(g){ all = all.concat(g.values); });
+          var N = all.length, k = groups.length, R = ranks(all), H = 0, rows = [];
+          groups.forEach(function(g){ var n = g.values.length, s = 0; for(var i = 0; i < n; i++) s += R.r[at + i]; at += n; H += s * s / n;
+            var mr = s / n; rows.push({ label: g.label, n: n, median: median(g.values), meanRank: mr, z: (mr - (N + 1) / 2) / Math.sqrt((N + 1) * (N / n - 1) / 12) }); });
+          H = 12 / (N * (N + 1)) * H - 3 * (N + 1);
+          var cf = 1 - R.ties / (N * N * N - N), Hadj = cf > 0 ? H / cf : NaN, df = k - 1;
+          return { N: N, k: k, df: df, H: H, p: chiP(H, df), Hadj: Hadj, pAdj: isFinite(Hadj) ? chiP(Hadj, df) : NaN, groups: rows, ties: R.ties > 0 };
+        }
+        /* Anderson-Darling normality test, as Minitab: mean and sample StDev from the data, A2, the
+           small-sample A2* = A2 (1 + 0.75/n + 2.25/n^2) and D'Agostino & Stephens' p-value formula in
+           four ranges of A2* (the same rule as the Data Check tool). Also the points of a normal
+           probability plot: plotting position (i - 0.3)/(n + 0.4) (Benard's median ranks). */
+        function andersonDarling(texts){
+          var C = centre(texts), n = C.c.length; if(n < 3) return { n: n };
+          var m = meanC(C.c), sd = Math.sqrt(ssd(C.c, m) / (n - 1)); if(!(sd > 0)) return { n: n, sd: 0 };
+          var s = C.c.slice().sort(function(a, b){ return a - b; }), lF = [], lS = [];
+          s.forEach(function(x){ var z = (x - m) / sd, q = normTail(z), F = z < 0 ? q : 1 - q, S = z < 0 ? 1 - q : q; lF.push(Math.log(Math.max(F, 1e-300))); lS.push(Math.log(Math.max(S, 1e-300))); });
+          var sum = 0; for(var i = 1; i <= n; i++) sum += (2 * i - 1) * (lF[i - 1] + lS[n - i]);
+          var A2 = -n - sum / n, A = A2 * (1 + 0.75 / n + 2.25 / (n * n)), p;
+          if(A < 0.2) p = 1 - Math.exp(-13.436 + 101.14 * A - 223.73 * A * A);
+          else if(A < 0.34) p = 1 - Math.exp(-8.318 + 42.796 * A - 59.938 * A * A);
+          else if(A < 0.6) p = Math.exp(0.9177 - 4.279 * A - 1.38 * A * A);
+          else p = Math.exp(1.2937 - 5.709 * A + 0.0186 * A * A);
+          var pts = s.map(function(x, i){ return { x: C.ref + x, pct: (i + 1 - 0.3) / (n + 0.4) }; });
+          return { n: n, mean: C.ref + m, sd: sd, A2: A2, A2s: A, p: Math.min(1, Math.max(0, p)), pts: pts };
+        }
+        return { lgam: lgam, ibeta: ibeta, gammaQ: gammaQ, tP2: tP2, fP: fP, chiP: chiP, tCrit: tCrit, centre: centre, describe: describe, anova: anova, welch: welch, chisq: chisq, linreg: linreg,
+                 normCdf: normCdf, normP2: normP2, normInv: normInv, ptukey: ptukey, qtukey: qtukey, tukey: tukey, ranks: ranks, median: median, uCounts: uCounts, mannWhitney: mannWhitney, kruskal: kruskal, andersonDarling: andersonDarling };
       })();
       /* @@WB-CALC END */
       /* ======================================================================
@@ -6911,7 +7087,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         wb.filters.forEach(function(f, i){ s.push(["Filter " + (i + 1), (f.mode === "keep" ? "Keep only " : "Exclude ") + f.col + ": " + f.labels.join(", ") + " — " + (ap.steps[i].missing ? "column missing, skipped" : ap.steps[i].removed + " rows removed")]); });
         s.push(["Rows kept", String(ap.idx.length)]);
         if(r){
-          s.push(["Grouped by", (wb.per ? wb.perCol + " by " + wb.per + " (ISO weeks start Monday; slash dates read as " + ($("wbMdy").value === "1" ? "month/day/year" : "day/month/year") + ")" : t.cols[o.g1]) + (o.g2 >= 0 ? ", split by " + t.cols[o.g2] : "")]);
+          s.push(["Grouped by", (wb.per ? wb.perCol + " by " + (wb.per === "sweek" ? "week (Sunday to Saturday, named by the Sunday)" : wb.per === "week" ? "ISO week (Monday to Sunday)" : wb.per) + " (slash dates read as " + ($("wbMdy").value === "1" ? "month/day/year" : "day/month/year") + ")" : t.cols[o.g1]) + (o.g2 >= 0 ? ", split by " + t.cols[o.g2] : "")]);
           s.push(["Value", o.val < 0 ? "Number of rows" : (o.how === "mean" ? "Average of " : "Total of ") + t.cols[o.val]]);
           (wb.meas || []).slice(1).forEach(function(m, k){ s.push(["Measure " + (k + 2), m.name]); });
           if(wb.chart && wb.chart.stack) s.push(["Chart", wb.chart.title + " — stacked, on the Chart sheet" + (wb.chart.stack.segs.length > 4 ? "; split values past the largest 4 joined as Other" : "")]);
@@ -7069,6 +7245,24 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       /* ---- statistics (maths in the WBS block; tests/wbstats.test.js) ---- */
       function wbSig(x, d){ if(x === null || x === undefined || !isFinite(x)) return "—"; d = d || 5; var a = Math.abs(x); if(a !== 0 && (a >= 1e7 || a < 1e-4)) return x.toExponential(d - 1); return String(Number(x.toPrecision(d))); }
       function wbP(p){ return !isFinite(p) ? "—" : p < 0.001 ? "< 0.001" : p.toFixed(3); }
+      function wbAdP(p){ return !isFinite(p) ? "—" : p < 0.005 ? "< 0.005" : p.toFixed(3); } /* Anderson–Darling p, shown as Minitab does */
+      /* normal probability plot: values across, normal percent up (Benard positions), the fitted normal line */
+      function wbStProb(R, name){
+        var W = chN() ? 460 : 720, fs = chFS(), H0 = chN() ? 260 : 270, xs = R.pts.map(function(p){ return p.x; });
+        var lo = Math.min(Math.min.apply(null, xs), R.mean - 3 * R.sd), hi = Math.max(Math.max.apply(null, xs), R.mean + 3 * R.sd), st = WB.niceAxis(0, hi - lo).step, a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st, tk = [];
+        for(var v = a; v <= b + st / 2; v += st) tk.push(Number(v.toPrecision(12)));
+        var zMax = Math.max(2.5, -WBS.normInv(R.pts[0].pct), WBS.normInv(R.pts[R.pts.length - 1].pct)), pcts = [0.1, 1, 5, 10, 20, 30, 50, 70, 80, 90, 95, 99, 99.9].filter(function(p){ return Math.abs(WBS.normInv(p / 100)) <= zMax + 1e-9; });
+        var padL = fs * 3.2 + 10, padR = Math.max(14, wbAxN(tk[tk.length - 1], st).length * fs * 0.32 + 4), padT = 8, padB = fs * 2 + 16, X = function(x){ return padL + (x - a) / (b - a) * (W - padL - padR); }, Y = function(z){ return padT + H0 / 2 - z / zMax * H0 / 2; }, g = "";
+        pcts.forEach(function(p){ var y = Y(WBS.normInv(p / 100)); g += '<line class="wbgrid0" x1="'+padL+'" x2="'+(W - padR)+'" y1="'+y+'" y2="'+y+'"/><text class="qc-ax" x="'+(padL - 6)+'" y="'+(y + fs * 0.35)+'" font-size="'+fs+'" text-anchor="end">'+p+'</text>'; });
+        tk.forEach(function(v){ g += '<text class="qc-ax" x="'+X(v)+'" y="'+(padT + H0 + fs + 4)+'" font-size="'+fs+'" text-anchor="middle">'+esc(wbAxN(v, st))+'</text>'; });
+        g += '<text class="qc-ax" x="'+((padL + W - padR) / 2)+'" y="'+(padT + H0 + fs * 2 + 10)+'" font-size="'+fs+'" text-anchor="middle">'+esc(name)+'</text>';
+        g += '<text class="qc-ax" x="4" y="'+(padT + fs)+'" font-size="'+fs+'">%</text>';
+        var za = (a - R.mean) / R.sd, zb = (b - R.mean) / R.sd, ca = Math.max(-zMax, Math.min(zMax, za)), cb = Math.max(-zMax, Math.min(zMax, zb));
+        g += '<line class="wbcum" style="stroke-dasharray:none; stroke:var(--s4)" x1="'+X(R.mean + ca * R.sd)+'" y1="'+Y(ca)+'" x2="'+X(R.mean + cb * R.sd)+'" y2="'+Y(cb)+'"/>';
+        var step = Math.max(1, Math.ceil(R.pts.length / 2000));
+        for(var i = 0; i < R.pts.length; i += step){ var pt = R.pts[i]; g += '<circle class="wbpt wbs1" cx="'+X(pt.x)+'" cy="'+Y(WBS.normInv(pt.pct))+'" r="4"><title>'+esc(name + " " + wbN(pt.x) + " · " + fmt(pt.pct * 100, 1) + "%")+'</title></circle>'; }
+        return '<h4>Probability plot (normal)</h4><div class="wblegend"><span><i style="background:var(--s1); border-radius:50%; width:10px"></i>Values</span><span><i class="ln" style="background:var(--s4)"></i>Normal fit (mean '+esc(wbSig(R.mean))+', StDev '+esc(wbSig(R.sd))+')</span></div><div class="chartbox qcchart"><svg viewBox="0 0 '+W+' '+(padT + H0 + padB)+'" role="img" aria-label="Normal probability plot">'+g+'</svg></div>';
+      }
       function wbStNumCols(){ var t = wb.t; return t.cols.map(function(c, i){ var pr = WB.profile(t, i, wb.kept, true); return pr.nums ? i : -1; }).filter(function(i){ return i >= 0; }); }
       function wbStFill(){
         if(!wb.t) return;
@@ -7076,8 +7270,8 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var keepA = $("wbStA").value, keepB = $("wbStB").value;
         if(ty === "chisq"){ $("wbStAL").textContent = "First text column"; $("wbStBL").textContent = "Second text column"; $("wbStA").innerHTML = all; $("wbStB").innerHTML = all; }
         else if(ty === "reg"){ $("wbStAL").textContent = "X (the one that might explain)"; $("wbStBL").textContent = "Y (the result)"; $("wbStA").innerHTML = nums.map(opt).join(""); $("wbStB").innerHTML = nums.map(opt).join(""); }
-        else { $("wbStAL").textContent = ty === "describe" ? "Number column" : "Number column (the result)"; $("wbStBL").textContent = ty === "describe" ? "By group (optional)" : "Group column";
-          $("wbStA").innerHTML = nums.map(opt).join(""); $("wbStB").innerHTML = (ty === "describe" ? '<option value="-1">— none —</option>' : '') + all; }
+        else { var oneCol = ty === "describe" || ty === "norm"; $("wbStAL").textContent = oneCol ? "Number column" : "Number column (the result)"; $("wbStBL").textContent = oneCol ? "By group (optional)" : "Group column";
+          $("wbStA").innerHTML = nums.map(opt).join(""); $("wbStB").innerHTML = (oneCol ? '<option value="-1">— none —</option>' : '') + all; }
         [["wbStA", keepA], ["wbStB", keepB]].forEach(function(k){ if(k[1] !== "" && $(k[0]).querySelector('option[value="'+k[1]+'"]')) $(k[0]).value = k[1]; });
         if(ty === "reg" && $("wbStA").value === $("wbStB").value && nums.length > 1) $("wbStB").value = String(nums[1]);
         if(ty === "chisq" && $("wbStA").value === $("wbStB").value && t.cols.length > 1) $("wbStB").value = String(Number($("wbStA").value) === 0 ? 1 : 0);
@@ -7089,7 +7283,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         return order.map(function(k){ return map[k]; });
       }
       function wbStPairs(){
-        var on = $("wbStT").value === "ttest"; $("wbStPair").classList.toggle("hidden", !on); if(!on) return;
+        var on = $("wbStT").value === "ttest" || $("wbStT").value === "mw"; $("wbStPair").classList.toggle("hidden", !on); if(!on) return;
         var b = Number($("wbStB").value); if(!(b >= 0)) return;
         var gs = wbStGroups(b), k1 = $("wbStV1").value, k2 = $("wbStV2").value, o = gs.map(function(g, i){ return '<option value="'+i+'">'+esc(g.label)+' ('+g.rows.length+')</option>'; }).join("");
         $("wbStV1").innerHTML = o; $("wbStV2").innerHTML = o;
@@ -7112,7 +7306,41 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           out = wbStTable(head, rows) + '<p class="small">StDev is the sample standard deviation (n − 1). Quartiles use the (n + 1)p position, as Minitab does. SE mean = StDev / √N.</p>';
           sheet = [head].concat(rows);
         }
-        else if(ty === "anova" || ty === "ttest"){
+        else if(ty === "norm"){
+          var gsN = b >= 0 ? wbStGroups(b) : [{ label: "All rows kept", rows: wb.kept }], allN = { bad: [], blank: 0 }, nRows = [], lastAD = null, lastName = "";
+          var headN = [b >= 0 ? t.cols[b] : "", "N", "Mean", "StDev", "AD (A²)", "A² adjusted", "P-Value", "Reading"];
+          gsN.forEach(function(g){ var x = wbStNums(a, g.rows), r = WBS.andersonDarling(x.texts); allN.bad = allN.bad.concat(x.bad); allN.blank += x.blank;
+            if(r.n < 3) nRows.push([g.label, r.n, "—", "—", "—", "—", "—", "fewer than 3 numbers"]);
+            else if(!(r.sd > 0)) nRows.push([g.label, r.n, wbSig(r.mean), "0", "—", "—", "—", "all values equal"]);
+            else { nRows.push([g.label, r.n, wbSig(r.mean), wbSig(r.sd), wbSig(r.A2, 4), wbSig(r.A2s, 4), wbAdP(r.p), r.p < 0.05 ? "not normal" : "could be normal"]); lastAD = r; lastName = g.label; } });
+          badNote(t.cols[a], allN);
+          title = "Normality test (Anderson–Darling): " + t.cols[a] + (b >= 0 ? " by " + t.cols[b] : "");
+          out = wbStTable(headN, nRows) + '<p class="small">Mean and StDev are estimated from the data. The p-value uses the small-sample A² (A² × (1 + 0.75/n + 2.25/n²)) and D’Agostino and Stephens’ formula, as Minitab does; below 0.005 it is shown as “< 0.005”.</p>';
+          if(b < 0 && lastAD){
+            out += wbStProb(lastAD, t.cols[a]) + '<div class="flag '+(lastAD.p < 0.05 ? 'amber' : 'green')+'"><strong>'+(lastAD.p < 0.05 ? 'At the 5% level, these values are not normal.' : 'No evidence at the 5% level against a normal distribution.')+'</strong> '+
+              (lastAD.p < 0.05 ? 'Points bend away from the straight line. Capability numbers (Cpk) and t-tests assume normal data; look for a skew, two groups mixed, or a few outliers, or use the rank tests (Mann–Whitney, Kruskal–Wallis).' : 'The points follow the straight line about as closely as normal data would (p = '+wbAdP(lastAD.p)+'). This does not prove the data are normal; small samples rarely show a difference.')+'</div>';
+          } else if(b >= 0) out += '<p class="small">Run it without a group to see the probability plot.</p>';
+          sheet = [headN].concat(nRows);
+        }
+        else if(ty === "kw"){
+          if(b < 0 || b === a){ $("wbStOut").innerHTML = '<div class="flag amber">Choose a group column that is not the number column.</div>'; return; }
+          var gsK = wbStGroups(b), allK = { bad: [], blank: 0 }, kg = gsK.map(function(g){ var x = wbStNums(a, g.rows); allK.bad = allK.bad.concat(x.bad); allK.blank += x.blank; return { label: g.label, values: x.texts.map(Number) }; }).filter(function(g){ return g.values.length; });
+          badNote(t.cols[a], allK);
+          title = "Kruskal–Wallis test: " + t.cols[a] + " by " + t.cols[b];
+          if(kg.length < 2){ $("wbStOut").innerHTML = flags + '<div class="flag amber">Kruskal–Wallis needs at least two groups with numbers.</div>'; return; }
+          if(kg.length > 100){ $("wbStOut").innerHTML = '<div class="flag amber">'+kg.length+' groups is too many here; combine or exclude values first.</div>'; return; }
+          var K = WBS.kruskal(kg);
+          if(!isFinite(K.Hadj)){ $("wbStOut").innerHTML = flags + '<div class="flag amber">Every value is the same, so there is nothing to rank.</div>'; return; }
+          var kt = [[t.cols[b], "N", "Median", "Mean rank", "Z-Value"]].concat(K.groups.map(function(g){ return [g.label, g.n, wbSig(g.median), wbSig(g.meanRank, 5), wbSig(g.z, 3)]; }), [["Overall", K.N, "", wbSig((K.N + 1) / 2, 5), ""]]);
+          var ht = [["Method", "DF", "H-Value", "P-Value"], ["Not adjusted for ties", K.df, wbSig(K.H, 5), wbP(K.p)], ["Adjusted for ties", K.df, wbSig(K.Hadj, 5), wbP(K.pAdj)]];
+          if(K.groups.some(function(g){ return g.n < 5; })) flags += '<div class="flag amber">Some groups have fewer than 5 values. The p-value comes from the chi-square approximation, which is rough for groups that small.</div>';
+          out = '<h4>Descriptive statistics</h4>' + wbStTable(kt[0], kt.slice(1)) + '<h4>Test</h4>' + wbStTable(ht[0], ht.slice(1)) +
+            '<p class="small">Values are ranked from smallest to largest across all groups; ties share the average rank. The test compares the mean ranks. Z shows how far each group’s mean rank sits from the overall mean rank. Read the adjusted line when there are ties.</p>' +
+            '<div class="flag '+(K.pAdj < 0.05 ? 'green' : 'amber')+'"><strong>'+(K.pAdj < 0.05 ? 'At the 5% level, the groups do not all have the same middle.' : 'No evidence at the 5% level that the groups differ.')+'</strong> '+
+            (K.pAdj < 0.05 ? 'At least one group tends to have higher or lower values than the others (p = '+wbP(K.pAdj)+'). The group with the largest |Z| stands out most; compare pairs with Mann–Whitney.' : 'The groups’ ranks are mixed about as much as chance would produce (p = '+wbP(K.pAdj)+'). This does not prove they are the same.')+' This test does not assume normal data.</div>';
+          sheet = kt.concat([[]], ht);
+        }
+        else if(ty === "anova" || ty === "ttest" || ty === "mw"){
           if(b < 0 || b === a){ $("wbStOut").innerHTML = '<div class="flag amber">Choose a group column that is not the number column.</div>'; return; }
           var gs2 = wbStGroups(b), allB = { bad: [], blank: 0 }, groups = gs2.map(function(g){ var x = wbStNums(a, g.rows); allB.bad = allB.bad.concat(x.bad); allB.blank += x.blank; return { label: g.label, texts: x.texts }; }).filter(function(g){ return g.texts.length; });
           badNote(t.cols[a], allB);
@@ -7128,8 +7356,31 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             if(ratio > 2) flags += '<div class="flag amber">The groups’ spreads differ a lot (largest StDev is '+fmt(ratio, 1)+' × the smallest). ANOVA assumes similar spreads; read the p-value with care, or compare two groups at a time with the Welch t-test, which does not assume it.</div>';
             out = '<h4>Analysis of variance</h4>' + wbStTable(at[0], at.slice(1)) + '<p class="small">S = '+wbSig(A.s)+' (pooled StDev) · R-sq = '+fmt(A.r2 * 100, 2)+'%</p><h4>Means</h4>' + wbStTable(mt[0], mt.slice(1)) +
               '<div class="flag '+(A.p < 0.05 ? 'green' : 'amber')+'"><strong>'+(A.p < 0.05 ? 'At the 5% level, the averages are not all the same.' : 'No evidence at the 5% level that the averages differ.')+'</strong> '+
-              (A.p < 0.05 ? 'The differences between the group averages are bigger than the spread inside the groups would usually produce by chance (p = '+wbP(A.p)+'). It does not say which groups differ; use the 2-sample t-test on the pairs you care about.' : 'The differences between the group averages are within what chance alone would usually produce (p = '+wbP(A.p)+'). This does not prove the averages are equal; more data may show a difference.')+'</div>';
+              (A.p < 0.05 ? 'The differences between the group averages are bigger than the spread inside the groups would usually produce by chance (p = '+wbP(A.p)+').'+(A.k >= 3 ? ' The Tukey comparisons below show which groups differ.' : '') : 'The differences between the group averages are within what chance alone would usually produce (p = '+wbP(A.p)+'). This does not prove the averages are equal; more data may show a difference.')+'</div>';
             sheet = at.concat([[], ["S", A.s], ["R-sq", A.r2], []], mt);
+            if(A.k >= 3 && A.k <= 30){
+              var TK = WBS.tukey(A), gt = [[t.cols[b], "N", "Mean", "Grouping"]].concat(TK.order.map(function(i){ var g = A.groups[i]; return [g.label, g.n, wbSig(g.mean), TK.letters[i]]; }));
+              var pt = [["Difference of means", "Difference", "SE of difference", "95% simultaneous CI", "T-Value", "Adjusted P-Value"]].concat(TK.pairs.map(function(pr){ return [A.groups[pr.a].label + " − " + A.groups[pr.b].label, wbSig(pr.diff), wbSig(pr.se), "(" + wbSig(pr.lo) + ", " + wbSig(pr.hi) + ")", wbSig(pr.t, 4), wbP(pr.p)]; }));
+              var nSig = TK.pairs.filter(function(pr){ return pr.sig; }).length;
+              out += '<h4>Grouping (Tukey method, 95% confidence)</h4>' + wbStTable(gt[0], gt.slice(1)) + '<p class="small">Means that do not share a letter are significantly different.</p>' +
+                '<h4>Tukey simultaneous tests for differences of means</h4>' + wbStTable(pt[0], pt.slice(1)) +
+                '<p class="small">Individual intervals are widened so that all '+TK.pairs.length+' together hold with 95% confidence (Tukey–Kramer when group sizes differ; studentized range q = '+wbSig(TK.q, 5)+'). An interval that does not contain 0 is a significant difference.</p>' +
+                '<div class="flag '+(nSig ? 'green' : 'amber')+'"><strong>'+(nSig ? nSig + ' of ' + TK.pairs.length + ' pairs differ at the 5% family level.' : 'No pair differs at the 5% family level.')+'</strong> '+(nSig ? 'They are the pairs whose adjusted p-value is below 0.05.' : (A.p < 0.05 ? 'The ANOVA found a difference overall, but no single pair is clear enough once every pair is checked together; more data would sharpen it.' : ''))+'</div>';
+              sheet = sheet.concat([[], ["Grouping (Tukey, 95%)"]], gt.map(function(r){ return r.map(function(v){ return typeof v === "number" ? v : String(v); }); }), [[]], [["Difference of means", "Difference", "SE of difference", "95% CI low", "95% CI high", "T-Value", "Adjusted P-Value"]], TK.pairs.map(function(pr){ return [A.groups[pr.a].label + " − " + A.groups[pr.b].label, pr.diff, pr.se, pr.lo, pr.hi, pr.t, pr.p]; }));
+            } else if(A.k > 30) out += '<p class="small">Tukey comparisons are shown for up to 30 groups; combine or exclude values to see them.</p>';
+          } else if(ty === "mw"){
+            var j1 = Number($("wbStV1").value), j2 = Number($("wbStV2").value), h1 = gs2[j1], h2 = gs2[j2];
+            if(!h1 || !h2 || j1 === j2){ $("wbStOut").innerHTML = '<div class="flag amber">Choose two different groups.</div>'; return; }
+            var y1 = wbStNums(a, h1.rows), y2 = wbStNums(a, h2.rows);
+            title = "Mann–Whitney test: " + t.cols[a] + ", " + h1.label + " vs " + h2.label;
+            if(y1.texts.length < 2 || y2.texts.length < 2){ $("wbStOut").innerHTML = flags + '<div class="flag amber">Each group needs at least 2 numbers.</div>'; return; }
+            var M = WBS.mannWhitney(y1.texts.map(Number), y2.texts.map(Number));
+            var mt2 = [["Sample", "N", "Median"], [h1.label, M.n1, wbSig(M.med1)], [h2.label, M.n2, wbSig(M.med2)]];
+            var how = M.method === "exact" ? "exact p-value (no ties, " + (M.n1 + M.n2) + " values)" : "normal approximation, corrected for ties and continuity";
+            out = wbStTable(mt2[0], mt2.slice(1)) + '<p class="small">Estimate of the difference (η₁ − η₂) = '+(M.hl === null ? "— (too many pairs)" : wbSig(M.hl))+' (Hodges–Lehmann: the median of all differences between a value of '+esc(h1.label)+' and a value of '+esc(h2.label)+') · W = '+wbSig(M.W, 8)+' (sum of the ranks of '+esc(h1.label)+') · P = '+wbP(M.p)+', '+how+'.</p>' +
+              '<div class="flag '+(M.p < 0.05 ? 'green' : 'amber')+'"><strong>'+(M.p < 0.05 ? 'At the 5% level, the two groups differ.' : 'No evidence at the 5% level that the two groups differ.')+'</strong> '+
+              (M.p < 0.05 ? esc(h1.label)+' values tend to be '+((M.hl !== null ? M.hl : M.med1 - M.med2) > 0 ? 'higher' : 'lower')+' than '+esc(h2.label)+(M.hl !== null ? ', by about '+wbSig(Math.abs(M.hl)) : '')+'.' : 'Values from the two groups mix about as much as chance would produce. This does not prove they are the same.')+' This test does not assume normal data.</div>';
+            sheet = mt2.concat([[], ["Estimate of difference (Hodges–Lehmann)", M.hl === null ? "" : M.hl], ["W (rank sum of sample 1)", M.W], ["U", M.U], ["P", M.p], ["Method", how]]);
           } else {
             var i1 = Number($("wbStV1").value), i2 = Number($("wbStV2").value), g1 = gs2[i1], g2 = gs2[i2];
             if(!g1 || !g2 || i1 === i2){ $("wbStOut").innerHTML = '<div class="flag amber">Choose two different groups.</div>'; return; }

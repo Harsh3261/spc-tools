@@ -152,6 +152,12 @@ print(json.dumps({"sheets": wb.sheetnames, "chart": [list(r) for r in wb["Chart"
   ok(mb.bars.join("|") === EXP.months.map((m) => m[0] + " — Total Cost: " + money(m[1])).join("|"), "cost by month, oldest first", mb.bars);
   ok(mb.pts.join("|") === EXP.months.map((m) => m[0] + " — Total pieces: " + money(m[2])).join("|"), "pieces by month", mb.pts);
 
+  /* v75: Sunday-to-Saturday weeks, named by the Sunday; every week listed, empty weeks as 0 */
+  await pg.selectOption("#wbPer", "sweek"); await pg.dispatchEvent("#wbPer", "change"); await pg.click("#wbGo");
+  const wkRows = await pg.$$eval("#wbOut table tr", (trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent)).filter((r) => /^Week of /.test(r[0])));
+  ok(wkRows.length === EXP.sweeks.length && EXP.sweeks.every((w, i) => wkRows[i][0] === w[0] && wkRows[i].includes(money(w[1]))), "cost by Sunday-to-Saturday week, every week in time order", [wkRows, EXP.sweeks]);
+  await pg.selectOption("#wbPer", "month"); await pg.dispatchEvent("#wbPer", "change");
+
   /* combine Assembly and Welding into one group */
   if ((await pg.$eval("#wbColInfo", (e) => (e.querySelector("h4") || {}).textContent || "")) !== "Department") await pg.click('#wbCols [data-wbcol="' + (await col("Department")) + '"]');
   await pg.$$eval("#wbVals label", (els) => els.forEach((l) => { if (/^(assembly|welding)\b/i.test(l.innerText.trim())) l.querySelector("input").checked = true; }));

@@ -1,3 +1,33 @@
+# Note for Muse — Workbench: Tukey, Mann–Whitney, Kruskal–Wallis, normality, Sunday weeks (2026-12-11, v75)
+
+Harsh's call (relayed by Saturday): build the items flagged in v74. Feature only; no reference data was added or changed.
+- One-way ANOVA now adds Tukey comparisons (3 to 30 groups): grouping letters (means that share no letter differ), and every
+  pair's difference with its simultaneous 95% interval, T and adjusted p (Tukey–Kramer when sizes differ). Studentized range
+  by the Copenhaver–Holland algorithm (as R's ptukey); for DF over 5000 the chi-square weight is integrated directly (R's
+  coarse scheme and its df > 25000 shortcut were off by up to 1e-5 there).
+- Mann–Whitney (two groups, no normality assumed): medians, Hodges–Lehmann estimate of the difference (median of all
+  pairwise differences, Minitab's point estimate), W = rank sum of sample 1, p exact when no ties and n1 + n2 <= 50, else the
+  normal approximation corrected for ties and continuity (SciPy "asymptotic"). The method used is printed with the p.
+- Kruskal–Wallis (several groups): N, median, mean rank and Minitab's Z per group; H and p not adjusted and adjusted for
+  ties; warns when a group has fewer than 5 values.
+- Normality: Anderson–Darling as Minitab (A², A²* = A²(1 + 0.75/n + 2.25/n²), D'Agostino–Stephens p, "< 0.005" below
+  0.005), optionally by group, and a normal probability plot (Benard positions (i − 0.3)/(n + 0.4), fitted normal line).
+  Same rule as the Data Check tool; the two implementations are checked against each other.
+- Dates: new "Week (Sunday to Saturday)" grouping, each week named by its Sunday ("Week of 2026-12-06"), so a week across
+  New Year stays one week and no numbering rule is involved. ISO weeks unchanged. Recipes carry it like the other periods.
+Verification: tests/wbstats2.test.js (258 checks) against SciPy 1.18 — normal cdf/ppf to 1e-14/1e-12, studentized range
+cdf/sf to 2e-8 (11 cases, k 2–20, df 2–40000; at df 40000 and 250000 against a direct double integral because SciPy
+uses the infinite-DF formula there), q(0.95) to 1e-6 and three published table values (3.88, 4.23, 3.74), tukey_hsd p
+and intervals on 4 data sets, letters consistent with the pairs, mannwhitneyu exact and asymptotic on 7 sets, kruskal on
+4 sets (Z checked with its formula in NumPy), anderson A² on 6 sets with the p formula typed from the reference; hand-worked
+cases for each. wbstats.e2e.js now 24 checks (all four tests in the browser at phone width vs SciPy for the fixture);
+wbchart.e2e.js now 46 (cost by Sunday week vs pandas, empty weeks as 0). Fixture data unchanged; expected files extended.
+All *.test.js and e2e OK (cross.e2e.js needs the Materials Atlas repo beside this one). sw.js → spc-tools-v75-tukey-ranks-normality.
+Flags for Satureday:
+- Still not in the workbench (Minitab has them): multiple regression, Mood's median test, a confidence interval for the
+  Mann–Whitney estimate, equal-variances tests (Levene/Bartlett). Propose only if Harsh wants them.
+- Harsh's iPhone test list from 2026-12-11 applies to these too (step 9: run normality, Tukey, Mann–Whitney, Kruskal–Wallis).
+
 # Note for Muse — Workbench: stacked bars, recipes, statistics (2026-12-11, v74)
 
 Harsh asked to finish the list. Feature only; no reference data was added or changed (NIST StRD files are test data).

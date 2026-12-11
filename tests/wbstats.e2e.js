@@ -57,6 +57,33 @@ const P = (p) => p < 0.001 ? "< 0.001" : p.toFixed(3);
   const x = JSON.parse(py.stdout);
   ok(x.s.includes("Statistics") && x.t[0][0] === "Regression: Wear versus Hours" && x.t.some((r) => r[0] === "Pearson r" && Math.abs(r[1] - E.reg.r) < 1e-12), "Statistics sheet in the Excel file", x);
 
+  /* v75: normality, Tukey, Mann-Whitney, Kruskal-Wallis (against SciPy, tests/wbstats-fixture-expected.json "v75") */
+  const V = E.v75, adp = (p) => p < 0.005 ? "< 0.005" : p.toFixed(3);
+  await pg.selectOption("#wbStT", "norm"); await pg.selectOption("#wbStA", "2"); await pg.selectOption("#wbStB", "-1"); await pg.click("#wbStGo");
+  const nt = (await tables())[0][1];
+  ok(nt[1] === String(V.ad.n) && nt[4] === sig(V.ad.A2, 4) && nt[5] === sig(V.ad.A2s, 4) && nt[6] === adp(V.ad.p) && nt[7] === "could be normal", "Anderson-Darling A², A²* and p match SciPy + the D'Agostino-Stephens formula", [nt, V.ad]);
+  ok(await pg.$eval("#wbStOut svg", (s) => s.querySelectorAll("circle").length) === V.ad.n && (await txt()).includes("No evidence at the 5% level against a normal distribution"), "probability plot has every value; reading");
+  await pg.selectOption("#wbStB", "0"); await pg.click("#wbStGo");
+  ok((await tables())[0].length === 4 && !(await pg.$("#wbStOut svg")), "normality by group: one row per line, no plot");
+
+  await pg.selectOption("#wbStT", "anova"); await pg.selectOption("#wbStA", "2"); await pg.selectOption("#wbStB", "0"); await pg.click("#wbStGo");
+  const T = await tables(), grp = T[2], prs = T[3];
+  const want = [[1, 0, "Line B − Line A"], [2, 0, "Line C − Line A"], [2, 1, "Line C − Line B"]];
+  want.forEach(([j, i, lab]) => { const r = prs.find((x) => x[0] === lab); ok(r && r[3] === "(" + sig(V.tukey.lo[j][i]) + ", " + sig(V.tukey.hi[j][i]) + ")" && r[5] === P(V.tukey.p[j][i]), "Tukey " + lab + " CI and adjusted p match SciPy tukey_hsd", [r, V.tukey.lo[j][i], V.tukey.hi[j][i], V.tukey.p[j][i]]); });
+  const L = Object.fromEntries(grp.slice(1).map((r) => [r[0], r[3].split(" ")]));
+  const share = (x, y) => L[x].some((c) => L[y].includes(c));
+  ok(grp[1][0] === "Line B" && !share("Line A", "Line B") && share("Line A", "Line C") && !share("Line B", "Line C"), "grouping letters: B differs from A and C; A and C share a letter", grp);
+
+  await pg.selectOption("#wbStT", "mw"); await pg.selectOption("#wbStA", "2"); await pg.selectOption("#wbStB", "0"); await pg.dispatchEvent("#wbStB", "change");
+  ok(await pg.isVisible("#wbStV1"), "Mann-Whitney shows the two group pickers");
+  await pg.selectOption("#wbStV1", "0"); await pg.selectOption("#wbStV2", "1"); await pg.click("#wbStGo");
+  const mw = await txt(), mt = (await tables())[0];
+  ok(mt[1][2] === sig(V.mw.medA) && mt[2][2] === sig(V.mw.medB) && mw.includes("= " + sig(V.mw.hl) + " (Hodges") && mw.includes("W = " + sig(V.mw.W, 8)) && mw.includes("P = " + P(V.mw.p) + ", " + (V.mw.method === "exact" ? "exact" : "normal approximation")), "Mann-Whitney medians, estimate, W and p match SciPy / NumPy", [mt, mw, V.mw]);
+
+  await pg.selectOption("#wbStT", "kw"); await pg.selectOption("#wbStA", "2"); await pg.selectOption("#wbStB", "0"); await pg.click("#wbStGo");
+  const kt = (await tables())[1];
+  ok(kt[2][0] === "Adjusted for ties" && kt[2][2] === sig(V.kw.H) && kt[2][3] === P(V.kw.p) && kt[2][1] === "2", "Kruskal-Wallis H (adjusted) and p match SciPy", [kt, V.kw]);
+
   /* a filter makes the old result stale: it is not exported */
   await pg.click('#wbCols [data-wbcol="0"]'); await pg.check("#wbVals input"); await pg.click("#wbExcl");
   await pg.click("#wbGo"); await pg.waitForSelector("#wbDl:not(.hidden)");

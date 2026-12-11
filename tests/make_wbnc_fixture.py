@@ -61,6 +61,14 @@ out["top5"] = [[k.upper(), round(float(r.cost), 2), float(r.pieces)] for k, r in
 mo = df.groupby(df["Date"].map(lambda d: d.strftime("%b %Y")), sort=False).agg(cost=("cost", "sum"), pieces=("pieces", "sum"))
 order = sorted(mo.index, key=lambda s: dt.datetime.strptime(s, "%b %Y"))
 out["months"] = [[m, round(float(mo.loc[m, "cost"]), 2), float(mo.loc[m, "pieces"])] for m in order]
+# by Sunday-to-Saturday week (v75), named by the Sunday; every week from the first to the last, empty ones as 0
+sun = df["Date"].map(lambda d: (d - dt.timedelta(days=(d.weekday() + 1) % 7)).strftime("%Y-%m-%d"))
+wk = df.groupby(sun)["cost"].sum()
+first = dt.datetime.strptime(min(wk.index), "%Y-%m-%d"); last = dt.datetime.strptime(max(wk.index), "%Y-%m-%d")
+out["sweeks"] = []
+d = first
+while d <= last:
+    k = d.strftime("%Y-%m-%d"); out["sweeks"].append(["Week of " + k, round(float(wk.get(k, 0.0)), 2)]); d += dt.timedelta(days=7)
 # Assembly and Welding (any spelling) combined as "Fabrication", grouped by department, same exclusions
 dk = df["Dept"].map(key).map(lambda k: "Fabrication" if k in ("assembly", "welding") else k)
 dd = df.groupby(dk).agg(cost=("cost", "sum"), n=("cost", "size")).sort_values("cost", ascending=False)
