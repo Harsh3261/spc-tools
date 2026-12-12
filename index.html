@@ -767,6 +767,16 @@
       @media print{ body.print-tool #ncpFile, body.print-tool #ncpHistRow, body.print-tool #ncpSetup, body.print-tool label[for="ncpFile"], body.print-tool #tool-ncp .guru + label + input + div + p{display:none !important} }
       /* statistical symbols stay lowercase inside uppercase labels (σ is not Σ, x̄ is not X̄) */
       .lc{text-transform:none}
+      /* GD&T helper (v76) */
+      .gdframe{overflow-x:auto; margin:8px 0 10px; color:var(--ink)}
+      .gdframe svg{display:block; max-width:none}
+      .gdicon{vertical-align:-4px; color:currentColor}
+      .gdlist{margin:4px 0 8px 18px; padding:0; font-size:14.5px; line-height:1.5}
+      .gdlist li{margin-bottom:4px}
+      .gdgo{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0}
+      .gfdat{display:flex; gap:6px}
+      .gfdat input{width:3.4em; text-transform:uppercase; text-align:center}
+      .gfdat select{flex:1; min-width:0}
       /* Data workbench (2026-12-10) */
       #wbFile{display:block; width:100%; margin-top:6px; padding:12px; border:1px dashed var(--line); border-radius:8px; background:var(--bg2); color:var(--ink); font:inherit}
       .wbgrid{overflow:auto; max-height:420px; border:1px solid var(--line-soft); border-radius:8px; margin-top:8px; -webkit-overflow-scrolling:touch}
@@ -829,7 +839,7 @@
         <button type="button" role="tab" id="tabbtn-wb" aria-selected="false" data-tab="wb" data-cluster="analyse">Data workbench</button>
         <button type="button" role="tab" id="tabbtn-grr" aria-selected="false" data-tab="grr" data-cluster="measure">Gage R&amp;R</button>
         <button type="button" role="tab" id="tabbtn-msa" aria-selected="false" data-tab="msa" data-cluster="measure">More MSA</button>
-        <button type="button" role="tab" id="tabbtn-gdt" aria-selected="false" data-tab="gdt" data-cluster="measure">GD&amp;T &amp; uncertainty</button>
+        <button type="button" role="tab" id="tabbtn-gdt" aria-selected="false" data-tab="gdt" data-cluster="measure">GD&amp;T helper &amp; uncertainty</button>
         <button type="button" role="tab" id="tabbtn-tp" aria-selected="false" data-tab="tp" data-cluster="measure">True Position</button>
         <button type="button" role="tab" id="tabbtn-pgauge" aria-selected="false" data-tab="pgauge" data-cluster="measure">GO / NO-GO gauges</button>
         <button type="button" role="tab" id="tabbtn-mgauge" aria-selected="false" data-tab="mgauge" data-cluster="measure">Thread masters</button>
@@ -2140,11 +2150,122 @@
       <!-- ============ TOOL : GD&T & UNCERTAINTY ============ -->
       <section class="tool" id="tool-gdt" role="tabpanel" aria-labelledby="tabbtn-gdt">
         <div class="card">
-          <h2>GD&amp;T helpers &amp; measurement uncertainty</h2>
-          <p class="guru">Bonus tolerance, virtual condition and fastener formulas (ASME Y14.5) — and a GUM uncertainty budget so you know how big a measurement's ± really is.</p>
+          <h2>GD&amp;T helper &amp; measurement uncertainty</h2>
+          <p class="guru">Read any feature control frame in plain words and check it is a legal callout (ASME Y14.5-2018), then use the calculator that fits it: bonus and boundaries at MMC / LMC, a whole hole pattern with datum shift, orientation, runout and flatness from readings, profile, minimum wall, fasteners — and a GUM uncertainty budget.</p>
           <label class="flabel" for="gdMode">Calculator</label>
-          <select id="gdMode"><option value="mmc" selected>Position at MMC / LMC — bonus, virtual &amp; resultant condition</option><option value="fast">Fastener formulas — floating / fixed</option><option value="unc">Uncertainty budget (GUM)</option></select>
-          <div id="gdMmc">
+          <select id="gdMode" class="biginput">
+            <option value="fcf" selected>Read a feature control frame — meaning, rules, which calculator</option>
+            <optgroup label="Position">
+              <option value="mmc">Position at MMC / LMC — bonus, virtual &amp; resultant condition</option>
+              <option value="pat">Hole pattern — every hole from CMM Δx, Δy, with datum shift</option>
+              <option value="wall">Minimum wall thickness — hole to edge, hole to hole</option>
+              <option value="fast">Fastener formulas — floating / fixed</option></optgroup>
+            <optgroup label="Orientation, form, runout, profile">
+              <option value="ori">Orientation or axis straightness at MMC / LMC — bonus</option>
+              <option value="rd">Runout, flatness, straightness — from readings or points</option>
+              <option value="prof">Profile — from measured deviations (equal or Ⓤ)</option></optgroup>
+            <optgroup label="Measurement">
+              <option value="unc">Uncertainty budget (GUM)</option></optgroup>
+          </select>
+          <div id="gdFcf">
+            <p class="small">Build the frame as it is on the drawing. You get what it means in plain words, whether it is a legal callout, and the calculator that fits it.</p>
+            <div class="row2">
+              <div><label class="flabel" for="gfCh">Geometric characteristic</label><select id="gfCh" class="biginput"></select></div>
+              <div><label class="flabel" for="gfFeat">Controlled feature</label><select id="gfFeat" class="biginput">
+                <option value="surf">A surface (no size)</option><option value="hole" selected>Hole (internal, cylindrical)</option><option value="pin">Pin / shaft (external, cylindrical)</option><option value="slot">Slot (internal width)</option><option value="tab">Tab (external width)</option></select></div>
+            </div>
+            <div class="row3">
+              <div><label class="flabel" for="gfDia">Zone shape</label><select id="gfDia"><option value="1" selected>Ø (cylindrical)</option><option value="0">No Ø (planes / lines)</option></select></div>
+              <div><label class="flabel" for="gfTol">Tolerance</label><input id="gfTol" type="number" step="any" inputmode="decimal" value="0.25"></div>
+              <div><label class="flabel" for="gfMod">Material condition</label><select id="gfMod"><option value="">None (RFS)</option><option value="M" selected>Ⓜ MMC</option><option value="L">Ⓛ LMC</option></select></div>
+            </div>
+            <div class="row3">
+              <div><label class="flabel" for="gfU">Ⓤ value (profile only)</label><input id="gfU" type="number" step="any" inputmode="decimal" placeholder="none"></div>
+              <div><label class="flabel" for="gfP">Ⓟ projected height</label><input id="gfP" type="number" step="any" inputmode="decimal" placeholder="none"></div>
+              <div><label class="flabel" for="gfFT">Other modifier</label><select id="gfFT"><option value="">None</option><option value="F">Ⓕ free state</option><option value="T">Ⓣ tangent plane</option></select></div>
+            </div>
+            <div class="row3">
+              <div><label class="flabel" for="gfD1">Primary datum</label><div class="gfdat"><input id="gfD1" maxlength="2" value="A" autocomplete="off" spellcheck="false"><select id="gfM1" aria-label="Primary datum material boundary"><option value="">RMB</option><option value="M">Ⓜ MMB</option><option value="L">Ⓛ LMB</option></select></div></div>
+              <div><label class="flabel" for="gfD2">Secondary datum</label><div class="gfdat"><input id="gfD2" maxlength="2" value="B" autocomplete="off" spellcheck="false"><select id="gfM2" aria-label="Secondary datum material boundary"><option value="">RMB</option><option value="M">Ⓜ MMB</option><option value="L">Ⓛ LMB</option></select></div></div>
+              <div><label class="flabel" for="gfD3">Tertiary datum</label><div class="gfdat"><input id="gfD3" maxlength="2" value="C" autocomplete="off" spellcheck="false"><select id="gfM3" aria-label="Tertiary datum material boundary"><option value="">RMB</option><option value="M">Ⓜ MMB</option><option value="L">Ⓛ LMB</option></select></div></div>
+            </div>
+          </div>
+          <div id="gdPat" class="hidden">
+            <p class="small">One line per hole (or pin): <code>Δx, Δy, actual size</code> — the deviation of its centre from true position (as a CMM reports it in the datum frame) and its actual mating size. Size may be left out (no bonus for that one).</p>
+            <textarea id="gpData" rows="5" spellcheck="false" aria-label="Pattern: dx, dy, size per line">0.06, -0.04, 10.08
+-0.05, 0.07, 10.12
+0.09, 0.02, 10.05
+0.03, 0.10, 10.10</textarea>
+            <div class="row3">
+              <div><label class="flabel" for="gpFeat">Features</label><select id="gpFeat"><option value="hole" selected>Holes</option><option value="pin">Pins</option></select></div>
+              <div><label class="flabel" for="gpMod">Modifier</label><select id="gpMod"><option value="M" selected>Ⓜ MMC</option><option value="L">Ⓛ LMC</option><option value="S">RFS</option></select></div>
+              <div><label class="flabel" for="gpTol">Position tolerance Ø</label><input id="gpTol" type="number" step="any" inputmode="decimal" value="0.20"></div>
+              <div><label class="flabel" for="gpMin">Size min</label><input id="gpMin" type="number" step="any" inputmode="decimal" value="10.00"></div>
+              <div><label class="flabel" for="gpMax">Size max</label><input id="gpMax" type="number" step="any" inputmode="decimal" value="10.15"></div>
+            </div>
+            <h4 style="margin:10px 0 4px">Datum feature at MMB (optional)</h4>
+            <p class="small">Only when a datum letter in the frame has Ⓜ after it and that datum feature is a hole or pin. Its departure from MMB lets the whole pattern shift as one; it is not added to each hole’s tolerance.</p>
+            <div class="row3">
+              <div><label class="flabel" for="gpDFeat">Datum feature</label><select id="gpDFeat"><option value="">None (no datum shift)</option><option value="hole">Hole</option><option value="pin">Pin / boss</option></select></div>
+              <div><label class="flabel" for="gpMMB">Its MMB size</label><input id="gpMMB" type="number" step="any" inputmode="decimal" placeholder="e.g. 20.00"></div>
+              <div><label class="flabel" for="gpDAct">Its actual mating size</label><input id="gpDAct" type="number" step="any" inputmode="decimal" placeholder="e.g. 20.06"></div>
+            </div>
+          </div>
+          <div id="gdOri" class="hidden">
+            <p class="small">Perpendicularity, parallelism or angularity of an axis or median plane — or straightness of an axis — with Ⓜ / Ⓛ. Enter the measured orientation (or straightness) error as the CMM reports it.</p>
+            <div class="row3">
+              <div><label class="flabel" for="goCh">Control</label><select id="goCh"><option value="perp" selected>Perpendicularity</option><option value="par">Parallelism</option><option value="ang">Angularity</option><option value="straight">Straightness of the axis</option></select></div>
+              <div><label class="flabel" for="goFeat">Feature</label><select id="goFeat"><option value="hole">Hole / slot (internal)</option><option value="pin" selected>Pin / tab (external)</option></select></div>
+              <div><label class="flabel" for="goMod">Modifier</label><select id="goMod"><option value="M" selected>Ⓜ MMC</option><option value="L">Ⓛ LMC</option><option value="S">RFS</option></select></div>
+              <div><label class="flabel" for="goTol">Tolerance</label><input id="goTol" type="number" step="any" inputmode="decimal" value="0.05"></div>
+              <div><label class="flabel" for="goMin">Size min</label><input id="goMin" type="number" step="any" inputmode="decimal" value="24.90"></div>
+              <div><label class="flabel" for="goMax">Size max</label><input id="goMax" type="number" step="any" inputmode="decimal" value="25.00"></div>
+              <div><label class="flabel" for="goAct">Actual size</label><input id="goAct" type="number" step="any" inputmode="decimal" value="24.96"></div>
+              <div><label class="flabel" for="goErr">Measured error</label><input id="goErr" type="number" step="any" inputmode="decimal" value="0.07"></div>
+            </div>
+          </div>
+          <div id="gdRd" class="hidden">
+            <div class="row2">
+              <div><label class="flabel" for="grType">What was measured</label><select id="grType">
+                <option value="crun" selected>Circular runout — indicator readings round one circle</option>
+                <option value="trun">Total runout — readings over the whole surface</option>
+                <option value="flati">Flatness — indicator sweep, part set level on three points</option>
+                <option value="stri">Straightness of a line — indicator along a straight edge or slide</option>
+                <option value="flatp">Flatness — x, y, z points (plane fit)</option></select></div>
+              <div><label class="flabel" for="grTol">Tolerance</label><input id="grTol" type="number" step="any" inputmode="decimal" value="0.05"></div>
+            </div>
+            <label class="flabel" for="grData" id="grDataL">Readings (spaces, commas or new lines)</label>
+            <textarea id="grData" rows="4" spellcheck="false">0.012 0.018 0.025 0.031 0.027 0.019 0.010 0.006 0.004 0.008</textarea>
+          </div>
+          <div id="gdProf" class="hidden">
+            <p class="small">Deviations from the true profile at each measured point. Sign: <strong>+ = outside the material</strong> (material added), <strong>− = inside</strong> (material removed) — check how your CMM signs them.</p>
+            <div class="row2">
+              <div><label class="flabel" for="gqTol">Profile tolerance (total zone)</label><input id="gqTol" type="number" step="any" inputmode="decimal" value="0.4"></div>
+              <div><label class="flabel" for="gqU">Ⓤ value (blank = equal ±)</label><input id="gqU" type="number" step="any" inputmode="decimal" placeholder="none"></div>
+            </div>
+            <label class="flabel" for="gqData">Deviations</label>
+            <textarea id="gqData" rows="4" spellcheck="false">0.05 -0.12 0.18 0.09 -0.15 0.02 -0.08 0.11</textarea>
+          </div>
+          <div id="gdWall" class="hidden">
+            <p class="small">Thinnest possible wall from each hole’s resultant condition (its largest possible extent, perfectly placed at the edge of its zone). Assumes the datum edge is perfect; form and orientation of the edge are not included.</p>
+            <div class="row2">
+              <div><label class="flabel" for="gwCase">Wall between</label><select id="gwCase"><option value="edge" selected>A hole and the datum edge it is dimensioned from</option><option value="holes">Two holes (same datum frame)</option></select></div>
+              <div><label class="flabel" for="gwBasic">Basic distance (edge to centre, or centre to centre)</label><input id="gwBasic" type="number" step="any" inputmode="decimal" value="12"></div>
+            </div>
+            <div class="row3">
+              <div><label class="flabel" for="gwMin1">Hole 1 size min</label><input id="gwMin1" type="number" step="any" inputmode="decimal" value="10.00"></div>
+              <div><label class="flabel" for="gwMax1">Hole 1 size max</label><input id="gwMax1" type="number" step="any" inputmode="decimal" value="10.15"></div>
+              <div><label class="flabel" for="gwTol1">Hole 1 position Ø</label><input id="gwTol1" type="number" step="any" inputmode="decimal" value="0.20"></div>
+              <div><label class="flabel" for="gwMod1">Hole 1 modifier</label><select id="gwMod1"><option value="M" selected>Ⓜ MMC</option><option value="L">Ⓛ LMC</option><option value="S">RFS</option></select></div>
+            </div>
+            <div class="row3" id="gwH2">
+              <div><label class="flabel" for="gwMin2">Hole 2 size min</label><input id="gwMin2" type="number" step="any" inputmode="decimal" value="8.00"></div>
+              <div><label class="flabel" for="gwMax2">Hole 2 size max</label><input id="gwMax2" type="number" step="any" inputmode="decimal" value="8.10"></div>
+              <div><label class="flabel" for="gwTol2">Hole 2 position Ø</label><input id="gwTol2" type="number" step="any" inputmode="decimal" value="0.15"></div>
+              <div><label class="flabel" for="gwMod2">Hole 2 modifier</label><select id="gwMod2"><option value="M" selected>Ⓜ MMC</option><option value="L">Ⓛ LMC</option><option value="S">RFS</option></select></div>
+            </div>
+          </div>
+          <div id="gdMmc" class="hidden">
             <div class="row3">
               <div><label class="flabel" for="gdFeat">Feature</label><select id="gdFeat"><option value="hole" selected>Hole (internal)</option><option value="pin">Pin / shaft (external)</option></select></div>
               <div><label class="flabel" for="gdMod">Modifier</label><select id="gdMod"><option value="M" selected>Ⓜ MMC</option><option value="L">Ⓛ LMC</option><option value="S">RFS (none)</option></select></div>
@@ -2180,7 +2301,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             <strong>Fasteners:</strong> floating (clearance holes in both parts) T = H − F; fixed (one part threaded / press-fit) T₁ + T₂ = H − F — split between the parts, often equally.<br>
             <strong>Uncertainty (GUM):</strong> turn every error source into a standard uncertainty (rectangular ÷ √3, triangular ÷ √6, U-shaped ÷ √2, certificate U ÷ k, repeatability s ÷ √n), multiply by its sensitivity, add in quadrature (root-sum-square), then × k (2 ≈ 95 %). Rule of thumb: the expanded uncertainty should be ≤ 1/4 – 1/10 of the tolerance (TUR 4:1 – 10:1). Near a limit, ISO 14253-1 says conformance is only proven inside the tolerance shrunk by U.</p>
           </details>
-          <p class="cite">GD&amp;T: ASME Y14.5-2018 (reaffirmed 2024) definitions of MMC, LMC, bonus tolerance, virtual and resultant condition; floating / fixed fastener formulas per Y14.5 Appendix B. Position from coordinates: Ø = 2√(Δx² + Δy²). Uncertainty: JCGM 100 (GUM) — divisors √3 / √6 / √2, quadrature sum, expanded U = k·u<sub>c</sub>; decision rule ISO 14253-1. Tested in tests/cyl-gdt.test.js.</p>
+          <p class="cite">GD&amp;T rules (datums, Ⓜ/Ⓛ, zones, Ⓤ) per ASME Y14.5-2018, each paired from two independent sources: the ZEISS poster “Form and location tolerances according to ASME Y14.5” and GD&amp;T Basics (gdandtbasics.com) — verified 2026-12-11; Y14.5-2018 removed concentricity and symmetry (kept here for older drawings). Definitions of MMC, LMC, bonus tolerance, virtual and resultant condition; floating / fixed fastener formulas per Y14.5 Appendix B. Datum shift moves the datum frame (the pattern is translated as one), it is not added to each feature’s tolerance. Flatness from points: least-squares plane (minimum zone is never larger). Tested in tests/gdt.test.js. Position from coordinates: Ø = 2√(Δx² + Δy²). Uncertainty: JCGM 100 (GUM) — divisors √3 / √6 / √2, quadrature sum, expanded U = k·u<sub>c</sub>; decision rule ISO 14253-1. Tested in tests/cyl-gdt.test.js.</p>
         </div>
       </section>
       <!-- ============ TOOL 8 : STACK-UP ============ -->
@@ -11744,6 +11865,352 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         }
         o.innerHTML = h;
       }
+      /* @@GDT-CALC BEGIN — GD&T helper maths and rules (tool gdt), 2026-12-11 (v76). Pure: no DOM.
+         tests/gdt.test.js extracts this block verbatim.
+         Rules (which symbols take datums, which take Ⓜ/Ⓛ, zone shapes, Ⓤ direction) are ASME Y14.5-2018,
+         each paired from two independent secondary sources, verified 2026-12-11 (the standard itself is
+         not free to read; nothing here comes from a forum):
+           [Z] ZEISS, "Form and location tolerances according to ASME Y14.5" poster (CZ-I/2026)
+           [B] GD&T Basics (gdandtbasics.com): symbol pages (runout, total runout, MMC, Ⓤ unequally disposed profile)
+         Formulas: bonus = departure of the actual mating size from the modifier limit; virtual condition and
+         resultant condition as ASME Y14.5-2018 §2 (same formulas as gdMmc, tests/cyl-gdt.test.js);
+         position deviation Ø = 2√(Δx² + Δy²). Datum shift is NOT added to each feature's tolerance: it lets
+         the whole datum reference frame move, so the pattern is moved as one (translation only) to find a fit. */
+      var GDT = (function(){
+        /* the 12 characteristics of ASME Y14.5-2018, plus the two it removed (still on older drawings and in ISO 1101).
+           datum: "none" | "optional" | "required". mod: Ⓜ/Ⓛ allowed on the tolerance when the control is applied to a
+           feature of size (axis or median plane) — never on surfaces. dia: a Ø (cylindrical) zone is possible. */
+        var CH = [
+          { id:"straight", name:"Straightness", cat:"Form", datum:"none", mod:true, dia:true,
+            zone:"Surface line: two parallel lines t apart. Axis (derived median line) of a feature of size: a cylinder Ø t.",
+            note:"On a feature of size it controls the axis; with Ⓜ the axis may bend more as the size departs from MMC, and the part may then exceed the MMC envelope of Rule #1 (up to the virtual condition)." },
+          { id:"flat", name:"Flatness", cat:"Form", datum:"none", mod:true, dia:false,
+            zone:"Two parallel planes t apart (a surface, or the derived median plane of a width feature).",
+            note:"On a single surface no modifier is possible. Ⓜ/Ⓛ only when flatness is applied to the median plane of a feature of size." },
+          { id:"circ", name:"Circularity (roundness)", cat:"Form", datum:"none", mod:false, dia:false,
+            zone:"At each cross-section, two concentric circles t apart (radial distance).",
+            note:"Checks each cross-section on its own; it does not control straightness or taper along the length." },
+          { id:"cyl", name:"Cylindricity", cat:"Form", datum:"none", mod:false, dia:false,
+            zone:"Two coaxial cylinders t apart (radial distance).",
+            note:"Covers circularity, straightness of the surface and taper together." },
+          { id:"pline", name:"Profile of a line", cat:"Profile", datum:"optional", mod:false, dia:false,
+            zone:"In each section, two curves t apart around the true profile (equal on both sides unless Ⓤ).",
+            note:"Without datums it controls shape only; with datums it also controls orientation and/or location. Ⓜ/Ⓛ are not used on the profile tolerance (a datum feature of size may be referenced at MMB)." },
+          { id:"psurf", name:"Profile of a surface", cat:"Profile", datum:"optional", mod:false, dia:false,
+            zone:"Two surfaces t apart around the true profile (equal on both sides unless Ⓤ).",
+            note:"Without datums it controls form only; with datums it also controls orientation and location. Ⓜ/Ⓛ are not used on the profile tolerance (a datum feature of size may be referenced at MMB)." },
+          { id:"perp", name:"Perpendicularity", cat:"Orientation", datum:"required", mod:true, dia:true,
+            zone:"Surface: two parallel planes t apart at 90° to the datum. Axis of a feature of size: a cylinder Ø t at 90° to the datum (or two planes, without Ø).",
+            note:"A surface's perpendicularity zone also limits its flatness. It does not locate the feature." },
+          { id:"par", name:"Parallelism", cat:"Orientation", datum:"required", mod:true, dia:true,
+            zone:"Two parallel planes (or lines) t apart, parallel to the datum; for an axis, a cylinder Ø t parallel to the datum.",
+            note:"A surface's parallelism zone also limits its flatness. It does not locate the surface: the size or a profile/position does." },
+          { id:"ang", name:"Angularity", cat:"Orientation", datum:"required", mod:true, dia:true,
+            zone:"Two parallel planes t apart at the basic angle to the datum; for an axis, a cylinder Ø t at the basic angle.",
+            note:"The angle must be a basic (boxed) dimension; it is the zone that is tolerated, not the angle in degrees." },
+          { id:"pos", name:"Position", cat:"Location", datum:"required", mod:true, dia:true,
+            zone:"Usually a cylinder Ø t centred on the true (basic) position; for a slot or tab, two planes t apart.",
+            note:"Applies to features of size (holes, pins, slots, tabs). It also limits the feature's orientation to the same zone." },
+          { id:"crun", name:"Circular runout", cat:"Runout", datum:"required", mod:false, dia:false,
+            zone:"At each circular element, the full indicator movement (FIM) while the part turns 360° about the datum axis: two concentric circles t apart (radial) or two planes t apart (face).",
+            note:"Always regardless of feature size, with a datum axis. Controls circularity and coaxiality of each circular element together." },
+          { id:"trun", name:"Total runout", cat:"Runout", datum:"required", mod:false, dia:false,
+            zone:"The FIM over the whole surface while the part turns and the indicator travels along it: two coaxial cylinders t apart (radial) or two planes t apart (face, perpendicular to the datum axis).",
+            note:"Always regardless of feature size, with a datum axis. Controls cylindricity, straightness, taper and coaxiality together (on a face: flatness and perpendicularity to the axis)." },
+          { id:"conc", name:"Concentricity (removed in Y14.5-2018)", cat:"Location", datum:"required", mod:false, dia:true, legacy:true,
+            zone:"Older drawings / ISO: a cylinder Ø t about the datum axis containing the median points.",
+            note:"ASME Y14.5-2018 removed it; use position, runout or profile instead. Read the drawing to the standard edition it names." },
+          { id:"sym", name:"Symmetry (removed in Y14.5-2018)", cat:"Location", datum:"required", mod:false, dia:false, legacy:true,
+            zone:"Older drawings / ISO: two planes t apart, equally about the datum plane, containing the median points.",
+            note:"ASME Y14.5-2018 removed it; use position (often at MMC) or profile instead. Read the drawing to the standard edition it names." }
+        ];
+        function ch(id){ for(var i = 0; i < CH.length; i++) if(CH[i].id === id) return CH[i]; return null; }
+        /* Check a feature control frame. f = { ch, fos (feature of size: true/false), dia, tol, mod ("", "M", "L"),
+           u (Ⓤ value or null), proj (Ⓟ height or null), free, tangent, datums: [{ l, m ("", "M", "L") }] }.
+           Returns { errors: [...], warns: [...] } in plain words. */
+        function check(f){
+          var c = ch(f.ch), e = [], w = [], nd = (f.datums || []).filter(function(d){ return d.l; }).length;
+          if(!c) return { errors:["Unknown characteristic."], warns:[] };
+          if(!(f.tol > 0)) e.push("The tolerance must be a number above zero.");
+          if(c.datum === "none" && nd) e.push(c.name + " is a form control: it takes no datum reference.");
+          if(c.datum === "required" && !nd) e.push(c.name + " needs at least one datum reference.");
+          if(f.mod && !c.mod) e.push("Ⓜ / Ⓛ cannot be used on " + c.name.toLowerCase().replace(/ \(.*\)/, "") + (c.cat === "Runout" ? " — runout is always regardless of feature size." : "."));
+          if(f.mod && c.mod && !f.fos) e.push("Ⓜ / Ⓛ need a feature of size (hole, pin, slot, tab). On a plain surface there is no size to depart from, so no bonus.");
+          if(f.dia && !c.dia) e.push("A Ø zone does not apply to " + c.name.toLowerCase().replace(/ \(.*\)/, "") + ".");
+          if(f.dia && c.dia && !f.fos && c.id !== "pos") e.push("A Ø zone controls an axis, so the controlled feature must be a cylindrical feature of size.");
+          if(f.u !== null && f.u !== undefined && c.cat !== "Profile") e.push("Ⓤ (unequally disposed) is only used with profile.");
+          if(f.u !== null && f.u !== undefined && c.cat === "Profile" && (f.u < 0 || f.u > f.tol)) e.push("The value after Ⓤ must be between 0 and the total tolerance.");
+          if(f.proj && !(c.cat === "Orientation" || c.id === "pos")) w.push("A projected tolerance zone Ⓟ is normally used with position or orientation of holes (often threaded or press-fit).");
+          if(c.legacy) w.push(c.name.replace(/ \(.*\)/, "") + " was removed from ASME Y14.5-2018. On a drawing to an older edition or to ISO it still applies.");
+          if(c.id === "pos" && !f.fos) w.push("Position applies to features of size. For a surface, profile of a surface is used to locate it.");
+          (f.datums || []).forEach(function(d, i){ if(d.l && d.m && c.cat === "Runout") e.push("Runout datums are always regardless of material boundary (no Ⓜ/Ⓛ after the datum letter)."); });
+          var seen = {}; (f.datums || []).forEach(function(d){ if(!d.l) return; if(seen[d.l]) e.push("Datum " + d.l + " is listed twice."); seen[d.l] = 1; });
+          return { errors: e, warns: w };
+        }
+        /* --- material-condition boundaries for a feature of size (same as gdMmc; repeated so the block is self-contained) --- */
+        function bound(feat, mod, tol, mn, mx, act){
+          var hole = feat === "hole", MMC = hole ? mn : mx, LMC = hole ? mx : mn, span = Math.abs(LMC - MMC), r = { MMC:MMC, LMC:LMC };
+          if(mod === "M"){ r.VC = hole ? MMC - tol : MMC + tol; r.RC = hole ? LMC + tol + span : LMC - tol - span; r.bonusMax = span; }
+          else if(mod === "L"){ r.VC = hole ? LMC + tol : LMC - tol; r.RC = hole ? MMC - tol - span : MMC + tol + span; r.bonusMax = span; }
+          else { r.VC = hole ? MMC - tol : MMC + tol; r.RC = hole ? LMC + tol : LMC - tol; r.bonusMax = 0; }
+          if(act !== null && act !== undefined && isFinite(act)){
+            r.inSize = act >= Math.min(mn, mx) - 1e-12 && act <= Math.max(mn, mx) + 1e-12;
+            r.bonus = !r.inSize ? 0 : mod === "M" ? Math.abs(act - MMC) : mod === "L" ? Math.abs(LMC - act) : 0;
+            r.allowed = tol + r.bonus;
+          }
+          return r;
+        }
+        /* --- a pattern of features located by position: each feature's allowed Ø (tol + its own bonus) against its
+           deviation Ø = 2|d|. shift: datum shift available, as a diameter (|datum actual mating size − its MMB|);
+           the pattern may then translate as one by up to shift/2 in any direction. The best translation (the one that
+           leaves the most margin on the worst feature) is searched; with shift = 0 nothing moves. ---- */
+        function pattern(holes, opt){
+          var rows = holes.map(function(h){
+            var b = bound(opt.feat, opt.mod, opt.tol, opt.mn, opt.mx, h.size);
+            return { dx:h.dx, dy:h.dy, size:h.size, inSize: h.size === null || h.size === undefined ? null : b.inSize, bonus: h.size === null || h.size === undefined ? 0 : b.bonus, allowed: h.size === null || h.size === undefined ? opt.tol : b.allowed };
+          });
+          function worst(tx, ty){ var m = -Infinity; rows.forEach(function(r){ var v = 2 * Math.hypot(r.dx - tx, r.dy - ty) - r.allowed; if(v > m) m = v; }); return m; }
+          var R = Math.max(0, (opt.shift || 0) / 2), bx = 0, by = 0, bv = worst(0, 0);
+          if(R > 0 && rows.length){
+            /* exact: the smallest w for which the discs |t − d_i| <= (a_i + w)/2 and |t| <= R share a point
+               (bisection on w; a non-empty intersection of discs has its leftmost point either at a disc's
+               leftmost point or where two circles cross, so those are the only points to test) */
+            var discs = function(w){ var D = rows.map(function(r){ return [r.dx, r.dy, (r.allowed + w) / 2]; }); D.push([0, 0, R]); return D; };
+            var feasible = function(w){
+              var D = discs(w); if(D.some(function(d){ return d[2] < 0; })) return null;
+              var inAll = function(x, y){ for(var q = 0; q < D.length; q++){ if(Math.hypot(x - D[q][0], y - D[q][1]) > D[q][2] * (1 + 1e-12) + 1e-15) return false; } return true; };
+              for(var a = 0; a < D.length; a++){ if(inAll(D[a][0] - D[a][2], D[a][1])) return [D[a][0] - D[a][2], D[a][1]]; }
+              for(var a2 = 0; a2 < D.length; a2++) for(var b2 = a2 + 1; b2 < D.length; b2++){
+                var dx = D[b2][0] - D[a2][0], dy = D[b2][1] - D[a2][1], dd = Math.hypot(dx, dy), r1 = D[a2][2], r2 = D[b2][2];
+                if(dd === 0 || dd > r1 + r2 || dd < Math.abs(r1 - r2)) continue;
+                var aa = (r1 * r1 - r2 * r2 + dd * dd) / (2 * dd), hh = Math.sqrt(Math.max(0, r1 * r1 - aa * aa)), mx = D[a2][0] + aa * dx / dd, my = D[a2][1] + aa * dy / dd;
+                var c1 = [mx + hh * dy / dd, my - hh * dx / dd], c2 = [mx - hh * dy / dd, my + hh * dx / dd];
+                if(inAll(c1[0], c1[1])) return c1; if(inAll(c2[0], c2[1])) return c2;
+              }
+              return null;
+            };
+            var lo = -Infinity; rows.forEach(function(r){ lo = Math.max(lo, -r.allowed); }); var hi = bv, at = [0, 0];
+            for(var it = 0; it < 80 && hi - lo > 1e-13; it++){ var mid = (lo + hi) / 2, pt = feasible(mid); if(pt){ hi = mid; at = pt; } else lo = mid; }
+            var wv = worst(at[0], at[1]); if(wv < bv){ bv = wv; bx = at[0]; by = at[1]; }
+            var rr = Math.hypot(bx, by); if(rr > R){ bx *= R / rr; by *= R / rr; bv = worst(bx, by); }
+          }
+          rows.forEach(function(r){ r.dev0 = 2 * Math.hypot(r.dx, r.dy); r.dev = 2 * Math.hypot(r.dx - bx, r.dy - by); r.ok = r.inSize !== false && r.dev <= r.allowed + 1e-12; r.ok0 = r.inSize !== false && r.dev0 <= r.allowed + 1e-12; });
+          return { rows: rows, tx: bx, ty: by, shiftUsed: 2 * Math.hypot(bx, by), worst: bv, ok: rows.every(function(r){ return r.ok; }), ok0: rows.every(function(r){ return r.ok0; }) };
+        }
+        /* --- indicator readings: full indicator movement (FIM) = highest − lowest --- */
+        function fim(vals){ var v = vals.filter(function(x){ return isFinite(x); }); if(!v.length) return null; var mx = Math.max.apply(null, v), mn = Math.min.apply(null, v); return { n: v.length, max: mx, min: mn, fim: mx - mn }; }
+        /* --- flatness from (x, y, z) points: least-squares plane z = a + b x + c y, then the range of the
+           perpendicular distances. The minimum-zone flatness (the standard's definition) is never larger. --- */
+        function lsqPlane(pts){
+          var n = pts.length; if(n < 3) return null;
+          var mx = 0, my = 0, mz = 0; pts.forEach(function(p){ mx += p[0]; my += p[1]; mz += p[2]; }); mx /= n; my /= n; mz /= n;
+          var sxx = 0, sxy = 0, syy = 0, sxz = 0, syz = 0;
+          pts.forEach(function(p){ var x = p[0] - mx, y = p[1] - my, z = p[2] - mz; sxx += x * x; sxy += x * y; syy += y * y; sxz += x * z; syz += y * z; });
+          var det = sxx * syy - sxy * sxy; if(Math.abs(det) < 1e-30 * Math.max(1, sxx * syy)) return null;
+          var b = (sxz * syy - syz * sxy) / det, c = (syz * sxx - sxz * sxy) / det, k = Math.sqrt(1 + b * b + c * c);
+          var d = pts.map(function(p){ return ((p[2] - mz) - b * (p[0] - mx) - c * (p[1] - my)) / k; });
+          var hi = Math.max.apply(null, d), lo = Math.min.apply(null, d);
+          return { n: n, b: b, c: c, flat: hi - lo, resid: d, hi: hi, lo: lo };
+        }
+        /* --- profile from measured deviations (+ = material added / outside the part, − = material removed).
+           Equal: ±tol/2. With Ⓤ u: the zone runs from +u (material-adding side) to −(tol − u). --- */
+        function profile(devs, tol, u){
+          var up = (u === null || u === undefined) ? tol / 2 : u, lo = up - tol;
+          var rows = devs.map(function(d){ return { d: d, ok: d <= up + 1e-12 && d >= lo - 1e-12 }; });
+          var f = fim(devs);
+          return { up: up, lo: lo, rows: rows, ok: rows.every(function(r){ return r.ok; }), span: f ? f.fim : null, formOk: f ? f.fim <= tol + 1e-12 : null };
+        }
+        /* --- minimum wall: hole to a datum edge it is located from, or hole to hole (both located from the same
+           datums), using each hole's outer boundary B (its largest possible extent: RC at Ⓜ/RFS, VC at Ⓛ).
+           Assumes the datum edge itself is perfect; form and orientation of other features are not included. --- */
+        function wallEdge(basic, B){ return basic - B / 2; }
+        function wallHoles(basic, B1, B2){ return basic - B1 / 2 - B2 / 2; }
+        return { CH: CH, ch: ch, check: check, bound: bound, pattern: pattern, fim: fim, lsqPlane: lsqPlane, profile: profile, wallEdge: wallEdge, wallHoles: wallHoles };
+      })();
+      /* @@GDT-CALC END */
+      /* ---- GD&T helper UI (v76): frame reader, pattern, orientation, readings, profile, wall ---- */
+      /* symbols drawn as SVG so they look the same on every phone and browser (fonts often lack ⏥ ⌭ ⌰) */
+      function gdIcon(id, s){
+        s = s || 22; var st = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"', g = "";
+        switch(id){
+          case "straight": g = '<line x1="3" y1="12" x2="21" y2="12" '+st+'/>'; break;
+          case "flat": g = '<path d="M7 8 L21 8 L17 16 L3 16 Z" '+st+'/>'; break;
+          case "circ": g = '<circle cx="12" cy="12" r="7" '+st+'/>'; break;
+          case "cyl": g = '<circle cx="12" cy="12" r="5.5" '+st+'/><line x1="4" y1="20" x2="10" y2="4" '+st+'/><line x1="14" y1="20" x2="20" y2="4" '+st+'/>'; break;
+          case "pline": g = '<path d="M4 16 A8 8 0 0 1 20 16" '+st+'/>'; break;
+          case "psurf": g = '<path d="M4 16 A8 8 0 0 1 20 16 Z" '+st+'/>'; break;
+          case "perp": g = '<line x1="4" y1="19" x2="20" y2="19" '+st+'/><line x1="12" y1="19" x2="12" y2="4" '+st+'/>'; break;
+          case "par": g = '<line x1="6" y1="19" x2="12" y2="5" '+st+'/><line x1="12" y1="19" x2="18" y2="5" '+st+'/>'; break;
+          case "ang": g = '<polyline points="20,19 4,19 18,6" '+st+'/>'; break;
+          case "pos": g = '<circle cx="12" cy="12" r="5.5" '+st+'/><line x1="12" y1="3" x2="12" y2="21" '+st+'/><line x1="3" y1="12" x2="21" y2="12" '+st+'/>'; break;
+          case "crun": g = '<line x1="5" y1="19" x2="18" y2="6" '+st+'/><polyline points="11,6 18,6 18,13" '+st+'/>'; break;
+          case "trun": g = '<line x1="3" y1="19" x2="13" y2="6" '+st+'/><line x1="9" y1="19" x2="19" y2="6" '+st+'/><polyline points="14,6 19,6 19,11" '+st+'/><line x1="3" y1="19" x2="9" y2="19" '+st+'/>'; break;
+          case "conc": g = '<circle cx="12" cy="12" r="7.5" '+st+'/><circle cx="12" cy="12" r="3.5" '+st+'/>'; break;
+          case "sym": g = '<line x1="4" y1="12" x2="20" y2="12" '+st+'/><line x1="7" y1="8" x2="17" y2="8" '+st+'/><line x1="7" y1="16" x2="17" y2="16" '+st+'/>'; break;
+        }
+        return '<svg class="gdicon" viewBox="0 0 24 24" width="'+s+'" height="'+s+'" aria-hidden="true">'+g+'</svg>';
+      }
+      (function(){ var cats = ["Form","Profile","Orientation","Location","Runout"], h = "";
+        cats.forEach(function(c){ h += '<optgroup label="'+c+'">' + GDT.CH.filter(function(x){ return x.cat === c; }).map(function(x){ return '<option value="'+x.id+'"'+(x.id === "pos" ? " selected" : "")+'>'+esc(x.name)+'</option>'; }).join("") + '</optgroup>'; });
+        $("gfCh").innerHTML = h; })();
+      function gdNum(id){ var s = $(id).value; if(s === "" || s === null) return null; var v = Number(s); return isFinite(v) ? v : null; }
+      function gdNums(text){ return String(text || "").split(/[\s,;]+/).filter(Boolean).map(Number); }
+      /* the frame as drawn: boxes for symbol | tolerance with modifiers | datums */
+      function gdFrameSVG(f){
+        var fs = 15, H = 34, cells = [], c = GDT.ch(f.ch);
+        var tolTxt = (f.dia ? "Ø" : "") + trimNum(f.tol, 4) + (f.mod ? (f.mod === "M" ? " Ⓜ" : " Ⓛ") : "") + (f.ft === "F" ? " Ⓕ" : f.ft === "T" ? " Ⓣ" : "") + (f.proj ? " Ⓟ" + trimNum(f.proj, 3) : "") + (f.u !== null ? " Ⓤ" + trimNum(f.u, 4) : "");
+        cells.push({ w: 40, icon: c.id }); cells.push({ w: Math.max(70, tolTxt.length * fs * 0.62 + 18), t: tolTxt });
+        f.datums.forEach(function(d){ if(!d.l) return; var tx = d.l + (d.m === "M" ? " Ⓜ" : d.m === "L" ? " Ⓛ" : ""); cells.push({ w: Math.max(36, tx.length * fs * 0.62 + 16), t: tx }); });
+        var W = cells.reduce(function(s, x){ return s + x.w; }, 0) + 2, x = 1, g = "";
+        cells.forEach(function(cl){ g += '<rect x="'+x+'" y="1" width="'+cl.w+'" height="'+H+'" fill="none" stroke="currentColor" stroke-width="1.5"/>';
+          if(cl.icon) g += '<g transform="translate('+(x + cl.w / 2 - 11)+',7)">' + gdIcon(cl.icon, 22).replace('<svg ', '<svg x="0" y="0" ') + '</g>';
+          else g += '<text x="'+(x + cl.w / 2)+'" y="'+(H / 2 + fs * 0.38 + 1)+'" font-size="'+fs+'" text-anchor="middle" fill="currentColor" font-family="var(--mono)">'+esc(cl.t)+'</text>';
+          x += cl.w; });
+        return '<div class="gdframe"><svg viewBox="0 0 '+W+' '+(H + 2)+'" width="'+W+'" height="'+(H + 2)+'" role="img" aria-label="Feature control frame">'+g+'</svg></div>';
+      }
+      function gdFcfRead(){
+        var c = GDT.ch($("gfCh").value), feat = $("gfFeat").value, fos = feat !== "surf", cylF = feat === "hole" || feat === "pin";
+        var f = { ch: c.id, fos: fos, dia: $("gfDia").value === "1", tol: gdNum("gfTol"), mod: $("gfMod").value, u: gdNum("gfU"), proj: gdNum("gfP"), ft: $("gfFT").value,
+          datums: [1, 2, 3].map(function(i){ return { l: $("gfD" + i).value.trim().toUpperCase(), m: $("gfM" + i).value }; }) };
+        var chk = GDT.check(f), ds = f.datums.filter(function(d){ return d.l; });
+        var subj = !fos ? "the surface" : cylF ? "the axis of the " + (feat === "hole" ? "hole" : "pin") : "the centre (median) plane of the " + (feat === "slot" ? "slot" : "tab");
+        var h = (f.tol > 0 ? gdFrameSVG(f) : "");
+        chk.errors.forEach(function(e){ h += '<div class="flag red"><strong>Not a valid callout:</strong> ' + esc(e) + '</div>'; });
+        chk.warns.forEach(function(e){ h += '<div class="flag amber">' + esc(e) + '</div>'; });
+        var mean = [];
+        var zoneTxt = f.dia && c.dia ? "a cylinder Ø" + trimNum(f.tol, 4) : (c.cat === "Runout" ? "a full indicator movement of " + trimNum(f.tol, 4) : "a zone " + trimNum(f.tol, 4) + " wide");
+        var rel = c.id === "pos" ? ", centred on the true position given by the basic (boxed) dimensions" : c.id === "perp" ? ", at 90° to the datum" : c.id === "par" ? ", parallel to the datum" : c.id === "ang" ? ", at the basic angle to the datum" : "";
+        if(c.cat === "Runout") mean.push("While the part turns 360° about the datum axis (" + (ds.map(function(d){ return d.l; }).join(", ") || "?") + "), the indicator on " + (fos ? "the feature's surface" : "the surface") + " must move no more than " + trimNum(f.tol, 4) + (c.id === "trun" ? " over the whole surface (indicator also travelling along it)." : " at any one circle (each circle on its own)."));
+        else if(c.cat === "Profile") { var up = f.u !== null ? f.u : f.tol / 2; mean.push("Every point of " + (c.id === "pline" ? "each cross-section line of " : "") + "the surface must lie in a zone " + trimNum(f.tol, 4) + " wide around the true profile: " + trimNum(up, 4) + " outside the material and " + trimNum(f.tol - up, 4) + " inside" + (f.u !== null ? " (Ⓤ sets the outside part)." : " (equal both sides).")); }
+        else mean.push("The " + subj.replace(/^the /, "") + " must lie within " + zoneTxt + rel + ".");
+        if(ds.length && c.datum !== "none") mean.push("Datum order: " + ds.map(function(d, i){ return d.l + " " + ["primary (the part sits on it first, most contact)", "secondary", "tertiary"][i] + (d.m === "M" ? " at MMB" : d.m === "L" ? " at LMB" : ""); }).join(", ") + ".");
+        if(ds.some(function(d){ return d.m; }) && c.cat !== "Runout") mean.push("A datum at MMB / LMB: when that datum feature is not at its MMB (or LMB) size, the part may shift on its datum simulator. This datum shift moves the whole datum frame — and every feature located to it — as one; it is not added to the tolerance of each feature.");
+        if(f.mod === "M" && c.mod && fos) mean.push("Ⓜ: the " + trimNum(f.tol, 4) + " applies when the feature is at its maximum material size (" + (feat === "hole" || feat === "slot" ? "smallest" : "largest") + "). Every bit the actual size departs toward LMC adds the same amount of bonus tolerance. The gauge boundary is the virtual condition (" + (feat === "hole" || feat === "slot" ? "MMC − tolerance" : "MMC + tolerance") + "), so a functional gauge can check it.");
+        if(f.mod === "L" && c.mod && fos) mean.push("Ⓛ: the " + trimNum(f.tol, 4) + " applies at least material size (" + (feat === "hole" || feat === "slot" ? "largest" : "smallest") + "); bonus grows as the size moves toward MMC. Usually used to protect a minimum wall or edge distance.");
+        if(!f.mod && c.mod && fos) mean.push("No modifier (RFS): the " + trimNum(f.tol, 4) + " stays the same at any size — no bonus.");
+        if(f.proj) mean.push("Ⓟ: the zone is projected " + trimNum(f.proj, 3) + " out of the part, where the mating part (bolt, stud, pin) sits, so a tilted hole is caught.");
+        if(f.ft === "F") mean.push("Ⓕ: checked in the free state — the part is not clamped or restrained.");
+        if(f.ft === "T") mean.push("Ⓣ: only the plane touching the high points of the surface must be within the zone, not every point.");
+        h += '<h4>What it means</h4><ul class="gdlist">' + mean.map(function(m){ return '<li>' + esc(m) + '</li>'; }).join("") + '</ul>';
+        h += '<h4>' + gdIcon(c.id, 18) + ' ' + esc(c.name) + ' — the rule</h4><p class="small"><strong>Category:</strong> ' + c.cat + ' · <strong>Datums:</strong> ' + ({ none: "not allowed", optional: "optional", required: "required" })[c.datum] + ' · <strong>Ⓜ / Ⓛ:</strong> ' + (c.mod ? "allowed on a feature of size" : "not allowed") + '<br><strong>Zone:</strong> ' + esc(c.zone) + '<br>' + esc(c.note) + '</p>';
+        /* calculators that fit */
+        var go = [];
+        if(c.id === "pos" && fos){ go.push(["mmc", "Bonus, virtual & resultant condition"]); go.push(["pat", "Check every hole of a pattern"]); go.push(["wall", "Minimum wall thickness"]); }
+        if((c.cat === "Orientation" || c.id === "straight") && fos && f.mod) go.push(["ori", "Orientation / straightness with bonus"]);
+        if(c.cat === "Runout" || c.id === "flat" || (c.id === "straight" && !fos)) go.push(["rd", "From indicator readings / points"]);
+        if(c.cat === "Profile") go.push(["prof", "Profile from measured deviations"]);
+        if(go.length && !chk.errors.length) h += '<div class="gdgo">' + go.map(function(x){ return '<button type="button" class="ghost" data-gdgo="' + x[0] + '">' + esc(x[1]) + ' →</button>'; }).join("") + '</div>';
+        return h;
+      }
+      /* a new characteristic starts from a legal frame for it (the user then matches the drawing) */
+      function gdFcfDefaults(id){
+        var c = GDT.ch(id), feat = $("gfFeat").value, set = function(i, l, m){ $("gfD" + i).value = l; $("gfM" + i).value = m || ""; };
+        if(id === "flat" || c.cat === "Profile") feat = "surf";
+        if(id === "circ" || id === "cyl" || c.cat === "Runout" || id === "conc") feat = feat === "hole" ? "hole" : "pin";
+        if(id === "pos" && feat === "surf") feat = "hole";
+        if(id === "sym") feat = "slot";
+        $("gfFeat").value = feat;
+        var cylF = feat === "hole" || feat === "pin";
+        $("gfDia").value = c.dia && cylF && id !== "flat" ? "1" : "0";
+        if(!c.mod || feat === "surf") $("gfMod").value = ""; else if(id === "pos") $("gfMod").value = "M";
+        if(c.cat !== "Profile") $("gfU").value = "";
+        if(c.datum === "none"){ set(1, ""); set(2, ""); set(3, ""); }
+        else if(c.cat === "Runout" || c.cat === "Orientation" || c.legacy){ set(1, "A"); set(2, ""); set(3, ""); }
+        else if(!$("gfD1").value){ set(1, "A"); set(2, "B"); set(3, "C"); }
+        if(c.cat === "Runout"){ $("gfM1").value = ""; }
+      }
+      function gdGo(mode){
+        /* carry the frame's values into the calculator it opens */
+        var c = $("gfCh").value, feat = $("gfFeat").value, tol = $("gfTol").value, mod = $("gfMod").value || "S", ext = feat === "pin" || feat === "tab";
+        if(mode === "mmc"){ $("gdFeat").value = ext ? "pin" : "hole"; $("gdMod").value = mod; $("gdTol").value = tol; }
+        if(mode === "pat"){ $("gpFeat").value = ext ? "pin" : "hole"; $("gpMod").value = mod; $("gpTol").value = tol; var d = [1, 2, 3].map(function(i){ return $("gfM" + i).value; }); if(d.indexOf("M") < 0) $("gpDFeat").value = ""; }
+        if(mode === "ori"){ if(["perp","par","ang","straight"].indexOf(c) >= 0) $("goCh").value = c; $("goFeat").value = ext ? "pin" : "hole"; $("goMod").value = mod; $("goTol").value = tol; }
+        if(mode === "rd"){ $("grType").value = c === "trun" ? "trun" : c === "crun" ? "crun" : c === "flat" ? "flati" : "stri"; $("grTol").value = tol; }
+        if(mode === "prof"){ $("gqTol").value = tol; $("gqU").value = $("gfU").value; }
+        if(mode === "wall"){ $("gwTol1").value = tol; $("gwMod1").value = mod; }
+        $("gdMode").value = mode; gdRender();
+        if($("gdMode").scrollIntoView) $("gdMode").scrollIntoView({ block:"start" });
+      }
+      function gdTbl(rows){ return '<table class="grid"><tbody>' + rows.map(function(x){ return '<tr><td style="text-align:left;font-family:var(--sans)">' + esc(x[0]) + "</td><td>" + x[1] + "</td></tr>"; }).join("") + "</tbody></table>"; }
+      function gdVerdict(ok){ return ' <span style="color:' + (ok ? "var(--green-ink)" : "var(--red-ink)") + ';font-weight:600">' + (ok ? "✓ accept" : "✗ reject") + "</span>"; }
+      function gdPatRead(){
+        var f = function(x){ return trimNum(x, 5); }, tol = gdNum("gpTol"), mn = gdNum("gpMin"), mx = gdNum("gpMax");
+        if(tol === null || mn === null || mx === null || mx < mn) return '<p class="small">Enter the tolerance and size min ≤ max.</p>';
+        var bad = [], holes = [];
+        String($("gpData").value || "").split(/\n/).forEach(function(l, i){ if(!l.trim()) return; var p = l.split(/[,;\t ]+/).filter(Boolean).map(Number);
+          if(p.length < 2 || !isFinite(p[0]) || !isFinite(p[1]) || (p.length > 2 && !isFinite(p[2]))) { bad.push(i + 1); return; } holes.push({ dx: p[0], dy: p[1], size: p.length > 2 ? p[2] : null }); });
+        if(bad.length) return '<p class="small" style="color:var(--red-ink)">Line ' + bad.join(", ") + ' is not “Δx, Δy, size”.</p>';
+        if(!holes.length) return '<p class="small">Add at least one line.</p>';
+        var shift = 0, sNote = "", dfeat = $("gpDFeat").value, mmb = gdNum("gpMMB"), dact = gdNum("gpDAct");
+        if(dfeat){
+          if(mmb === null || dact === null) sNote = '<p class="small">Enter the datum feature’s MMB and actual mating size to use datum shift.</p>';
+          else { var wrong = dfeat === "hole" ? dact < mmb : dact > mmb; if(wrong) sNote = '<div class="flag amber">The datum ' + dfeat + ' is beyond its MMB (' + (dfeat === "hole" ? "smaller" : "larger") + '), so it would not fit its datum simulator — no datum shift; check the datum feature first.</div>'; else shift = Math.abs(dact - mmb); }
+        }
+        var R = GDT.pattern(holes, { feat: $("gpFeat").value, mod: $("gpMod").value, tol: tol, mn: mn, mx: mx, shift: shift });
+        var h = sNote + '<div class="gridscroll"><table class="grid"><thead><tr><th>#</th><th>Δx</th><th>Δy</th><th>Size</th><th>Bonus</th><th>Allowed Ø</th><th>Position Ø</th>' + (shift ? '<th>After shift</th>' : '') + '<th></th></tr></thead><tbody>' +
+          R.rows.map(function(r, i){ return '<tr><td>' + (i + 1) + '</td><td>' + f(r.dx) + '</td><td>' + f(r.dy) + '</td><td>' + (r.size === null ? "—" : f(r.size) + (r.inSize === false ? ' <span style="color:var(--red-ink)">out of size</span>' : "")) + '</td><td>' + f(r.bonus) + '</td><td>' + f(r.allowed) + '</td><td>' + f(r.dev0) + '</td>' + (shift ? '<td>' + f(r.dev) + '</td>' : '') + '<td>' + gdVerdict(shift ? r.ok : r.ok0) + '</td></tr>'; }).join("") + '</tbody></table></div>';
+        var nBad = R.rows.filter(function(r){ return !(shift ? r.ok : r.ok0); }).length;
+        h += '<div class="flag ' + (nBad ? 'red' : 'green') + '"><strong>' + (nBad ? nBad + ' of ' + R.rows.length + ' ' + ($("gpFeat").value === "hole" ? "holes" : "pins") + ' out.' : 'All ' + R.rows.length + ' within position.') + '</strong> ' +
+          (shift ? 'Datum shift available Ø' + f(shift) + ' (|' + f(dact) + ' − ' + f(mmb) + '|). The true positions were moved together by Δx ' + f(R.tx) + ', Δy ' + f(R.ty) + ' (Ø' + f(R.shiftUsed) + ' of the Ø' + f(shift) + ') to leave the most margin on the worst ' + ($("gpFeat").value === "hole" ? "hole" : "pin") + (R.ok0 ? '; it passes without the shift too.' : R.ok ? '; it passes only with the shift.' : '; even the best shift is not enough.') : 'Each one’s allowed Ø is the tolerance plus its own bonus.') + '</div>';
+        h += '<p class="small">Position Ø = 2√(Δx² + Δy²). Datum shift is used by translating the whole pattern (no rotation); a CMM that also allows rotation (a second datum feature at MMB) may find a little more.</p>';
+        return h;
+      }
+      function gdOriRead(){
+        var f = function(x){ return trimNum(x, 5); }, tol = gdNum("goTol"), mn = gdNum("goMin"), mx = gdNum("goMax"), act = gdNum("goAct"), err = gdNum("goErr");
+        if(tol === null || mn === null || mx === null || mx < mn) return '<p class="small">Enter the tolerance and size min ≤ max.</p>';
+        var feat = $("goFeat").value, mod = $("goMod").value, r = GDT.bound(feat, mod, tol, mn, mx, act), nm = $("goCh").selectedOptions[0].textContent;
+        var rows = [["MMC / LMC", f(r.MMC) + " / " + f(r.LMC)], ["Virtual condition", f(r.VC) + (mod === "M" ? " (functional gauge size)" : "")], ["Max bonus", f(r.bonusMax)]];
+        if(act !== null){ rows.push(["Actual size", f(act) + (r.inSize ? " — within size" : " — OUT of size")]); rows.push(["Bonus / tolerance allowed", f(r.bonus) + " / " + f(r.allowed)]);
+          if(err !== null) rows.push([nm + " measured", f(err) + gdVerdict(r.inSize && err <= r.allowed + 1e-12)]); }
+        var h = gdTbl(rows);
+        if($("goCh").value === "straight") h += '<p class="small">Axis straightness on a feature of size is an exception to Rule #1: the part may exceed the MMC envelope, up to the virtual condition ' + f(r.VC) + '.</p>';
+        else h += '<p class="small">Orientation does not locate the feature; the virtual condition here is relative to the datum only.</p>';
+        return h;
+      }
+      function gdRdRead(){
+        var f = function(x){ return trimNum(x, 5); }, tol = gdNum("grTol"), ty = $("grType").value, txt = $("grData").value;
+        $("grDataL").textContent = ty === "flatp" ? "Points: x, y, z — one per line" : "Readings (spaces, commas or new lines)";
+        if(tol === null || !(tol > 0)) return '<p class="small">Enter the tolerance.</p>';
+        if(ty === "flatp"){
+          var pts = [], bad = [];
+          String(txt).split(/\n/).forEach(function(l, i){ if(!l.trim()) return; var p = l.split(/[,;\t ]+/).filter(Boolean).map(Number); if(p.length < 3 || p.some(function(v){ return !isFinite(v); })) bad.push(i + 1); else pts.push(p.slice(0, 3)); });
+          if(bad.length) return '<p class="small" style="color:var(--red-ink)">Line ' + bad.join(", ") + ' is not “x, y, z”.</p>';
+          var P = GDT.lsqPlane(pts); if(!P) return '<p class="small">Need at least 3 points that are not all on one line.</p>';
+          var ok = P.flat <= tol + 1e-12;
+          return gdTbl([["Points", String(P.n)], ["Flatness (least-squares plane)", f(P.flat) + gdVerdict(ok)], ["Highest / lowest point from the plane", "+" + f(P.hi) + " / " + f(P.lo)]]) +
+            '<p class="small">The standard’s flatness is the minimum-zone value, which is never larger than the least-squares value. So ' + (ok ? 'this passes.' : 'over tolerance here may still pass with a minimum-zone fit (most CMM software offers it) — check that before rejecting.') + '</p>';
+        }
+        var v = gdNums(txt), bad2 = v.filter(function(x){ return !isFinite(x); }).length;
+        if(bad2) return '<p class="small" style="color:var(--red-ink)">' + bad2 + ' reading(s) are not numbers.</p>';
+        var F = GDT.fim(v); if(!F || F.n < 2) return '<p class="small">Enter at least two readings.</p>';
+        var okF = F.fim <= tol + 1e-12, nm = { crun: "Circular runout (FIM)", trun: "Total runout (FIM)", flati: "Flatness (indicator range)", stri: "Straightness (indicator range)" }[ty];
+        var note = { crun: "Runout is the full indicator movement (highest − lowest) while the part turns 360° on the datum axis. Check several circles along the feature; each must pass on its own.",
+          trun: "Total runout: all readings over the whole surface (part turning, indicator travelling along it parallel to the datum axis) — one range for everything.",
+          flati: "With the part set on three supports so three far-apart points read the same, the indicator range is at least the true (minimum-zone) flatness: a pass is a pass, a fail may still pass a minimum-zone check. Readings taken with the part simply resting on the plate measure parallelism to the opposite face, not flatness.",
+          stri: "Readings along a line against a straight reference: the range is at least the true straightness of that line (a pass is a pass). Rotate the line (subtract a best-fit line) on a CMM to get the minimum-zone value." }[ty];
+        return gdTbl([["Readings", String(F.n)], ["Highest / lowest", f(F.max) + " / " + f(F.min)], [nm, f(F.fim) + gdVerdict(okF)]]) + '<p class="small">' + note + '</p>';
+      }
+      function gdProfRead(){
+        var f = function(x){ return trimNum(x, 5); }, tol = gdNum("gqTol"), u = gdNum("gqU"), v = gdNums($("gqData").value);
+        if(tol === null || !(tol > 0)) return '<p class="small">Enter the profile tolerance.</p>';
+        if(u !== null && (u < 0 || u > tol)) return '<p class="small" style="color:var(--red-ink)">The Ⓤ value must be between 0 and the total tolerance.</p>';
+        if(!v.length || v.some(function(x){ return !isFinite(x); })) return '<p class="small">Enter the deviations as numbers.</p>';
+        var P = GDT.profile(v, tol, u), out = P.rows.filter(function(r){ return !r.ok; });
+        return gdTbl([["Zone", "+" + f(P.up) + " (outside) to " + f(P.lo) + " (inside)" + (u === null ? " — equal" : " — Ⓤ" + f(u))], ["Points", String(v.length)], ["Largest + / largest −", f(Math.max.apply(null, v)) + " / " + f(Math.min.apply(null, v))], ["Profile (located to its datums)", (out.length ? out.length + " point(s) outside" : "all points inside") + gdVerdict(!out.length)], ["Spread max − min (form only, no datums)", f(P.span) + gdVerdict(P.formOk)]]) +
+          '<p class="small">With datums the deviations are measured with the part held in its datum frame, so each point must fall inside the zone. A profile with no datums controls shape only: the zone may float and tilt, so the best-fit spread is what counts — compare it with the tolerance (the spread of raw deviations is never smaller than the best-fit spread).</p>';
+      }
+      function gdWallRead(){
+        var f = function(x){ return trimNum(x, 5); }, basic = gdNum("gwBasic"), two = $("gwCase").value === "holes";
+        $("gwH2").classList.toggle("hidden", !two);
+        function rc(i){ var mn = gdNum("gwMin" + i), mx = gdNum("gwMax" + i), t = gdNum("gwTol" + i); if(mn === null || mx === null || t === null || mx < mn) return null; return GDT.bound("hole", $("gwMod" + i).value, t, mn, mx, null); }
+        var r1 = rc(1), r2 = two ? rc(2) : null;
+        if(basic === null || !r1 || (two && !r2)) return '<p class="small">Enter the basic distance and each hole’s size limits and position tolerance.</p>';
+        var w = two ? GDT.wallHoles(basic, Math.max(r1.VC, r1.RC), Math.max(r2.VC, r2.RC)) : GDT.wallEdge(basic, Math.max(r1.VC, r1.RC));
+        var o1 = Math.max(r1.VC, r1.RC), o2 = two ? Math.max(r2.VC, r2.RC) : 0; /* a hole's outer boundary: RC at Ⓜ / RFS, VC at Ⓛ */
+        var rows = [["Hole 1 outer boundary (largest extent)", "Ø" + f(o1)]]; if(two) rows.push(["Hole 2 outer boundary", "Ø" + f(o2)]);
+        rows.push(["Minimum wall", '<strong>' + f(w) + '</strong>' + (w <= 0 ? ' <span style="color:var(--red-ink)">— the holes can break through</span>' : '')]);
+        return gdTbl(rows) + '<p class="small">' + (two ? "Basic centre distance − B₁/2 − B₂/2" : "Basic distance − B/2") + ', where B is the hole’s outer boundary: at Ⓜ its resultant condition LMC + tolerance + (LMC − MMC); at Ⓛ its virtual condition LMC + tolerance; at RFS LMC + tolerance.</p>';
+      }
       /* GD&T */
       function gdMmc(feat, mod, tol, mn, mx, act){
         var hole = feat === "hole", MMC = hole ? mn : mx, LMC = hole ? mx : mn, r = { MMC:MMC, LMC:LMC };
@@ -11782,6 +12249,9 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       function gdRender(){
         var m = $("gdMode").value, o = $("gdOut");
         $("gdMmc").classList.toggle("hidden", m !== "mmc"); $("gdFast").classList.toggle("hidden", m !== "fast"); $("gdUnc").classList.toggle("hidden", m !== "unc");
+        ["Fcf","Pat","Ori","Rd","Prof","Wall"].forEach(function(k){ $("gd" + k).classList.toggle("hidden", m !== k.toLowerCase()); });
+        if(m === "fcf"){ o.innerHTML = gdFcfRead(); return; } if(m === "pat"){ o.innerHTML = gdPatRead(); return; } if(m === "ori"){ o.innerHTML = gdOriRead(); return; }
+        if(m === "rd"){ o.innerHTML = gdRdRead(); return; } if(m === "prof"){ o.innerHTML = gdProfRead(); return; } if(m === "wall"){ o.innerHTML = gdWallRead(); return; }
         function n(id){ var s = $(id).value; if(s === "") return null; var v = Number(s); return isFinite(v) ? v : null; }
         function f(x){ return trimNum(x, 5); }
         var h = "";
@@ -11825,6 +12295,10 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       $("gdMode").addEventListener("change", function(){ holdScroll(gdRender); });
       ["gdFeat","gdMod"].forEach(function(id){ $(id).addEventListener("change", function(){ holdScroll(gdRender); }); });
       ["gdTol","gdMin","gdMax","gdAct","gdDx","gdDy","gdH","gdF","gdT1","gdUData","gdK","gdUTol"].forEach(function(id){ $(id).addEventListener("input", gdRender); });
+      ["gfTol","gfU","gfP","gfD1","gfD2","gfD3","gpData","gpTol","gpMin","gpMax","gpMMB","gpDAct","goTol","goMin","goMax","goAct","goErr","grTol","grData","gqTol","gqU","gqData","gwBasic","gwMin1","gwMax1","gwTol1","gwMin2","gwMax2","gwTol2"].forEach(function(id){ $(id).addEventListener("input", gdRender); });
+      $("gfCh").addEventListener("change", function(){ gdFcfDefaults(this.value); });
+      ["gfCh","gfFeat","gfDia","gfMod","gfFT","gfM1","gfM2","gfM3","gpFeat","gpMod","gpDFeat","goCh","goFeat","goMod","grType","gwCase","gwMod1","gwMod2"].forEach(function(id){ $(id).addEventListener("change", function(){ holdScroll(gdRender); }); });
+      $("gdOut").addEventListener("click", function(e){ var b = e.target.closest ? e.target.closest("[data-gdgo]") : null; if(b) gdGo(b.getAttribute("data-gdgo")); });
       cyRender(); cyIsoRender(); gdRender();
 
       /* ======================================================================
@@ -13756,7 +14230,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           ["aql","AQL Lookup","AQL sampling plan Z1.4 lot size sample size accept reject inspection level code letter"],
           ["threads","Threads","thread threads calculator limits M10 UNC UNF NPT BSP major minor pitch diameter internal external nut tapped hole tap bolt screw female male metric ISO 965 class 6g 6H 2A 2B 3A 3B gauge plug ring go no-go Acme custom special"],
           ["cyl","Cylinder & oil","cylinder force push pull area speed flow rod buckling euler johnson column tube hoop stress barlow lame pressure iso 4406 cleanliness particle count oil code"],
-          ["gdt","GD&T & uncertainty","gdt gd&t mmc lmc bonus tolerance virtual condition resultant condition position fastener floating fixed uncertainty gum budget expanded k=2 tur 14253"],
+          ["gdt","GD&T helper & uncertainty","gdt gd&t geometric tolerance feature control frame fcf read explain symbol datum mmb lmb datum shift mmc lmc rfs bonus tolerance virtual condition resultant condition position hole pattern cmm perpendicularity parallelism angularity straightness flatness circularity cylindricity profile unequally disposed runout total runout fim indicator wall thickness fastener floating fixed projected free state tangent plane concentricity symmetry uncertainty gum budget expanded k=2 tur 14253"],
           ["msa","More MSA","msa type 1 gage study cg cgk bias linearity attribute agreement kappa fleiss cohen effectiveness miss rate false alarm vda 5 aiag gauge capability"],
           ["fits","Fits (ISO 286)","fit fits tolerance iso 286 hole shaft h7 g6 h8 f7 k6 p6 clearance interference transition it grade limits bore pin bushing press fit"],
           ["gentol","General tolerances (ISO 2768)","general tolerance tolerances iso 2768 2768-m 2768-mk mk fh title block untoleranced dimension default tolerance linear angular chamfer radius broken edge straightness flatness perpendicularity symmetry run-out runout H K L f m c v iso 22081"],

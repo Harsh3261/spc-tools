@@ -1,4 +1,4 @@
-const CACHE = "spc-tools-v75-tukey-ranks-normality";
+const CACHE = "spc-tools-v76-gdt-helper";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

@@ -1,3 +1,34 @@
+# Note for Muse — GD&T helper (2026-12-11, v76)
+
+Harsh asked (by voice) for an "ultimate GD&T helper / calculator" in SPC Tools — MMC, LMC and so on, with the calculator
+that fits each symbol, from good sources. Built into the existing tool, now "GD&T helper & uncertainty" (Measure group).
+New scope by explicit request; no tabulated reference values were added.
+- Read a feature control frame (new default): pick the characteristic, controlled feature, Ø, tolerance, Ⓜ/Ⓛ, Ⓤ, Ⓟ,
+  Ⓕ/Ⓣ and up to three datums with MMB/LMB. Draws the frame (symbols as SVG, so iPhone fonts don't matter), says in plain
+  words what it means, flags illegal callouts (datum on a form control, Ⓜ on runout/circularity/cylindricity/profile/a
+  plain surface, Ø where no axis is controlled, Ⓤ off profile or out of range, missing datum, a datum twice, MMB on a
+  runout datum), and links to the calculator that fits, carrying the values across. Choosing a characteristic resets
+  the frame to a legal one for it.
+- Rules per ASME Y14.5-2018, each paired from two independent sources (verified 2026-12-11): [Z] the ZEISS poster "Form
+  and location tolerances according to ASME Y14.5" and [B] GD&T Basics (gdandtbasics.com: runout, total runout, MMC and
+  Ⓤ pages). Forum posts were read for context only, never as a source. 12 characteristics; concentricity and symmetry
+  kept, marked as removed in 2018 (older drawings, ISO). Ⓤ: the value after it is the material-adding (outside) part [B][Z].
+- New calculators: hole pattern from CMM Δx, Δy, size — each hole's own bonus, and datum shift from a datum feature at
+  MMB used correctly: the pattern is translated as one (exact minimax by bisection over disc intersections), never added
+  to each hole's tolerance; orientation / axis straightness with bonus; runout and flatness/straightness from indicator
+  readings (FIM) or a least-squares plane through x, y, z points (stated as an upper bound of minimum-zone flatness);
+  profile from deviations, equal or Ⓤ; minimum wall hole-to-edge and hole-to-hole from each hole's outer boundary.
+  Existing bonus / virtual / resultant condition, fastener and GUM calculators unchanged.
+Tests: tests/gdt.test.js (83 checks: the rule matrix typed from [Z][B]; boundaries equal gdMmc; datum-shift fit against
+an 801×801 brute-force grid and 25 random patterns; plane fit vs NumPy; Ⓤ, FIM, wall hand-worked), tests/gdt.e2e.js
+(19 checks at phone width, values typed by hand). All *.test.js and e2e OK (cross.e2e.js needs the Materials Atlas repo).
+No page errors. sw.js → spc-tools-v76-gdt-helper.
+Flags for Satureday:
+- Datum shift is translation only. Rotation (when a second datum feature of size is also at MMB) and composite /
+  simultaneous-requirement patterns are not modelled; the screen says so.
+- Not built: composite position (two-tier frames), profile best-fit with datums, ISO 1101 differences beyond the removed
+  symbols. Propose only if Harsh wants them.
+
 # Note for Muse — Workbench: Tukey, Mann–Whitney, Kruskal–Wallis, normality, Sunday weeks (2026-12-11, v75)
 
 Harsh's call (relayed by Saturday): build the items flagged in v74. Feature only; no reference data was added or changed.
