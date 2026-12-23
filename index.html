@@ -206,6 +206,7 @@
       .flags{margin-top:10px}
       .flag{border-radius:8px; padding:10px 12px; font-size:14px; line-height:1.5; margin-bottom:8px; border:1px solid}
       .flag.red{background:rgba(255,77,94,.09); border-color:rgba(255,77,94,.48); color:var(--red-ink)}
+      .stale{opacity:.38}
       .flag.amber{background:rgba(255,138,76,.08); border-color:rgba(255,138,76,.45); color:var(--amber-ink)}
       .flag.green{background:rgba(61,220,151,.07); border-color:rgba(61,220,151,.42); color:var(--green-ink)}
       .flag strong{color:inherit}
@@ -1701,7 +1702,7 @@
       <!-- ============ TOOL : GENERAL TOLERANCES (ISO 2768) ============ -->
       <section class="tool" id="tool-gentol" role="tabpanel" aria-labelledby="tabbtn-gentol">
         <div class="card">
-          <h2>General tolerances — ISO 2768</h2>
+          <h2>General tolerances — ISO 2768 (1989 tables)</h2>
           <p class="guru">When a drawing dimension has no tolerance of its own, the title-block note sets it. "ISO 2768-mK" means class <strong>m</strong> for sizes and angles (Part 1) and class <strong>K</strong> for form and orientation (Part 2). Enter the size, pick the classes, and read the limits.</p>
           <div class="row3">
             <div><label class="flabel" for="gtSize">Nominal size (or length)</label><input id="gtSize" type="number" step="any" inputmode="decimal" value="50"></div>
@@ -1714,18 +1715,18 @@
           </div>
           <div id="gtOut" aria-live="polite"></div>
           <details class="thfind" style="margin-top:14px">
-            <summary>Full tables — ISO 2768-1 (f m c v) and ISO 2768-2 (H K L)</summary>
+            <summary>Full tables — ISO 2768-1:1989 (f m c v) and ISO 2768-2:1989 (H K L)</summary>
             <div id="gtTables"></div>
           </details>
           <details class="thfind" style="margin-top:10px">
             <summary>Learn — reading a general-tolerance note</summary>
             <p class="small"><strong>Only untoleranced features.</strong> A dimension with its own tolerance, a basic (boxed) dimension, or a reference (bracketed) dimension is not covered.<br>
-            <strong>Over the general tolerance is not automatic rejection</strong> — ISO 2768-1 says a part outside a general tolerance should only be rejected if its function is impaired. Your customer's agreement or drawing can say otherwise.<br>
+            <strong>Over the general tolerance is not automatic rejection under the 1989 edition</strong> — ISO 2768-1:1989 says a part outside a general tolerance should only be rejected if its function is impaired. ISO 2768:2026 deleted that clause. Your customer's agreement or drawing can say otherwise.<br>
             <strong>Part 2 does not cover</strong> cylindricity, profile of any line or surface, angularity, coaxiality, position or total run-out.<br>
             <strong>"-E"</strong> on the end (e.g. ISO 2768-mK-E) adds the envelope requirement to every single feature of size.<br>
-            <strong>Status:</strong> ISO 2768-1:1989 has been withdrawn and replaced by ISO 2768:2026 (published 2026-11-09, ISO catalogue). The values below are from the 1989 text and have not yet been re-verified against the 2026 edition. ISO 2768-2:1989 was withdrawn and replaced by ISO 22081:2021, which has no H/K/L classes — but H/K/L notes are still on many drawings in use, and they mean these values.</p>
+            <strong>Status:</strong> ISO 2768-1:1989 has been withdrawn and replaced by ISO 2768:2026 (published 2026-11-09, ISO catalogue). The values here are from the 1989 text. Published guides to the 2026 edition say the size and angle values for f, m, c and v did not change, but that it covers sizes only: a hole position or other distance now needs its own tolerance. We have not seen the 2026 tables ourselves. ISO 2768-2:1989 was withdrawn and replaced by ISO 22081:2021, which has no H/K/L classes — but H/K/L notes are still on many drawings in use, and they mean these values.</p>
           </details>
-          <p class="cite">ISO 2768-1:1989 Tables 1–3 and ISO 2768-2:1989 Tables 1–4. Every cell checked 2026-11-21 against the standards' own preview text and at least one independent reproduction (Wevolver transcription; Starrapid, camcut and University of Wisconsin metrology sheets). Where a reproduction disagreed (one prints ±0°20′ for class c, 120–400 mm), the standard's own text was used (±0°15′). Status: ISO 22081:2021 replaced ISO 2768-2 (ISO catalogue). Edition watch 2026-12-02: ISO 2768:2026 (Ed 2) replaces ISO 2768-1:1989; its Foreword (FDIS) lists the removal of the broken-edge limits, scope narrowed to linear and angular sizes, and the rejection clause deleted. The linear and angular tables have not been seen in the 2026 text.</p>
+          <p class="cite">ISO 2768-1:1989 Tables 1–3 and ISO 2768-2:1989 Tables 1–4. Every cell checked 2026-11-21 against the standards' own preview text and at least one independent reproduction (Wevolver transcription; Starrapid, camcut and University of Wisconsin metrology sheets). Where a reproduction disagreed (one prints ±0°20′ for class c, 120–400 mm), the standard's own text was used (±0°15′). Status: ISO 22081:2021 replaced ISO 2768-2 (ISO catalogue). Edition watch 2026-12-02: ISO 2768:2026 (Ed 2) replaces ISO 2768-1:1989; its Foreword (FDIS) lists the removal of the broken-edge limits, scope narrowed to linear and angular sizes, and the rejection clause deleted. The linear and angular tables have not been seen in the 2026 text; checked 2026-12-23, two shop guides (Haizol, Arptech) report the same classes and the values printed here, and Haizol and KMRapid report that distances are no longer covered (secondary sources only, see GAPS 14).</p>
         </div>
       </section>
 
@@ -3322,7 +3323,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         if(st.outCtrl.length) flags += '<div class="flag amber"><strong>Out of control:</strong> part'+(st.outCtrl.length>1?"s ":" ")+st.outCtrl.join(", ")+' beyond the 3σ control limits (in spec, but a special cause is likely). Investigate before adjusting.</div>';
         st.runs.forEach(function(r){ flags += '<div class="flag amber"><strong>Run signal:</strong> parts '+r.from+"–"+r.to+" sit on the "+r.side+" side of the centre line (8+ in a row) — the process mean may have shifted.</div>"; });
         st.trends.forEach(function(t){ flags += '<div class="flag amber"><strong>Trend signal:</strong> parts '+t.from+"–"+t.to+" "+(t.dir==="rising"?"rise":"fall")+" steadily (6+ in a row) — the process may be drifting. Investigate before adjusting.</div>"; });
-        if(!flags) flags = '<div class="flag green"><strong>No signals.</strong> No points beyond the control or spec limits and no runs of 8 and no trends of 6 — the process looks stable on this data. Keep sampling; stability is something you keep proving.</div>';
+        if(!flags) flags = '<div class="flag green"><strong>No signals.</strong> No points beyond the control or spec limits and no runs of 8 and no trends of 6 — '+(st.n<25 ? "but "+st.n+" readings are too few to judge stability. Take at least 25." : "the process looks stable on this data. Keep sampling; stability is something you keep proving.")+'</div>';
         $("spcFlags").innerHTML = flags;
         $("spcStats").innerHTML =
           statTile("n", String(st.n)) +
@@ -3345,10 +3346,13 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var verdict, vcls;
         if(st.cap){
           if(st.cap.oosCount>0){ verdict = "Parts are out of spec — contain first, then work the cause."; vcls="bad"; }
+          else if(st.outCtrl.length || st.runs.length || st.trends.length){ verdict = "Not stable: the chart shows signals, so Cp and Cpk do not predict future parts yet. Find the cause first, then judge capability."; vcls="warn"; }
+          else if(st.cap.cpk!==null && st.cap.cpk>=1.33 && st.n<25){ verdict = "Too few readings to call this capable (n = "+st.n+"). Cpk is "+fmt2(st.cap.cpk)+" here, but take at least 25."; vcls="warn"; }
           else if(st.cap.cpk!==null && st.cap.cpk>=1.33){ verdict = "Capable and centred enough (Cpk ≥ 1.33). Maintain control."; vcls="good"; }
           else if(st.cap.cpk!==null && st.cap.cpk>=1.0){ verdict = "Marginal capability (1.00 ≤ Cpk < 1.33) — capable today, little room for drift."; vcls="warn"; }
           else { verdict = "Not capable (Cpk < 1.00) — the spread or centring must improve before this spec is safe."; vcls="bad"; }
-        } else if(st.outCtrl.length || st.runs.length){ verdict = "Signals present — process may not be stable. Add spec limits for a capability verdict."; vcls="warn"; }
+        } else if(st.outCtrl.length || st.runs.length || st.trends.length){ verdict = "Signals present — process may not be stable. Add spec limits for a capability verdict."; vcls="warn"; }
+        else if(st.n<25){ verdict = "No signals so far, but "+st.n+" readings are too few to call the process stable. Take at least 25."; vcls="warn"; }
         else { verdict = "Stable on this data. Add spec limits (LSL/USL) for Cp/Cpk."; vcls="good"; }
         var meaning = "";
         if(st.cap && st.cap.cpk!==null){
@@ -3368,6 +3372,8 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             meaning += nNeed ? " To prove Cpk ≥ 1.33 at that confidence you would need about " + nNeed + " readings, if Cpk stays at " + fmt2(st.cap.cpk) + "." : "";
           }
         }
+        if(st.cap && (st.outCtrl.length || st.runs.length || st.trends.length)) meaning = "The chart shows signals (see above), so treat the capability numbers as a description of these parts only. " + meaning;
+        else if(st.cap && st.cap.cpk>=1.33 && st.n<25) meaning = "These readings look good, but there are only " + st.n + ". " + meaning;
         var smEl = $("spcMeaning");
         smEl.innerHTML = "<strong>What this means:</strong> " + esc(meaning);
         smEl.classList.remove("hidden");
@@ -12152,6 +12158,8 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var nBad = R.rows.filter(function(r){ return !(shift ? r.ok : r.ok0); }).length;
         h += '<div class="flag ' + (nBad ? 'red' : 'green') + '"><strong>' + (nBad ? nBad + ' of ' + R.rows.length + ' ' + ($("gpFeat").value === "hole" ? "holes" : "pins") + ' out.' : 'All ' + R.rows.length + ' within position.') + '</strong> ' +
           (shift ? 'Datum shift available Ø' + f(shift) + ' (|' + f(dact) + ' − ' + f(mmb) + '|). The true positions were moved together by Δx ' + f(R.tx) + ', Δy ' + f(R.ty) + ' (Ø' + f(R.shiftUsed) + ' of the Ø' + f(shift) + ') to leave the most margin on the worst ' + ($("gpFeat").value === "hole" ? "hole" : "pin") + (R.ok0 ? '; it passes without the shift too.' : R.ok ? '; it passes only with the shift.' : '; even the best shift is not enough.') : 'Each one’s allowed Ø is the tolerance plus its own bonus.') + '</div>';
+        var noSz = R.rows.map(function(r, i){ return r.size === null ? i + 1 : 0; }).filter(Boolean);
+        if(noSz.length) h += '<div class="flag amber"><strong>Size not checked</strong> on line ' + noSz.join(", ") + '. Position is judged there with no bonus; size still has to be accepted separately.</div>';
         h += '<p class="small">Position Ø = 2√(Δx² + Δy²). Datum shift is used by translating the whole pattern (no rotation); a CMM that also allows rotation (a second datum feature at MMB) may find a little more.</p>';
         return h;
       }
@@ -12373,20 +12381,21 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       }
       function runStack(){
         var msgEl = $("suMsg"), rows = $("suRows").querySelectorAll(".surow");
-        var nom = 0, wc = 0, ss = 0, used = 0, bad = false;
+        var nom = 0, wc = 0, ss = 0, used = 0, bad = false, part = []; /* part: rows half filled in; a blank is never read as 0 */
         rows.forEach(function(r){
           var inputs = r.querySelectorAll("input");
           var sign = Number(r.querySelector("select").value);
           var nRaw = inputs[1].value.trim(), tRaw = inputs[2].value.trim();
           if(nRaw === "" && tRaw === "") return;
+          if(nRaw === "" || tRaw === ""){ part.push(inputs[0].value.trim() || "unnamed"); return; }
           var n = Number(nRaw), t = Number(tRaw);
           if(!isFinite(n) || !isFinite(t) || t < 0){ bad = true; return; }
           used++;
           nom += sign * n; wc += t; ss += t * t;
         });
-        if(bad || used < 2){
+        if(bad || part.length || used < 2){
           $("suResults").classList.add("hidden");
-          showMsg(msgEl, bad ? "Check the rows — nominals must be numbers and tolerances zero or above." : "Fill in at least 2 dimensions with nominal and tolerance.");
+          showMsg(msgEl, part.length ? "Finish dimension " + part.join(", ") + ": it needs both a nominal and a tolerance. Enter 0 if the tolerance really is zero." : bad ? "Check the rows — nominals must be numbers and tolerances zero or above." : "Fill in at least 2 dimensions with nominal and tolerance.");
           return;
         }
         hideMsg(msgEl);
@@ -12496,6 +12505,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         else {
           verdictHtml = '<span class="pill ' + (pass ? "good" : "bad") + '">' + (pass ? "PASS — position conforms" : "FAIL — position exceeds the allowable zone") + "</span>";
           if(mod !== "rfs" && !hasOther) verdictHtml += '<p class="small" style="margin:8px 0 0">Size checked against the ' + (mod === "mmc" ? "MMC" : "LMC") + ' limit only — enter the other size limit to confirm the feature is fully within size.</p>';
+          if(mod === "rfs") verdictHtml += '<p class="small" style="margin:8px 0 0">Position only. Feature size was not checked here.</p>';
         }
         $("tpVerdict").innerHTML = verdictHtml;
         $("tpPlot").innerHTML = tpPlotHTML(dx, dy, tol, total, dev, pass, outOfSize, mod !== "rfs" && !outOfSize && bonus > 0);
@@ -13092,6 +13102,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             row("Circular run-out (class " + cls2 + ")", "any size", "<strong>" + r.runout + " mm</strong>" + (inch ? " (" + (r.runout / 25.4).toFixed(4) + " in)" : ""));
           }
           h += "</table>";
+          h += '<div class="flag amber"><strong>1989 edition.</strong> ' + (cls1 && kind === "edge" ? "The 2026 edition has no broken-edge table, so this row applies only to a drawing made to ISO 2768-1:1989. " : cls1 ? "Right for a drawing that calls up ISO 2768-1. On a new drawing to ISO 2768:2026, use the size row for sizes only: a distance such as a hole position is no longer covered and needs its own tolerance. " : "") + (cls2 ? "H, K and L exist only in ISO 2768-2:1989, withdrawn in 2021. " : "") + "Check which edition the drawing names.</div>";
           if(cls2) h += '<p class="small">Part 2 values are form / orientation zones (total width), not ± values. ISO 2768-2 was replaced by ISO 22081:2021 — an H/K/L note on an existing drawing still means these values.</p>';
           if(inch) h += '<p class="small">ISO 2768 ranges are in mm; your inch size was converted to pick the range. On an inch drawing, check that the note really is ISO 2768 and not the drawing\'s own block tolerances.</p>';
           out.innerHTML = h;
@@ -13613,7 +13624,10 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           var h = '<div class="tscroll"><table class="dtable wrap" aria-label="Visual inspection result"><tr><th style="text-align:left">Check</th><th style="text-align:left">D1.1 limit</th><th>Found</th><th>Result</th></tr>' +
             rows.map(function(r){ return '<tr><td style="text-align:left">' + r.check + '</td><td class="lim">' + r.limit + (r.note ? '<br><span class="small">' + r.note + "</span>" : "") + "</td><td>" + r.got + "</td><td>" + lab(r.pass) + "</td></tr>"; }).join("") + "</table></div>";
           var anyBad = rows.some(function(r){ return r.pass === false; }), anyOpen = rows.some(function(r){ return r.pass === null; });
-          h += '<p class="verdict ' + (anyBad ? "bad" : anyOpen ? "warn" : "good") + '">' + (anyBad ? "REJECT — at least one check fails. Mark it, repair to the WPS, and inspect it again." : anyOpen ? "Not finished — complete the checks marked incomplete." : "ACCEPT for the checks entered. A weld is acceptable only when every required check has been made.") + "</p>";
+          /* the checks every weld needs; a size check depends on the weld type, so either one counts */
+          var has = function(re){ return rows.some(function(r){ return re.test(r.check); }); };
+          var open = [[/^Cracks/, "cracks"], [/^Fusion/, "fusion"], [/^Craters/, "craters"], [/^Fillet size|^Butt-groove/, "weld size or reinforcement"], [/^Undercut/, "undercut"], [/^Piping porosity/, "porosity"]].filter(function(x){ return !has(x[0]); }).map(function(x){ return x[1]; });
+          h += '<p class="verdict ' + (anyBad ? "bad" : anyOpen || open.length ? "warn" : "good") + '">' + (anyBad ? "REJECT — at least one check fails. Mark it, repair to the WPS, and inspect it again." : anyOpen ? "Not finished — complete the checks marked incomplete." : open.length ? "The checks entered pass, but this is not an ACCEPT yet. Not checked: " + open.join(", ") + "." : "ACCEPT for the checks listed above.") + "</p>";
           h += '<p class="small">Limits from AWS D1.1 Table 8.1 for nontubular connections' + (cyc ? " (cyclically loaded)" : " (statically loaded)") + ". In mm mode the code's own SI values are used. If the drawing or contract names another code or edition, that governs.</p>";
           out.innerHTML = h;
         }
@@ -14392,6 +14406,29 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           }catch(err){ /* bad link: ignore */ }
           try{ history.replaceState(null, "", location.pathname + location.search); }catch(err){}
         }
+      })();
+      /* 2026-12-23 · OLD RESULTS. Tools with a Calculate button used to keep the last result, verdict included, on
+         screen after a number was edited. Now the result is dimmed and labelled until it is calculated again.
+         Any redraw of the result box (Calculate, example, import, a list that recalculates) clears the label. */
+      (function(){
+        [["spcResults","spcAnalyse"],["checkResults","checkRefresh"],["paretoResults","paretoGo"],["grrResults","grrCalc"],["aqlResults","aqlGo"],["suResults","suGo"],["tpResults","tpGo"],
+         ["attrResults","attrGo"],["pcResults","pcGo"],["srResults","srGo"],["mpResults","mpGo"],["msOut","msRun"],["hardResults","hardGo"],["tfOut","tfRun"]].forEach(function(c){
+          var box = document.getElementById(c[0]), btn = document.getElementById(c[1]); if(!box || !btn) return;
+          var note = document.createElement("div"); note.className = "flag amber hidden stalenote"; note.setAttribute("role", "status");
+          box.parentNode.insertBefore(note, box);
+          function clear(){ note.classList.add("hidden"); box.classList.remove("stale"); }
+          function mark(e){
+            if(!btn.parentNode || box.contains(e.target) || box.classList.contains("hidden") || !box.textContent.trim() || !scope().contains(e.target)) return;
+            if(/^rptBy|Name$/.test(e.target.id || "") || e.target.getAttribute("aria-label") === "Dimension name") return;
+            note.innerHTML = "<strong>Old result.</strong> Something was changed after this was calculated. Press “" + esc(btn.textContent.trim()) + "” again before using it.";
+            note.classList.remove("hidden"); box.classList.add("stale");
+          }
+          function scope(){ var n = box.parentNode; while(n && !n.contains(btn)) n = n.parentNode; return n || box.parentNode; }
+          scope().addEventListener("input", mark); scope().addEventListener("change", mark);
+          /* removing a row changes the answer too (capture: the button is still in the page) */
+          scope().addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("button"); if(b && b.textContent.trim() === "✕") mark({ target:b }); }, true);
+          new MutationObserver(clear).observe(box, { childList:true, subtree:true });
+        });
       })();
     </script>
   </body>

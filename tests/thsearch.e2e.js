@@ -4,7 +4,7 @@
    NODE_PATH=/opt/npm-tools/node_modules node tests/thsearch.e2e.js */
 const { chromium } = require("playwright");
 (async () => {
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); const errs = []; pg.on("pageerror", e => errs.push(String(e)));
 let fail = 0, n = 0; const chk = (c, m) => { n++; if (!c) { fail++; console.log("FAIL", m); } };
 const URL = process.env.URL || "http://localhost:8766/";

@@ -1,3 +1,29 @@
+# Note for Muse — honest verdicts, tests on every update (2026-12-23, v77)
+
+Harsh approved a check of SPC Tools: tests on every update, a spot-check of the numbers, no green result for something
+that was not checked, and clear edition labels. No new tools and no changed reference values.
+- Verdicts. SPC: "capable" now needs a stable chart and at least 25 readings (before, a chart with signals, or 2 readings,
+  could show green on Cpk alone). Stack-up: a blank nominal or tolerance is refused (it was counted as 0). Weld inspection:
+  ACCEPT only when cracks, fusion, craters, weld size or reinforcement, undercut and porosity were all entered; otherwise
+  it lists what is missing. Hole pattern and true position say when size was not checked.
+- Old results. In 14 tools with a Calculate button, changing an input dims the result and labels it "Old result" until it is
+  calculated again (before, the old PASS stayed on screen). Not covered: ncp and workbench, which work from imported files.
+- ISO 2768. Tables, headings and the answer itself are labelled 1989. Beside the answer: the 2026 edition covers sizes only,
+  not distances such as hole positions, and has no broken-edge table; H/K/L exist only in the withdrawn Part 2.
+- Spot-check (2026-12-23), no errors found: 174 UN threads recalculated from the ASME B1.1 formulas; 28 UN gauge sets
+  against the part limits; 54 metric threads against the ISO 965-1 formulas (differences only from the standard's own
+  rounding); J1926-1 ports against the CPV Manufacturing table (10 sizes; their -2 chamfer diameter, 0.421, is the 3/8-24
+  value and looks like their typo, ours is 0.358); JIC and heavy-duty ORB torques against a multi-maker range chart
+  (whatsizebolt.com). ORB -10: ours (Parker) is 100 ft-lb, that chart gives 72-80 from Gates and Eaton. Makers differ; the
+  app names Parker as its source. ORFS torques (SAE J1453 test torque, labelled as such) equal Air-Way's assembly chart on all
+  8 sizes it lists; Parker's own ORFS torques are higher, as the screen says.
+- Tests. .github/workflows/test-and-publish.yml runs tests/run-all.sh (Chrome) and tests/verdict.e2e.js (Safari's engine) on
+  every push. New: tests/verdict.e2e.js, tests/unformula.test.js. cross.e2e.js no longer expects the Atlas -> SPC hint
+  (removed from the Atlas at Harsh's request) and now signals failure. sw.js -> spc-tools-v77-honest-verdicts.
+Flags for Satureday:
+- Settings > Pages > Source: while it is "Deploy from a branch", an update goes live even if a test fails.
+- ORB -10 torque: compare with the chart of the maker whose fittings are used.
+
 # Note for Muse — GD&T helper (2026-12-11, v76)
 
 Harsh asked (by voice) for an "ultimate GD&T helper / calculator" in SPC Tools — MMC, LMC and so on, with the calculator

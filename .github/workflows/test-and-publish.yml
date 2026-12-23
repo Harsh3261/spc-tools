@@ -1,0 +1,68 @@
+name: Test and publish
+# Tests every update in Safari's engine and Chrome. The site is published from here
+# only if every test passes, once Settings > Pages > Source is "GitHub Actions".
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: New version number when the page changes
+        run: |
+          if git rev-parse -q --verify HEAD^ >/dev/null && ! git diff --quiet HEAD^ HEAD -- index.html && git diff --quiet HEAD^ HEAD -- sw.js; then
+            echo "::error::index.html changed but the cache name in sw.js did not, so phones would keep the old version"; exit 1
+          fi
+      - name: Install browsers
+        working-directory: tests
+        # a stalled download once used up the whole job (2026-12-23), so each try is limited
+        run: |
+          for i in 1 2 3; do
+            timeout 300 sh -c 'npm ci && npx playwright install --with-deps chromium webkit' && exit 0
+            echo "::warning::browser install attempt $i failed or stalled"; sleep 10
+          done
+          exit 1
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install openpyxl numpy
+      - name: Start a local copy
+        run: |
+          python3 -m http.server 8766 >/dev/null 2>&1 &
+          curl -s --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:8766/index.html
+      - name: Calculation and app tests (Chrome)
+        run: NODE_PATH=$PWD/tests/node_modules CHROME=$(node -p "require('./tests/node_modules/playwright').chromium.executablePath()") tests/run-all.sh
+      - name: Verdict and phone checks (Safari's engine)
+        if: always()
+        run: NODE_PATH=$PWD/tests/node_modules ENGINE=webkit URL=http://localhost:8766/ node tests/verdict.e2e.js
+  publish:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.dep.outputs.page_url }}" }
+    steps:
+      - id: src
+        name: Is GitHub Pages set to publish from here?
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          t=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type)
+          echo "type=$t" >> "$GITHUB_OUTPUT"
+          [ "$t" = workflow ] || echo "::notice::Tests passed, but GitHub Pages still publishes straight from the branch. Set Settings > Pages > Source to GitHub Actions to publish only tested updates."
+      - if: steps.src.outputs.type == 'workflow'
+        uses: actions/checkout@v4
+      - if: steps.src.outputs.type == 'workflow'
+        uses: actions/upload-pages-artifact@v3
+        with: { path: . }
+      - if: steps.src.outputs.type == 'workflow'
+        id: dep
+        uses: actions/deploy-pages@v4
