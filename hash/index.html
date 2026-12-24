@@ -3401,7 +3401,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       function navBtn(t, sub){ return '<button type="button" data-open="' + t.id + '">' + navIcon(t.icon) + '<span>' + esc(t.name) + (sub ? '<small>' + esc(t.sub) + '</small>' : "") + '</span></button>'; }
       var navCur = null, navGoY = null, navY = {}, NAV_R = "spcTools.recent.v1";
       function navRecent(){ try { var a = JSON.parse(localStorage.getItem(NAV_R) || "[]"); return a.filter(navItem); } catch(e){ return []; } }
-      function navPush(u){ history.replaceState(null, "", u); } /* Safari refuses more than 100 in a short time */
+      function navPush(u){ location.hash = u.charAt(0) === "#" ? u : ""; } /* Safari refuses more than 100 in a short time */
       function goHome(push){
         if(navCur) navY[navCur] = window.scrollY; navCur = null; document.body.classList.add("at-home"); document.title = "SPC Tools";
         var R = navRecent().slice(0, 4);
