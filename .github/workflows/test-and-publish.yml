@@ -13,6 +13,10 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # this image already holds Chrome and Safari's engine; keep its version equal to playwright in tests/package.json
+    container: { image: "mcr.microsoft.com/playwright:v1.56.1-noble" }
+    env: { HOME: /root }
+    defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 2 }
@@ -20,18 +24,13 @@ jobs:
         with: { node-version: 22 }
       - name: New version number when the page changes
         run: |
+          git config --global --add safe.directory "$PWD"
           if git rev-parse -q --verify HEAD^ >/dev/null && ! git diff --quiet HEAD^ HEAD -- index.html && git diff --quiet HEAD^ HEAD -- sw.js; then
             echo "::error::index.html changed but the cache name in sw.js did not, so phones would keep the old version"; exit 1
           fi
-      - name: Install browsers
+      - name: Install the test tools
         working-directory: tests
-        # a stalled download once used up the whole job (2026-12-23), so each try is limited
-        run: |
-          for i in 1 2 3; do
-            timeout 300 sh -c 'npm ci && npx playwright install --with-deps chromium webkit' && exit 0
-            echo "::warning::browser install attempt $i failed or stalled"; sleep 10
-          done
-          exit 1
+        run: npm ci
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install openpyxl numpy
