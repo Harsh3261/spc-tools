@@ -1,3 +1,16 @@
+# Note for Muse — What changed, Repeat problems, tighter phone forms (2026-12-24, v84)
+
+Overnight work ("keep working and optimizing"). No reference data and no existing formula changed.
+- Quick report, two more cards. **What changed**: a period against the one just before it, by reason or department, rises first. With no
+  period picked it uses the last full month. If the sheet stops part-way, both sides stop at the same day (1 to 16 Dec against 1 to 16 Nov).
+  Says so when the earlier period is missing or not complete. **Repeat problems**: the same reason on the same part 2, 3, 5 or 10 times or
+  more, with cost, days and first and last date; rows without a part or reason are left out and counted.
+  Both have records, Excel with a chart, PDF and saved buttons.
+- Phone forms: two short fields share a line, so results sit higher on Fits, Cylinder, GO / NO-GO, True position, the converters and more.
+- Fixed: Gage R&R readings were cut off in the grid on a phone; the Calculate button in More MSA had no style; fold-out rows are now
+  52 px tall (were 20 to 32); table heads 13 px; tool titles match the names on the home page.
+- Tests: tests/qr.test.js 191 checks (pandas totals from tests/make_qr_fixture.py), tests/qr.e2e.js 45 taps. sw.js -> spc-tools-v84-what-changed.
+
 # Note for Muse — new look, home page and the dial (2026-12-23, v83)
 
 Harsh asked for a site as finished as PDF Studio and PDF Vista, easier to get around, and no yellow. No reference data and no formula changed.

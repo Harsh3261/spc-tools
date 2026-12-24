@@ -16,9 +16,9 @@ for i in range(400):
     m = random.random()                                                           # the same date typed four ways
     cell = d if m < .5 else d.strftime("%d-%b-%Y") if m < .7 else d.strftime("%m/%d/%Y") if m < .95 else ("tbd" if m < .975 else None)
     rows.append([cell, "X-%d" % random.randint(1, 6), p, "M-%d" % random.randint(1, 3), r, q, cost])
-    recs.append(dict(d=None if cell in ("tbd", None) else pd.Timestamp(d), reason="(blank)" if r is None else r.lower(), dept=p.strip().lower(), mach=rows[-1][3], qty=q, cost=c if k < .92 else 0.0, bad=.92 <= k < .95, blank=k >= .95))
+    recs.append(dict(d=None if cell in ("tbd", None) else pd.Timestamp(d), part=rows[-1][1].lower(), reason="(blank)" if r is None else r.lower(), dept=p.strip().lower(), mach=rows[-1][3], qty=q, cost=c if k < .92 else 0.0, bad=.92 <= k < .95, blank=k >= .95))
 rows.append([dt.date(2062, 5, 5), "X-1", "Welding", "M-1", "R10 Size", 5, 50.0])   # a typing mistake: year 2062
-recs.append(dict(d=None, reason="r10 size", dept="welding", mach="M-1", qty=5, cost=50.0, bad=False, blank=False))
+recs.append(dict(d=None, part="x-1", reason="r10 size", dept="welding", mach="M-1", qty=5, cost=50.0, bad=False, blank=False))
 df = pd.DataFrame(recs)
 wb = Workbook(); n = wb.active; n.title = "Read me"; n.append(["Made-up data"])
 ws = wb.create_sheet("Log"); ws.append(["Scrap log, made-up test data"]); ws.append([])
@@ -36,4 +36,16 @@ E = dict(rows=len(df), max=str(dated.d.max().date()), min=str(dated.d.min().date
   month_n={k.strftime("%b %Y"): int(v) for k, v in dated.set_index("d").cost.resample("MS").count().items()},
   week_n={"%d-W%02d" % (k.isocalendar()[0], k.isocalendar()[1]): int(v) for k, v in dated.set_index("d").cost.resample("W-SUN").count().items()})
 top = df.groupby(["reason", "dept"]).cost.sum().unstack().fillna(0); E["best_dept"] = {k: top.loc[k].idxmax() for k in top.index}
+# What changed: now against before, and Repeat problems
+def cmp(a, b, by, v):
+    z = pd.DataFrame({"now": a.groupby(by)[v].sum(), "was": b.groupby(by)[v].sum()}).fillna(0); return {k: [round(float(r.now), 6), round(float(r.was), 6)] for k, r in z.iterrows()}
+def span(x, y): return df[(df.d >= x) & (df.d <= y)]
+last = dated.d.max(); dd = min(last.day, 30)
+E["cmp_all"] = cmp(nov, span("2026-10-01", "2026-10-31"), "reason", "cost")
+E["cmp_m0"] = cmp(span("2026-12-01", last), span("2026-11-01", "2026-11-%02d" % dd), "reason", "cost")
+E["cmp_m3_dept_qty"] = cmp(span("2026-10-01", last), span("2026-07-01", "2026-09-%02d" % dd), "dept", "qty")
+E["cmp_dates"] = cmp(span("2026-08-10", "2026-09-08"), span("2026-07-11", "2026-08-09"), "reason", "cost")
+rp = df[df.reason != "(blank)"].groupby(["part", "reason"]).agg(n=("cost", "size"), cost=("cost", "sum"), first=("d", "min"), last=("d", "max"), days=("d", "nunique")).reset_index()
+E["repeat"] = {r.part + ", " + r.reason: [int(r.n), round(float(r.cost), 6), str(r["first"].date()), str(r["last"].date()), int(r.days)] for _, r in rp[rp.n >= 10].iterrows()}
+E["repeat_skip"] = int((df.reason == "(blank)").sum())
 json.dump(E, open(os.path.join(H, "qr-fixture-expected.json"), "w"), indent=1)
