@@ -1,3 +1,14 @@
+# Note for Muse — SPC Chart: name, bookmark icon and a layout for computers (2026-12-24, v85)
+
+Harsh's asks: a bookmark icon, the heading "SPC Chart", and a better look on a computer. No reference data and no formula changed.
+- The app is now called SPC Chart (heading, browser tab, home screen, printed reports). The address and the repo name are unchanged.
+- Icon: control chart in platinum, the point past the limit in orange. favicon.svg / favicon-32.png new (there was none on a computer).
+- Computer home page: a full-width micrometer with one graduation per tool. Point at a tool and it sets itself; drag and let go, click, wheel or
+  arrow keys + Enter also work. All 28 tools on one screen.
+- Computer tool pages (1300 px and wider): the answer sits beside the inputs. Phones and print are unchanged.
+- PDF Studio, PDF Vista and Materials Atlas checked at 1280, 1440 and 1920 px: nothing to fix.
+- Tests: tests/nav.e2e.js 42 checks in Chrome, five computer sizes. sw.js -> spc-tools-v85-computer.
+
 # Note for Muse — What changed, Repeat problems, tighter phone forms (2026-12-24, v84)
 
 Overnight work ("keep working and optimizing"). No reference data and no existing formula changed.

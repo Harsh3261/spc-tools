@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- SPC Chart: a control chart in platinum on granite; the one point past the limit is the only colour. -->
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34383D"/><stop offset=".5" stop-color="#1B1D20"/><stop offset="1" stop-color="#0E0F11"/></linearGradient></defs>
+  <rect width="1024" height="1024" rx="210" fill="url(#g)"/>
+  <path d="M130 330H894" stroke="#8D949B" stroke-width="40"/>
+  <path d="M130 620L330 760L530 500L700 210L894 610" fill="none" stroke="#EEF0F2" stroke-width="74" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="700" cy="210" r="120" fill="#FF8A4C" stroke="#17191B" stroke-width="0"/>
+</svg>

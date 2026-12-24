@@ -1,11 +1,11 @@
 {
-  "name": "SPC Tools",
-  "short_name": "SPC Tools",
+  "name": "SPC Chart",
+  "short_name": "SPC Chart",
   "description": "Personal statistical tools for quality work: SPC & capability, data checks, Gage R&R, AQL sampling lookup, Pareto, thread limits, converters, stack-up and true position. All calculations run on-device.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#131416",
   "theme_color": "#131416",
   "icons": [
