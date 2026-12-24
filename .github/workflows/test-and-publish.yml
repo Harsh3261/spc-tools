@@ -44,7 +44,7 @@ jobs:
         if: always()
         run: |
           export NODE_PATH=$PWD/tests/node_modules ENGINE=webkit URL=http://localhost:8766/
-          node tests/verdict.e2e.js && node tests/qr.e2e.js
+          node tests/verdict.e2e.js && node tests/qr.e2e.js && node tests/nav.e2e.js
   publish:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -17,7 +17,7 @@ const money = (x) => "$" + Number(x).toLocaleString("en-US", { minimumFractionDi
   const errs = []; pg.on("pageerror", (e) => errs.push(String(e)));
   const open = async () => {
     await pg.goto("file://" + path.join(ROOT, "index.html"));
-    await pg.click("#clbtn-analyse"); await pg.click("#toolPicker"); await pg.waitForTimeout(250); await pg.click("#tabbtn-ncp"); await pg.waitForTimeout(250);
+    await pg.evaluate(() => goHome()); await pg.click('#homeAll [data-open="ncp"]'); await pg.waitForTimeout(250);
   };
   const tile = async (name) => pg.$$eval("#ncpTiles .stat", (els, n) => { const e = els.find((x) => x.innerText.toLowerCase().includes(n.toLowerCase())); return e ? e.innerText.split("\n").filter(Boolean) : null; }, name);
   const tileVal = async (name) => { const t = await tile(name); return t ? t.find((s) => /[0-9]/.test(s)) : null; };

@@ -16,8 +16,8 @@
     ======================================================================
     One self-contained file. The <style> block holds the theme and layout,
     the <body> holds the markup for every tool, and one classic <script>
-    wires everything. It uses no libraries and no storage; its only network request is
-    the IBM Plex webfont stylesheet (system fonts are the fallback).
+    wires everything. It uses no libraries and no storage; its fonts come
+    from fonts/ in this repo (system fonts are the fallback).
     Every calculation runs on the device.
 
     CLUSTER NAVIGATION
@@ -95,7 +95,7 @@
     <meta name="author" content="Harsh Patel" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#17181A" />
+    <meta name="theme-color" content="#131416" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
@@ -103,11 +103,9 @@
     <link rel="manifest" href="manifest.json" />
     <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
     <link rel="icon" href="data:," />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin />
     <title>SPC Tools</title>
-    <!-- 2026-11-20: graphite base + muted brass-amber accent (#C9963A) for controls only; data traces stay light grey; warning moved to orange #FF8A4C so it never reads as the accent; pass green, fail red, spec violet unchanged. -->
+    <!-- 2026-11-20: graphite base + platinum accent (v83; was brass-amber) (#D3D8DD) for controls only; data traces stay light grey; warning moved to orange #FF8A4C so it never reads as the accent; pass green, fail red, spec violet unchanged. -->
     <style>
       /* ===== v19 · dark "instrument" theme (v19.2 palette) =====
          Palette (v19.2): graphite ramp bg #141516 · panel #1C1E20 ·
@@ -122,7 +120,7 @@
         --bg:#141516; --bg2:#141516; --panel:#1C1E20; --panel2:#25282B;
         --line:#63666B; --line-soft:#323538;
         --ink:#E8E6E1; --ink-dim:#A9A7A2; --ink-faint:#97958F;
-        --data:#D4D7DC; --cyan:#C9963A; --cyan-dim:#B08130; --on-accent:#1A1206;
+        --data:#D4D7DC; --cyan:#D3D8DD; --cyan-dim:#8E959C; --on-accent:#15171A;
         --amber:#FF8A4C; --red:#FF5A5F; --green:#3DD68C;
         --centre:#96989B; --grid:#2A2D30; --raised:#25282B;
         --amber-ink:#FFC2A0; --red-ink:#FFB3B8; --green-ink:#93EBC0;
@@ -161,7 +159,7 @@
         background:var(--panel2); color:var(--ink-dim); border:1px solid var(--line);
         border-radius:8px; font-family:var(--sans); font-size:13.5px; font-weight:600; letter-spacing:.02em;
       }
-      nav.tabs button[aria-selected="true"]{background:var(--cyan); color:var(--on-accent); border-color:var(--cyan-dim); box-shadow:0 2px 10px rgba(201,150,58,.30)}
+      nav.tabs button[aria-selected="true"]{background:var(--cyan); color:var(--on-accent); border-color:var(--cyan-dim); box-shadow:0 2px 10px rgba(211,216,221,.30)}
       nav.tabs button:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible{outline:2px solid var(--cyan); outline-offset:2px}
       section.tool{display:none}
       section.tool.active{display:block; min-height:calc(100dvh - 230px)}
@@ -231,7 +229,7 @@
       }
       a.ghostlink:active{transform:translateY(1px)}
       a{color:var(--cyan)}
-      .snapshot{background:var(--bg2); border:1px dashed rgba(201,150,58,.55); border-radius:8px; padding:14px; margin-top:12px}
+      .snapshot{background:var(--bg2); border:1px dashed rgba(211,216,221,.55); border-radius:8px; padding:14px; margin-top:12px}
       .snapshot h4{margin:0 0 8px; font-size:12.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--cyan)}
       .snapshot table{width:100%; border-collapse:collapse; font-size:14px; font-family:var(--mono); font-variant-numeric:tabular-nums}
       .snapshot td{padding:3px 0; vertical-align:top}
@@ -266,7 +264,7 @@
         background:var(--panel2); color:var(--ink-dim); border:1px solid var(--line);
         border-radius:8px; font-family:var(--sans); font-size:13.5px; font-weight:600; letter-spacing:.02em;
       }
-      .seg button[aria-pressed="true"]{background:var(--cyan); color:var(--on-accent); border-color:var(--cyan-dim); box-shadow:0 2px 10px rgba(201,150,58,.28)}
+      .seg button[aria-pressed="true"]{background:var(--cyan); color:var(--on-accent); border-color:var(--cyan-dim); box-shadow:0 2px 10px rgba(211,216,221,.28)}
       .seg button:focus-visible{outline:2px solid var(--cyan); outline-offset:2px}
       .thsidewrap{margin-top:14px}
       span.flabel{display:block; font-size:12.5px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-dim); margin:12px 0 5px}
@@ -346,7 +344,7 @@
       }
       nav.clusters .cl-name{font-size:14px; font-weight:600; letter-spacing:.02em; line-height:1.2}
       nav.clusters .cl-sub{font-size:11px; font-weight:400; color:var(--ink-faint); line-height:1.25}
-      nav.clusters button[aria-selected="true"]{background:var(--cyan); color:var(--on-accent); border-color:var(--cyan-dim); box-shadow:0 2px 10px rgba(201,150,58,.30)}
+      nav.clusters button[aria-selected="true"]{background:var(--cyan); color:var(--on-accent); border-color:var(--cyan-dim); box-shadow:0 2px 10px rgba(211,216,221,.30)}
       nav.clusters button[aria-selected="true"] .cl-sub{color:rgba(8,21,39,.85)}
       nav.clusters button:focus-visible{outline:2px solid var(--cyan); outline-offset:2px}
       @media (hover:hover){ nav.clusters button[aria-selected="false"]:hover{background:var(--panel2); color:var(--ink)} }
@@ -363,7 +361,7 @@
         flex:1 1 0; min-width:max-content; min-height:44px; padding:8px 14px; border-radius:999px;
         background:var(--panel); color:var(--ink-dim); border:1px solid var(--line); font-size:13.5px;
       }
-      nav.tabs button[aria-selected="true"]{background:rgba(201,150,58,.12); color:var(--cyan); border-color:var(--cyan); box-shadow:inset 0 0 0 1px var(--cyan)}
+      nav.tabs button[aria-selected="true"]{background:rgba(211,216,221,.12); color:var(--cyan); border-color:var(--cyan); box-shadow:inset 0 0 0 1px var(--cyan)}
       section.tool{padding-top:14px}
       /* cards: calmer rhythm, clearer hierarchy */
       .card{border-radius:12px; padding:18px 16px 16px; margin-bottom:16px}
@@ -376,7 +374,7 @@
       /* buttons: primary = filled accent, secondary = raised with a clear border */
       button.ghost, a.ghostlink{background:var(--panel2); border-color:var(--line); box-shadow:0 1px 2px rgba(0,0,0,.3)}
       @media (hover:hover){ button.ghost:hover, a.ghostlink:hover{border-color:var(--cyan); color:var(--cyan)} button.act:hover:not(:disabled){filter:brightness(1.08)} }
-      button.act{box-shadow:0 2px 10px rgba(201,150,58,.22)}
+      button.act{box-shadow:0 2px 10px rgba(211,216,221,.22)}
       .btnrow{gap:10px}
       /* form controls: >= 44 px everywhere */
       input[type="text"], input[type="number"], select{min-height:46px}
@@ -688,15 +686,15 @@
           --bg:#17181A; --bg2:#1C1E20; --panel:#232528; --panel2:#2D3033; --raised:#2D3033;
           --line:#70747A; --line-soft:#3A3D41; --grid:#303336;
           --ink:#EEEFF0; --ink-dim:#B9BCC0; --ink-faint:#A0A3A8;
-          --btn:#C9963A; --btn-hover:#D6A44A; --btn-ink:#1A1206; --accent-text:#D9A957;
+          
         }
         html{background:
           radial-gradient(ellipse 70% 45% at 100% 0%, rgba(255,255,255,.05) 0%, transparent 60%),
-          radial-gradient(ellipse 60% 40% at 0% 0%, rgba(201,150,58,.06) 0%, transparent 60%), #17181A}
+          radial-gradient(ellipse 60% 40% at 0% 0%, rgba(211,216,221,.06) 0%, transparent 60%), #17181A}
         body{background-color:transparent; background-image:radial-gradient(rgba(200,205,210,.05) 1px, transparent 1.15px)}
-        ::selection{background:rgba(201,150,58,.35); color:#fff}
+        ::selection{background:rgba(211,216,221,.35); color:#fff}
         header.top{position:relative; padding-top:14px}
-        header.top::before{content:""; position:absolute; left:0; right:0; top:0; height:2px; border-radius:2px; background:#C9963A}
+        header.top::before{content:""; position:absolute; left:0; right:0; top:0; height:2px; border-radius:2px; background:#D3D8DD}
         header.top h1{font-size:30px; font-weight:700}
         header.top h1 .accent{color:var(--accent-text)}
         .card{border-radius:12px; border-color:var(--line-soft)}
@@ -705,7 +703,7 @@
         button.act:disabled{background:var(--panel2); color:var(--ink-faint); border-color:var(--line)}
         nav.clusters button[aria-selected="true"]{background:var(--btn); color:var(--btn-ink); border-color:var(--btn); box-shadow:0 1px 2px rgba(0,0,0,.35)}
         nav.clusters button[aria-selected="true"] .cl-sub{color:rgba(255,255,255,.85)}
-        input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus{outline:2px solid var(--cyan); outline-offset:1px; border-color:var(--cyan); box-shadow:0 0 0 4px rgba(201,150,58,.14)}
+        input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus{outline:2px solid var(--cyan); outline-offset:1px; border-color:var(--cyan); box-shadow:0 0 0 4px rgba(211,216,221,.14)}
         .guru{color:var(--ink-dim)}
       }
 
@@ -724,7 +722,7 @@
       .learn details.lesson summary{cursor:pointer; padding:14px 0; font-weight:600; font-size:16px; color:var(--ink)}
       .learn details.lesson[open] summary{color:var(--cyan)}
       .learn p,.learn li{font-size:14.5px; line-height:1.6; color:var(--ink-dim)} .learn b{color:var(--ink)}
-      .learn .todo{border-left:3px solid var(--cyan); padding:6px 10px; background:rgba(201,150,58,.07); border-radius:4px}
+      .learn .todo{border-left:3px solid var(--cyan); padding:6px 10px; background:rgba(211,216,221,.07); border-radius:4px}
       .learn table.lt{width:100%; border-collapse:collapse; margin:8px 0 12px; font-size:14px}
       .learn table.lt th,.learn table.lt td{border:1px solid var(--line-soft); padding:7px 9px; text-align:left; vertical-align:top}
       .learn td.g{color:var(--green); font-weight:600} .learn td.a{color:var(--amber); font-weight:600} .learn td.r{color:var(--red); font-weight:600}
@@ -827,6 +825,144 @@
       .wbfilter .svb{display:flex; gap:6px}
       #wbFind, #wbValFind{width:100%; box-sizing:border-box; display:block}
       .wblink{background:none; border:0; padding:4px 2px; color:var(--amber); font:inherit; text-decoration:underline; cursor:pointer; min-height:32px}
+      /* ======================================================================
+         2026-12-24 · v83 "Inspection room": granite plate, ground steel, platinum for what you touch. One bold thing: the dial.
+         Colours: granite #131416 · plate #1C1E21 · raised #282B2F · steel #C7CBD0 · accent #D3D8DD, buttons #D9DDE1 · ink #F1F0EC.
+         Type: Saira (variable width) for names and headings, IBM Plex Sans for reading, IBM Plex Mono for table numbers.
+         Fonts are served from fonts/ (SIL Open Font License), so nothing is fetched from elsewhere.
+         ====================================================================== */
+      @font-face{font-family:"Saira"; src:url(fonts/saira.woff2) format("woff2"); font-weight:100 900; font-stretch:50% 125%; font-display:swap}
+      @font-face{font-family:"IBM Plex Sans"; src:url(fonts/plex-sans-400.woff2) format("woff2"); font-weight:400; font-display:swap}
+      @font-face{font-family:"IBM Plex Sans"; src:url(fonts/plex-sans-600.woff2) format("woff2"); font-weight:600; font-display:swap}
+      @font-face{font-family:"IBM Plex Sans"; src:url(fonts/plex-sans-greek-400.woff2) format("woff2"); font-weight:400; font-display:swap; unicode-range:U+0370-03FF}
+      @font-face{font-family:"IBM Plex Sans"; src:url(fonts/plex-sans-greek-600.woff2) format("woff2"); font-weight:600; font-display:swap; unicode-range:U+0370-03FF}
+      @font-face{font-family:"IBM Plex Mono"; src:url(fonts/plex-mono-400.woff2) format("woff2"); font-weight:400; font-display:swap}
+      @font-face{font-family:"IBM Plex Mono"; src:url(fonts/plex-mono-500.woff2) format("woff2"); font-weight:500; font-display:swap}
+      :root{--display:"Saira","IBM Plex Sans",system-ui,sans-serif; --acc:#D3D8DD; --acc-hi:#FFFFFF; --acc-rgb:211,216,221; --f1:#FFFFFF; --f2:#D9DDE1; --f3:#B2B8BF; --f-ink:#15171A; --bar1:#F4F6F8; --bar2:#B9BFC6; --bar:84px}
+      nav.clusters, nav.tabs, #toolPicker, header.top{display:none !important} /* the old menus stay in the page: they hold the tool names that the panels refer to */
+      #home{display:none} body.at-home #home{display:block} body.at-home section.tool{display:none !important}
+      .dial, .side{display:none}
+      @media screen{
+        :root{--bg:#131416; --bg2:#0F1012; --panel:#1C1E21; --panel2:#282B2F; --raised:#282B2F; --line:#5C6066; --line-soft:#33363A; --grid:#2A2C30;
+          --ink:#F1F0EC; --ink-dim:#B9BABB; --ink-faint:#9C9EA1; --cyan:var(--acc); --cyan-dim:#8E959C; --on-accent:#15171A; --btn:var(--f2); --btn-hover:#E7EAED; --btn-ink:var(--f-ink); --accent-text:#E6E9EC}
+        html{background:#131416}
+        body{background:#131416 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .78 0 0 0 0 .8 0 0 0 0 .82 0 0 0 1.7 -1.02'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.2'/%3E%3C/svg%3E"); background-size:220px}
+        .wrap{max-width:960px; padding:max(14px,env(safe-area-inset-top)) 18px calc(var(--bar) + 40px + env(safe-area-inset-bottom))}
+        section.tool.active{min-height:calc(100dvh - 200px); animation:none}
+        /* tool pages: one open sheet of plate, no box inside a box */
+        .card{background:var(--panel); border:0; border-radius:4px; padding:22px 20px; margin-bottom:18px; box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 18px 40px rgba(0,0,0,.35)}
+        .card h2{font-family:var(--display); font-stretch:88%; font-size:30px; font-weight:600; letter-spacing:0; line-height:1.1; margin-bottom:8px}
+        .card h3{font-family:var(--display); font-stretch:92%; text-transform:none; letter-spacing:0; font-size:20px; font-weight:600; line-height:1.25; color:var(--ink); margin:26px 0 10px}
+        label.flabel, span.flabel, p.flabel{text-transform:none; letter-spacing:0; font-size:14.5px; color:var(--ink); font-weight:600; margin:16px 0 7px}
+        .stat .k, .resultbox .rlab, .tfhead, .hitsec{text-transform:none !important; letter-spacing:0 !important; font-size:13px !important; font-weight:400}
+        .guru{font-style:normal; border-left:0; padding-left:0; font-size:15px; line-height:1.5; color:var(--ink-dim); max-width:62ch}
+        input[type="text"], input[type="number"], input[type="search"], input[type="date"], textarea, select{background-color:var(--bg2); color:var(--ink); border:1px solid #45494E; border-radius:4px; box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+        input[type="search"], input[type="date"]{width:100%; min-height:60px; padding:11px 14px; font:400 16px var(--sans)}
+        .stat{border:0; border-radius:3px; background:var(--bg2); box-shadow:inset 0 2px 6px rgba(0,0,0,.45); padding:11px 12px}
+        .stat .v{font-family:var(--display); font-stretch:92%; font-weight:500; font-size:21px !important; font-feature-settings:"tnum"}
+        .chartbox{border-radius:3px !important}
+        button.act{border:0; border-radius:4px; color:var(--f-ink); font-weight:600; background:linear-gradient(180deg,var(--f1) 0%,var(--f2) 46%,var(--f3) 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 1px 0 #5B6066, 0 6px 14px rgba(0,0,0,.35)}
+        @media (hover:hover){ button.act:hover:not(:disabled){background:linear-gradient(180deg,#FFFFFF 0%,#E7EAED 46%,#C3C8CE 100%)} }
+        button.ghost{border-radius:4px; background:linear-gradient(180deg,#303438,#26292D); border:0; box-shadow:inset 0 1px 0 rgba(255,255,255,.1), inset 0 0 0 1px rgba(255,255,255,.07), 0 1px 0 rgba(0,0,0,.6)}
+        .seg button{border-radius:4px}
+        .btnrow{bottom:calc(var(--bar) + env(safe-area-inset-bottom))}
+        .btnrow:not(.imp){margin-left:-20px; margin-right:-20px; padding:12px 20px}
+        html{scroll-padding-bottom:150px}
+      }
+      /* ---- home ---- */
+      .hm-top{position:relative; margin:0 -18px; padding:26px 18px 0; overflow:hidden}
+      .hm-top h1{margin:0; font-family:var(--display); font-stretch:82%; font-weight:600; font-size:clamp(46px,13vw,76px); line-height:.95; letter-spacing:-.01em}
+      .hm-top p{margin:12px 0 0; color:var(--ink-dim); font-size:16px; line-height:1.45; max-width:34ch}
+      .mic{display:block; width:calc(100% + 18px); height:auto; margin:20px 0 0; overflow:visible}
+      .mic .th{transform:translateX(calc(var(--dial,0) * 1px)); transition:transform .18s var(--ease-out)}
+      #home .toolsearch{margin:22px 0 0} #home .toolsearch .flabel{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+      #toolQ{padding-left:48px !important; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D3D8DD' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-size:22px; background-position:15px 50%}
+      .toolhits{border-radius:4px}
+      .hm-g{margin-top:34px} .hm-g h2{margin:0 0 6px; font-family:var(--display); font-stretch:88%; font-size:25px; font-weight:600; line-height:1.15}
+      .hm-l{display:grid; grid-template-columns:1fr 1fr; gap:0 14px}
+      .hm-l button{display:flex; align-items:center; gap:12px; min-height:54px; padding:6px 0; border:0; background:none; color:var(--ink); font:600 15.5px/1.2 var(--sans); text-align:left; cursor:pointer; border-radius:3px}
+      .hm-l button svg, .side button svg, .dr-i svg{flex:0 0 auto; width:24px; height:24px; fill:none; stroke:var(--acc); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round}
+      .hm-l button small{display:none; font-weight:400; font-size:13.5px; line-height:1.35; color:var(--ink-dim); margin-top:2px}
+      .hm-l button:active{background:rgba(211,216,221,.12)}
+      .hm-l button:focus-visible, .side button:focus-visible, .dl-b:focus-visible, .dl-s:focus-visible{outline:2px solid var(--acc); outline-offset:2px}
+      footer, .makers-mark{display:none} body.at-home footer, body.at-home .makers-mark{display:block}
+      /* ---- the dial: slide, read the name at the brass line, let go ---- */
+      @media screen and (max-width:1099px){
+        .dial{display:grid; grid-template-columns:64px minmax(0,1fr) 64px; position:fixed; left:0; right:0; bottom:0; z-index:70; height:calc(var(--bar) + env(safe-area-inset-bottom)); padding-bottom:env(safe-area-inset-bottom);
+          background:linear-gradient(180deg,#3A3E43 0,#24272A 3px,#1A1C1F 40%,#121315 100%); box-shadow:0 -14px 30px rgba(0,0,0,.45); user-select:none; -webkit-user-select:none; touch-action:pan-x}
+        .dl-b{border:0; background:none; color:var(--ink-dim); font:400 12px var(--sans); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; cursor:pointer; padding:0}
+        .dl-b svg{width:24px; height:24px; fill:none; stroke:var(--ink); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round} body.at-home .dl-b[data-go="home"]{color:var(--accent-text)} body.at-home .dl-b[data-go="home"] svg{stroke:var(--acc)}
+        .dl-m{position:relative; min-width:0; box-shadow:inset 1px 0 0 rgba(255,255,255,.06), inset -1px 0 0 rgba(255,255,255,.06)}
+        .dl-n{position:absolute; left:6px; right:6px; top:12px; text-align:center; font:600 16px/1.2 var(--sans); color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none}
+        .dl-s{position:absolute; inset:0; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; cursor:grab;
+          -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent); mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+        .dl-s::-webkit-scrollbar{display:none}
+        .dl-t{display:flex; height:100%; width:max-content; padding:0 calc(50% - 12px)}
+        .dl-t i{flex:0 0 24px; scroll-snap-align:center; position:relative} .dl-t i::after{content:""; position:absolute; left:11.5px; bottom:9px; width:1px; height:13px; background:#8D9298}
+        .dl-t i::before{content:""; position:absolute; left:23.5px; bottom:9px; width:1px; height:7px; background:#5A5E63} .dl-t i.g::after{height:22px; background:#D8DBDE}
+        .dl-x{position:absolute; left:50%; bottom:5px; width:2px; height:32px; margin-left:-1px; background:linear-gradient(180deg,var(--acc-hi),var(--acc)); box-shadow:0 0 0 1px rgba(0,0,0,.5); pointer-events:none}
+        .dl-r{position:absolute; left:50%; bottom:calc(100% + 14px); width:min(calc(100vw - 28px),420px); transform:translate(-50%,10px); opacity:0; pointer-events:none; transition:opacity .14s, transform .18s var(--ease-out); padding:16px 18px; border-radius:4px; background:#F1F0EC; color:#16171A; box-shadow:0 20px 50px rgba(0,0,0,.6)}
+        .dial.on .dl-r{opacity:1; transform:translate(-50%,0)}
+        .dr{display:flex; align-items:center; gap:14px} .dr-i svg{width:38px; height:38px; stroke:#4A5057; stroke-width:1.3; display:block}
+        .dr b{display:block; font:600 27px/1.08 var(--display); font-stretch:86%} .dr span{display:block; font-size:14px; color:#55585D; margin-top:3px}
+      }
+      /* ---- quick report ---- */
+      .qrnow{display:flex; align-items:center; gap:14px; margin:2px 0 4px; font-size:15px; color:var(--ink-dim)} .qrnow span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+      .qrlink{flex:0 0 auto; min-height:44px; padding:0 6px; border:0; background:none; color:var(--accent-text); font:600 15px var(--sans); cursor:pointer; text-decoration:underline; text-decoration-color:rgba(211,216,221,.45); text-underline-offset:4px} .qrlink:focus-visible, .qrpill:focus-visible, .qrbar:focus-visible, .qrrow:focus-visible{outline:2px solid var(--acc); outline-offset:2px}
+      .qrprint{display:none}
+      @media screen{
+        #qrOut .stats{display:flex; flex-wrap:wrap} #qrOut .stat{flex:1 1 auto} #qrOut .stat .v{white-space:nowrap}
+        .qrone .wbs1{fill:var(--bar2); stroke:none} .qrone .wblegend i:not(.cum){background:var(--bar2) !important}
+        select{font-family:var(--sans) !important}
+        input[type="file"]{display:block; width:100%; padding:12px; border:1px dashed #6A6F75; border-radius:4px; background:var(--bg2); color:var(--ink-dim); font:400 15px var(--sans)} input[type="file"].hidden{display:none}
+        input[type="file"]::file-selector-button{min-height:46px; margin-right:14px; padding:0 18px; border:0; border-radius:4px; color:var(--f-ink); font:600 15px var(--sans); background:linear-gradient(180deg,var(--f1) 0%,var(--f2) 46%,var(--f3) 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.55); cursor:pointer}
+        .qrcards{gap:0; margin-top:14px; background:var(--bg2); border-radius:4px; padding:4px; box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+        .qrcards button{min-height:52px; border:0; border-radius:3px; background:none; color:var(--ink-dim); padding:6px 4px} .qrcards button small{display:none}
+        .qrcards button[aria-pressed="true"]{color:var(--ink); background:linear-gradient(180deg,#3B3F44,#2B2E32); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -2px 0 var(--acc), 0 2px 6px rgba(0,0,0,.5)}
+        .qrpills{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px}
+        .qrpill{min-width:0; min-height:58px; padding:8px 26px 8px 11px; border:0; border-radius:4px; text-align:left; cursor:pointer; color:var(--ink); font-family:var(--sans); box-shadow:inset 0 0 0 1px #45494E;
+          background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23B9BABB' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M2.500 4.500L6 8l3.500-3.500'/%3E%3C/svg%3E") no-repeat right 9px center/12px}
+        .qrpill small, .qrpill span{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis} .qrpill small{font-size:12.5px; color:var(--ink-dim)} .qrpill span{font-size:15px; font-weight:600; margin-top:2px}
+        .qrpill.set{box-shadow:inset 0 0 0 1.5px var(--acc)} .qrpill.set span{color:var(--accent-text)}
+        #qrOut{border-top:0; margin-top:12px} .qrhead{font-family:var(--display); font-stretch:92%; font-size:25px; line-height:1.22; font-weight:500; margin:14px 0 16px; max-width:34ch; text-wrap:pretty}
+        .qrchip{border-radius:4px} .qrchip[aria-pressed="true"]{background:#3B3F44; color:var(--ink); border-color:var(--acc)}
+        .qrview{display:inline-flex; margin-left:auto} .qrview .qrchip:first-child{border-radius:4px 0 0 4px} .qrview .qrchip:last-child{border-radius:0 4px 4px 0; margin-left:-1px}
+      }
+      .qrbars{list-style:none; margin:14px 0 6px; padding:0} .qrbars li{margin:0}
+      .qrbar{display:grid; grid-template-columns:minmax(0,1fr) auto 48px; gap:5px 6px; align-items:end; width:100%; min-height:54px; padding:9px 0; border:0; border-radius:3px; background:none; color:var(--ink); font:400 15.5px/1.3 var(--sans); text-align:left; cursor:pointer} .qrbar.rest{cursor:default; color:var(--ink-dim)}
+      .qrbar .n{overflow-wrap:anywhere} .qrbar b{font-weight:600; font-variant-numeric:tabular-nums} .qrbar .p{text-align:right; color:var(--ink-dim); font-variant-numeric:tabular-nums}
+      .qrbar i{grid-column:1/-1; height:9px; border-radius:2px; background:rgba(255,255,255,.06)} .qrbar u{display:block; height:100%; min-width:2px; border-radius:2px; background:linear-gradient(180deg,#9BA0A6,#73787E)} .qrbar.vital u{background:linear-gradient(180deg,var(--bar1),var(--bar2))} .qrbar.rest u{background:#50545A}
+      .qrbar[aria-expanded="true"] .n{font-weight:600}
+      .qr80{display:flex; align-items:center; gap:12px; padding:6px 0; color:var(--accent-text); font-size:14px} .qr80::before, .qr80::after{content:""; height:1px; flex:1; background:linear-gradient(90deg,transparent,var(--acc))} .qr80::after{transform:scaleX(-1)}
+      .qrdo{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:2px 0 14px} .qrdo .ghost{min-height:46px; padding:6px 8px; font-size:14.5px}
+      .qrdlg{border:0; padding:0; color:var(--ink); background:linear-gradient(180deg,#2B2E32 0,#202326 90px); width:100%; max-width:560px; max-height:min(82dvh,760px); margin:auto auto 0; border-radius:10px 10px 0 0; box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 -20px 60px rgba(0,0,0,.6); overflow:hidden; overscroll-behavior:contain}
+      .qrdlg[open]{display:flex; flex-direction:column; animation:qrup .24s cubic-bezier(.2,.8,.2,1)} .qrdlg::backdrop{background:rgba(8,9,10,.66)} @keyframes qrup{from{transform:translateY(40px); opacity:0}}
+      .qrd-h{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px 6px 20px} .qrd-h h3{margin:0 !important; font:600 23px/1.15 var(--display) !important; font-stretch:88% !important; text-transform:none; letter-spacing:0; color:var(--ink)}
+      #qrDlgF{padding:0 20px} #qrDlgF:empty{display:none} #qrDlgF input{min-height:50px; margin:4px 0 8px}
+      .qrd-b{overflow:auto; overscroll-behavior:contain; padding:0 20px 8px; flex:1 1 auto; min-height:0} .qrd-e{padding:12px 20px calc(14px + env(safe-area-inset-bottom)); box-shadow:0 -1px 0 rgba(255,255,255,.08)} .qrd-e:empty{display:none} .qrd-e .act{width:100%; min-height:54px}
+      .qrd-all{display:flex; align-items:center; gap:14px; color:var(--ink-dim); font-size:14.5px} .qrd-all span{margin-right:auto}
+      .qrpair{display:flex; align-items:center; gap:8px; box-shadow:inset 0 -1px 0 rgba(255,255,255,.07)}
+      .qrrow{flex:1 1 auto; width:100%; min-width:0; display:flex; align-items:center; gap:13px; min-height:54px; padding:8px 0; border:0; background:none; color:var(--ink-dim); font:400 16px/1.3 var(--sans); text-align:left; cursor:pointer} .qrrow.one{box-shadow:inset 0 -1px 0 rgba(255,255,255,.07)}
+      .qrrow > i{flex:0 0 24px; height:24px; border-radius:3px; box-shadow:inset 0 0 0 1.5px #7C8187} .qrrow.one > i{border-radius:50%} .qrrow[aria-pressed="true"]{color:var(--ink)}
+      .qrrow[aria-pressed="true"] > i{box-shadow:none; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315171A' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.500l4 4 8-9'/%3E%3C/svg%3E") center/20px no-repeat, linear-gradient(180deg,var(--f1),var(--f3))}
+      .qrrow span{flex:1 1 auto; min-width:0; overflow-wrap:anywhere} .qrrow small{display:block; font-size:13.5px; color:var(--ink-dim)} .qrrow b{font-weight:400; font-variant-numeric:tabular-nums; color:var(--ink-dim)} .qrrow em{display:block; height:3px; margin-top:5px; border-radius:2px; background:#62676D} .qrrow[aria-pressed="true"] em{background:var(--acc)}
+      @media print{ .qrprint{display:block} .qcchart .wbgrid0{stroke:#DDE2E7} .qrdlg{display:none !important} #qrTabBox > summary{display:none} #qrTabBox::details-content{content-visibility:visible; block-size:auto} }
+      @media screen and (max-width:699px){ /* phone: the plate runs edge to edge */
+        section.tool{margin-left:-18px; margin-right:-18px} .card{border-radius:0; padding:20px 18px} .btnrow:not(.imp){margin-left:-18px; margin-right:-18px; padding:12px 18px} .wrap{padding-top:max(0px,env(safe-area-inset-top))} .hm-top{padding-top:28px} }
+      @media screen and (min-width:700px){ .qrpills{grid-template-columns:repeat(6,minmax(0,1fr))} .qrdlg{margin:auto; border-radius:8px} .qrbar{grid-template-columns:minmax(0,1fr) auto 56px} }
+      @media screen{ th{text-transform:none !important; letter-spacing:0 !important; font-size:13px} .seg button[aria-pressed="true"]{color:var(--f-ink); border-color:transparent; background:linear-gradient(180deg,var(--f1) 0%,var(--f2) 46%,var(--f3) 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.35)} }
+      @media (max-width:360px){ .hm-l button{font-size:14.5px; gap:9px} }
+      @media screen and (min-width:620px){ .hm-l{grid-template-columns:repeat(3,1fr)} .hm-l button{align-items:flex-start; padding:10px 0} .hm-l button small{display:block} .hm-top{padding-top:40px} }
+      @media screen and (min-width:1100px){
+        body{--bar:0px} .wrap{max-width:1080px; padding:28px 32px 60px} .btnrow{position:static !important; box-shadow:none !important; border-top:0; background:none}
+        body:not(.at-home) .wrap{margin-left:max(268px,calc((100vw - 1080px)/2 + 110px)); max-width:min(980px,calc(100vw - 300px))}
+        body:not(.at-home) .side{display:block; position:fixed; left:0; top:0; bottom:0; width:248px; overflow:auto; padding:20px 12px 30px; background:linear-gradient(90deg,#1A1C1F,#17181B); box-shadow:inset -1px 0 0 rgba(255,255,255,.07); scrollbar-width:thin; scrollbar-color:#45494E transparent}
+        .side .sd-h{font:600 25px var(--display); font-stretch:82%; padding:4px 10px 10px; gap:0 !important} .side h2{margin:16px 10px 4px; font:400 13px var(--sans); color:var(--ink-faint)}
+        .side button{display:flex; align-items:center; gap:10px; width:100%; min-height:36px; padding:5px 10px; border:0; border-radius:3px; background:none; color:var(--ink-dim); font:400 14.5px var(--sans); text-align:left; cursor:pointer} .side button svg{width:19px; height:19px; stroke:var(--ink-faint)}
+        .side button:hover{background:rgba(255,255,255,.05); color:var(--ink)} .side button[aria-current="page"]{color:var(--ink); font-weight:600; background:rgba(211,216,221,.13); box-shadow:inset 2px 0 0 var(--acc)} .side button[aria-current="page"] svg{stroke:var(--acc)}
+        .hm-top{margin:0; padding:36px 0 0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:0 40px; align-items:center; overflow:visible} .mic{width:100%; margin:0} .hm-l{grid-template-columns:repeat(4,1fr); gap:4px 24px}
+      }
+      @media print{ #home, .dial, .side{display:none !important} }
     </style>
   </head>
   <body>
@@ -836,12 +972,31 @@
         <p><strong>Your data never leaves this device.</strong> All calculations run in your browser — paste your values, get your answers. Nothing is uploaded or stored on a server. Studies are kept only if you press <em>Save</em>, and then only in this browser on this device.</p>
       </header>
 
+      <!-- ============ HOME (2026-12-24, v83): every tool, one tap ============ -->
+      <div id="home">
+        <div class="hm-top">
+          <div><h1>SPC Tools</h1>
+          <p>Quality calculators, gauge limits and reports. Your data stays on this device.</p></div>
+          <svg class="mic" viewBox="0 0 372 104" aria-hidden="true"><defs>
+            <linearGradient id="mS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E6369"/><stop offset=".2" stop-color="#E9ECEE"/><stop offset=".42" stop-color="#B4B9BE"/><stop offset=".78" stop-color="#6E7379"/><stop offset="1" stop-color="#2E3135"/></linearGradient>
+            <linearGradient id="mT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33363A"/><stop offset=".2" stop-color="#B9BEC3"/><stop offset=".45" stop-color="#7F858B"/><stop offset=".8" stop-color="#3F4347"/><stop offset="1" stop-color="#17181A"/></linearGradient>
+            <linearGradient id="mB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55595E"/><stop offset=".2" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#D3D8DD"/><stop offset="1" stop-color="#33363A"/></linearGradient>
+            <pattern id="mK" width="4" height="8" patternUnits="userSpaceOnUse"><path d="M0 0H4" stroke="#000" stroke-opacity=".5" stroke-width="1.6"/></pattern></defs>
+            <rect x="-20" y="28" width="320" height="48" fill="url(#mS)"/><g id="micSleeve"></g>
+            <g class="th"><rect x="96" y="16" width="5" height="72" fill="url(#mB)"/><path d="M101 16h34l10-4h250v80H145l-10-4h-34z" fill="url(#mT)"/><rect x="150" y="12" width="240" height="80" fill="url(#mK)" opacity=".75"/><g id="micThimble"></g></g></svg>
+        </div>
+        <div id="homeFind"></div>
+        <div id="homeRecent"></div>
+        <div id="homeAll"></div>
+      </div>
+      <aside class="side" id="side" aria-label="All tools"></aside>
+
       <!-- Stage 2: five task clusters (top segmented control) + a secondary
            switch inside clusters that hold more than one tool. Every tool keeps
            its original tabbtn-* / tool-* IDs. Not sticky, no bottom bar. -->
       <div class="toolsearch">
         <label class="flabel" for="toolQ">Find a tool or topic</label>
-        <input type="search" id="toolQ" placeholder="e.g. Cpk, M10, torque, weld, 4140, DOM tube" autocomplete="off" aria-controls="toolHits" />
+        <input type="search" id="toolQ" placeholder="Find a tool, thread or fitting" autocomplete="off" aria-controls="toolHits" />
         <div id="toolHits" class="toolhits" role="listbox" hidden></div>
       </div>
       <nav class="clusters" role="tablist" aria-label="Tool groups">
@@ -2547,23 +2702,20 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         <div class="card">
           <div class="qrset">
           <h2>Quick report</h2>
-          <p class="guru">Drop in a scrap or NCR sheet, tap the report you want, tap what to include. Save it as a button for next month. The sheet stays on this device.</p>
-          <label class="flabel" for="qrFile">Excel (.xlsx) or CSV sheet</label>
+          <div id="qrStart">
+            <p class="guru">Drop in a scrap or NCR sheet, then tap the report you want. The sheet stays on this device.</p>
+            <label class="flabel" for="qrFile">Excel (.xlsx) or CSV sheet</label>
+          </div>
           <input type="file" id="qrFile" accept=".xlsx,.csv,.txt,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
-          <div class="btnrow imp"><button type="button" class="ghost" id="qrEx">Try it with example data</button></div>
+          <div class="btnrow imp" id="qrExRow"><button type="button" class="ghost" id="qrEx">Try it with example data</button></div>
+          <div id="qrNow" class="qrnow hidden"><span id="qrNowName"></span><button type="button" class="qrlink" id="qrChange">Change sheet</button></div>
           <div class="msg hidden" id="qrMsg" role="status"></div>
           <div id="qrSaved"></div>
           </div>
           <div id="qrBody" class="hidden">
             <div class="qrset">
-            <details class="lesson" id="qrColBox"><summary id="qrColSum">Columns found</summary>
-              <p class="small">Change any that are wrong. Your choice is remembered for the next sheet with the same column names.</p>
-              <div class="row2" id="qrSheetRow"><div id="qrSheetW"><label class="flabel" for="qrSheet">Sheet (tab)</label><select id="qrSheet"></select></div><div><label class="flabel" for="qrHdr">Column names are in</label><select id="qrHdr"></select></div></div>
-              <div id="qrRoles" class="qrroles"></div>
-              <div id="qrMdyW" class="hidden"><label class="flabel" for="qrMdy">Dates with slashes, like 03/04/2026, are</label><select id="qrMdy"><option value="mdy">month/day/year</option><option value="dmy">day/month/year</option></select></div>
-            </details>
-            <h3>1. Pick a report</h3><div id="qrCards" class="qrcards" role="group" aria-label="Report"></div>
-            <h3>2. Tap what to include</h3><div id="qrPicks"></div>
+            <div id="qrCards" class="qrcards" role="group" aria-label="Report"></div>
+            <div id="qrPicks" class="qrpills" role="group" aria-label="What to include"></div>
             </div>
             <div id="qrOut" aria-live="polite"></div>
             <div class="qrset hidden" id="qrAct">
@@ -2573,8 +2725,17 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
               <div class="btnrow imp" style="margin-top:4px"><input type="text" id="qrName" style="flex:1 1 180px" autocomplete="off"><button type="button" class="ghost" id="qrSave">Save button</button></div>
               <p class="small">It remembers your taps, not the data. Only this browser keeps it. A month or “Last 3 months” moves along with each new sheet, counted back from its last date.</p>
             </div>
+            <div class="qrset">
+            <details class="lesson" id="qrColBox"><summary id="qrColSum">Columns found</summary>
+              <p class="small">Change any that are wrong. Your choice is remembered for the next sheet with the same column names.</p>
+              <div class="row2" id="qrSheetRow"><div id="qrSheetW"><label class="flabel" for="qrSheet">Sheet (tab)</label><select id="qrSheet"></select></div><div><label class="flabel" for="qrHdr">Column names are in</label><select id="qrHdr"></select></div></div>
+              <div id="qrRoles" class="qrroles"></div>
+              <div id="qrMdyW" class="hidden"><label class="flabel" for="qrMdy">Dates with slashes, like 03/04/2026, are</label><select id="qrMdy"><option value="mdy">month/day/year</option><option value="dmy">day/month/year</option></select></div>
+            </details>
+            </div>
           </div>
         </div>
+        <dialog id="qrDlg" class="qrdlg" aria-labelledby="qrDlgT"><div class="qrd-h"><h3 id="qrDlgT"></h3><button type="button" class="qrlink" id="qrDlgX">Close</button></div><div id="qrDlgF"></div><div id="qrDlgB" class="qrd-b"></div><div id="qrDlgE" class="qrd-e"></div></dialog>
       </section>
 
       <!-- ============ TOOL : DATA WORKBENCH (2026-12-10) ============ -->
@@ -2916,6 +3077,13 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       <p class="makers-mark">Built by Harsh Patel</p>
       <p class="makers-mark rights">© 2026 Harsh Patel · All rights reserved</p>
     </div>
+    <div class="dial" id="dial">
+      <button type="button" class="dl-b" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>All tools</button>
+      <div class="dl-m"><div class="dl-r dr" id="dialRead" aria-hidden="true"></div>
+        <div class="dl-s" id="dialS" tabindex="0" role="slider" aria-label="Slide to a tool" aria-valuemin="1" aria-valuemax="28" aria-valuenow="1"><div class="dl-t" id="dialTicks"></div></div>
+        <div class="dl-n" id="dialName"></div><div class="dl-x"></div></div>
+      <button type="button" class="dl-b" data-go="find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4.500a6 6 0 100 12 6 6 0 000-12M15 15l5 5"/></svg>Find</button>
+    </div>
     <div class="sightline hidden" id="sightline" role="dialog" aria-modal="true" aria-label="Sightline Mode — thread limits" tabindex="-1"></div>
 
     <script>
@@ -3171,11 +3339,13 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
            still on screen there. If it would sit entirely above the viewport
            (e.g. switching away from a long Gage R&R result), land at the top of
            the incoming tool instead of on blank space. */
+        if(!initial) navOpened(tab);
         var panelEl = $("tool-" + tab), vh = window.innerHeight || 0;
         if(panelEl && !initial){
           var pTop = panelEl.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0), pBottom = pTop + panelEl.offsetHeight;
           if(pBottom < savedY + vh * 0.35) savedY = Math.max(0, pTop - 12);
         }
+        if(navGoY !== null){ savedY = navGoY; navGoY = null; }
         var need = savedY + vh;
         if(rootEl.scrollHeight < need) bodyEl.style.minHeight = need + "px";
         if(initial){ rootEl.style.scrollBehavior = prevBehavior; return; }
@@ -3185,6 +3355,108 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           setTimeout(function(){ window.scrollTo(0, savedY); rootEl.style.scrollBehavior = prevBehavior; }, 170);
         });
       }
+      /* ======================================================================
+         SECTION · HOME, DIAL AND SIDE LIST (2026-12-24, v83)
+         NAV is the one list of tools: id, short name, what it does, icon. Home shows it in groups, the dial (phones, tablets) and the
+         side list (wide screens) walk through it in the same order. openTool() is how a person opens a tool: it starts at the top,
+         or where they left that tool, and Back returns. showTool() above still does the switching.
+         ====================================================================== */
+      var NAV = [
+        ["Reports and data", [
+          ["qr","Quick report","Sheet in, report out, by tapping","M5 3h10l4 4v14H5zM15 3v4h4M9 17v-4M12 17v-7M15 17v-2"],
+          ["ncp","Scrap / NCR report","Weekly totals from raw NCR sheets","M8 4h8v3H8zM8 5.5H5V21h14V5.500h-3M9.500 12l5 5M14.500 12l-5 5"],
+          ["wb","Data workbench","Filter, group, chart and test a sheet","M3.500 4.500h17v15h-17zM3.500 9.500h17M3.500 14.500h17M9 4.500v15"],
+          ["pareto","Pareto","Biggest causes first","M4 20V7h4v13M8 20v-8h4v8M12 20v-5h4v5M16 20v-3h4v3M4 20h16M6 4c5 0 8 1 14 1"],
+          ["check","Data check","Outliers and odd entries in a list","M4 6h9M4 11h7M4 16h5M13 16l3 3 5-7"]]],
+        ["Process", [
+          ["spc","SPC and capability","Control chart, Cp, Cpk, normality","M3 5h18M3 19h18M3 13l3-3 3 5 3-8 3 7 3-4 3 3"],
+          ["attr","Attribute charts","p, np, c and u charts","M3 19h18M3 7h18M5 14.500h.01M9 12h.01M13 15.500h.01M17 10h.01M20 13h.01"],
+          ["short","Short-run","Few parts, many part numbers","M3 20V4M3 20h18M6 14l3-4 3 5M15 9l3 5 3-3"],
+          ["sigma","Sigma and PPM","Cpk to defects and back","M3 19h18M3.500 18c5 0 5-12 8.500-12s3.500 12 8.500 12M12 6v13"],
+          ["aql","AQL lookup","Sample size, accept and reject","M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 17l2 2 4.500-5"]]],
+        ["Measuring", [
+          ["grr","Gage R&R","Repeatability and reproducibility","M4 3v18M4 5h11v3H4M4 11h7v3H4M15 5v6h-4M18 16l3 3-3 2"],
+          ["msa","More MSA","Bias, linearity, attribute agreement","M3 8h18v7H3zM6.500 8v3M10 8v4.500M13.500 8v3M17 8v4.500"],
+          ["tp","True position","Position with MMC or LMC bonus","M12 2v20M2 12h20M12 6.500a5.500 5.500 0 100 11 5.500 5.500 0 000-11"],
+          ["gdt","GD&T helper","Read a frame, bonus, runout, uncertainty","M2.500 8h19v8h-19zM8.500 8v8M15.500 8v8M5.500 10a2 2 0 100 4 2 2 0 000-4M5.500 9v6M3.500 12h4"],
+          ["stack","Stack-up","Worst case and RSS chain","M4 4h6v5H4zM10 9h5v5h-5zM15 14h5v5h-5zM4 21h16"],
+          ["pgauge","GO / NO-GO gauges","Plain plug and ring limits","M2 9.500h6v5H2zM8 11h8v2H8zM16 8.500h6v7h-6z"],
+          ["mgauge","Thread masters","Check, setting and working thread gauges","M2 8h9v8H2zM4 8l-1 8M6.500 8l-1 8M9 8l-1 8M11 10.500h11v3H11"]]],
+        ["Look up", [
+          ["threads","Threads","Limits for UN, metric, pipe and more","M8 3h8v4H8zM9.500 7v13l2.500 2 2.500-2V7M9.500 11l5-1.500M9.500 14.500l5-1.500M9.500 18l5-1.500"],
+          ["ports","Hydraulic ports","SAE, ISO, flange and cavities","M3 6h5l1.500 3v9h5V9L16 6h5M3 6v15h18V6M9.500 14h5"],
+          ["torque","Fitting torque","JIC, ORFS, ORB, flange, BSPP","M14 4a5 5 0 016.500 6L17 9.500 14.500 7zM15 9l-9.500 9.500a2 2 0 003 3L18 12"],
+          ["seal","Seal glands","O-ring sizes and groove checks","M12 3.500a8.500 8.500 0 100 17 8.500 8.500 0 000-17M12 8a4 4 0 100 8 4 4 0 000-8"],
+          ["fits","Fits","ISO 286 holes and shafts","M3 4h18v4H3zM3 16h18v4H3zM3 10h13v4H3M19 10v4"],
+          ["gentol","General tolerances","ISO 2768 by size and class","M12 4v10M7 9h10M7 19h10"],
+          ["surf","Surface finish","Ra, Rz, N grades, cut-off","M3 14l3.500 5L15 4h6M4.500 14h8"],
+          ["weld","Welding","Symbols and visual inspection","M3 13h18M8 13v6l6-6M16 5l5 8M12 5h4"],
+          ["cyl","Cylinder and oil","Force, speed, buckling, ISO 4406","M3 7h12v10H3zM8 7v10M8 10.500h14v3H8"],
+          ["convert","Unit converters","Units, fractions, hardness","M4 8h15l-4-4M20 16H5l4 4"],
+          ["learn","Learn","Plain explanations","M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"]]]
+      ];
+      var NAVL = []; NAV.forEach(function(g){ g[1].forEach(function(t){ NAVL.push({ id:t[0], name:t[1], sub:t[2], icon:t[3], group:g[0], first:t === g[1][0] }); }); });
+      function navIcon(d){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+      function navItem(id){ return NAVL.filter(function(t){ return t.id === id; })[0]; }
+      function navBtn(t, sub){ return '<button type="button" data-open="' + t.id + '">' + navIcon(t.icon) + '<span>' + esc(t.name) + (sub ? '<small>' + esc(t.sub) + '</small>' : "") + '</span></button>'; }
+      var navCur = null, navGoY = null, navY = {}, NAV_R = "spcTools.recent.v1";
+      function navRecent(){ try { var a = JSON.parse(localStorage.getItem(NAV_R) || "[]"); return a.filter(navItem); } catch(e){ return []; } }
+      function goHome(push){
+        if(navCur) navY[navCur] = window.scrollY; navCur = null; document.body.classList.add("at-home"); document.title = "SPC Tools";
+        var R = navRecent().slice(0, 4);
+        $("homeRecent").innerHTML = R.length ? '<div class="hm-g"><h2>Used last</h2><div class="hm-l">' + R.map(function(id){ return navBtn(navItem(id), true); }).join("") + '</div></div>' : "";
+        if(push && location.hash) history.pushState(null, "", location.pathname + location.search);
+        document.body.style.minHeight = ""; window.scrollTo(0, 0); dialTo(R[0] || "qr", true); $("dialName").textContent = "Slide to pick a tool";
+      }
+      /* called by showTool() for every switch, whatever started it */
+      function navOpened(tab){
+        var t = navItem(tab); if(!t) return; if(navGoY === null && document.body.classList.contains("at-home")) navGoY = 0;
+        document.body.classList.remove("at-home"); navCur = tab; document.title = t.name + " · SPC Tools";
+        try { localStorage.setItem(NAV_R, JSON.stringify([tab].concat(navRecent().filter(function(x){ return x !== tab; })).slice(0, 8))); } catch(e){}
+        if(new URLSearchParams(location.hash.slice(1)).get("tool") !== tab) history.pushState(null, "", "#tool=" + tab);
+        document.querySelectorAll("#side [data-open]").forEach(function(b){ if(b.getAttribute("data-open") === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+        dialTo(tab, true);
+      }
+      function openTool(tab){ if(navCur) navY[navCur] = window.scrollY; if(navCur === tab) return; navGoY = navY[tab] || 0; showTool(tab); }
+      $("homeAll").innerHTML = NAV.map(function(g){ return '<div class="hm-g"><h2>' + esc(g[0]) + '</h2><div class="hm-l">' + g[1].map(function(t){ return navBtn(navItem(t[0]), true); }).join("") + '</div></div>'; }).join("");
+      $("side").innerHTML = '<button type="button" class="sd-h" data-go="home">SPC Tools</button><button type="button" data-go="find">' + navIcon("M10.500 4.500a6 6 0 100 12 6 6 0 000-12M15 15l5 5") + 'Find a tool or size</button>' + NAV.map(function(g){ return '<h2>' + esc(g[0]) + '</h2>' + g[1].map(function(t){ return navBtn(navItem(t[0])); }).join(""); }).join("");
+      $("homeFind").appendChild(document.querySelector(".toolsearch"));
+      document.addEventListener("click", function(e){
+        var b = e.target.closest ? e.target.closest("[data-open],[data-go]") : null; if(!b) return;
+        if(b.hasAttribute("data-open")) openTool(b.getAttribute("data-open"));
+        else { goHome(true); if(b.getAttribute("data-go") === "find") $("toolQ").focus(); }
+      });
+      /* the drawing on the home page: a micrometer whose thimble follows the dial */
+      (function(){ var a = "", b = ""; for(var i = 0; i <= 28; i++){ var x = 8 + i * 9.500; a += '<path d="M'+x+' 52V'+(i % 5 ? 60 : 65)+'" stroke="#16171A" stroke-width="1.2"/>' + (i % 5 ? "" : '<text x="'+x+'" y="46" text-anchor="middle" font-size="12" font-weight="600" style="font-family:var(--display);fill:#16171A">'+i+'</text>'); }
+        $("micSleeve").innerHTML = '<path d="M0 52H300" stroke="#16171A" stroke-width="1.2"/>' + a;
+        for(var k = -3; k <= 3; k++){ var y = 52 + 36 * Math.sin(k * 0.36); b += '<path d="M101 '+y+'h'+(k % 5 ? 11 : 17)+'" stroke="#F1F0EC" stroke-width="1.2" stroke-opacity="'+(1 - Math.abs(k) * 0.2)+'"/>'; } $("micThimble").innerHTML = b; })();
+      /* ---- the dial ---- */
+      var dialEl = $("dial"), dialS = $("dialS"), DW = 24, dialAt = 0, dialBy = false, dialT = 0, dialDown = false;
+      $("dialTicks").innerHTML = NAVL.map(function(t){ return '<i' + (t.first ? ' class="g"' : "") + '></i>'; }).join("");
+      function dialShow(i){
+        var t = NAVL[i]; dialAt = i; $("dialName").textContent = t.name; $("dialRead").innerHTML = '<span class="dr-i">' + navIcon(t.icon) + '</span><div><b>' + esc(t.name) + '</b><span>' + esc(t.sub) + '</span></div>';
+        dialS.setAttribute("aria-valuenow", i + 1); dialS.setAttribute("aria-valuetext", t.name + ", " + t.group);
+        document.documentElement.style.setProperty("--dial", (i * 4.6).toFixed(1));
+      }
+      function dialTo(tab, quiet){ var i = -1; NAVL.forEach(function(t, k){ if(t.id === tab) i = k; }); if(i < 0) return; if(quiet) dialBy = false; dialShow(i); if(dialS.clientWidth) dialS.scrollLeft = i * DW; }
+      function dialEnd(){ clearTimeout(dialT); if(dialDown || !dialBy) return; dialBy = false; dialEl.classList.remove("on"); var t = NAVL[dialAt]; if(navCur !== t.id) openTool(t.id); }
+      dialS.addEventListener("scroll", function(){
+        if(!dialBy) return; var i = Math.max(0, Math.min(NAVL.length - 1, Math.round(dialS.scrollLeft / DW))); if(i !== dialAt){ dialShow(i); dialEl.classList.add("on"); }
+        clearTimeout(dialT); dialT = setTimeout(dialEnd, 220);
+      }, { passive:true });
+      ["touchstart","wheel"].forEach(function(n){ dialS.addEventListener(n, function(){ dialBy = true; if(n === "touchstart") dialDown = true; }, { passive:true }); });
+      ["touchend","touchcancel"].forEach(function(n){ dialS.addEventListener(n, function(){ dialDown = false; clearTimeout(dialT); dialT = setTimeout(dialEnd, 220); }, { passive:true }); });
+      /* mouse: drag, or click a mark */
+      (function(){ var x0 = null, s0 = 0, moved = false;
+        dialS.addEventListener("mousedown", function(e){ x0 = e.clientX; s0 = dialS.scrollLeft; moved = false; dialBy = true; dialDown = true; dialS.style.scrollSnapType = "none"; e.preventDefault(); dialS.focus({ preventScroll:true }); });
+        window.addEventListener("mousemove", function(e){ if(x0 === null) return; if(Math.abs(e.clientX - x0) > 4) moved = true; if(moved) dialS.scrollLeft = s0 - (e.clientX - x0); });
+        window.addEventListener("mouseup", function(){ if(x0 === null) return; x0 = null; dialS.style.scrollSnapType = ""; dialDown = false; if(moved){ dialS.scrollLeft = dialAt * DW; dialT = setTimeout(dialEnd, 160); } else dialBy = false; });
+        dialS.addEventListener("click", function(e){ if(moved) return; var r = dialS.getBoundingClientRect(), i = Math.max(0, Math.min(NAVL.length - 1, dialAt + Math.round((e.clientX - r.left - r.width / 2) / DW))); if(i === dialAt && navCur) return; openTool(NAVL[i].id); });
+      })();
+      dialS.addEventListener("keydown", function(e){ var d = { ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1 }[e.key]; if(d){ e.preventDefault(); dialTo(NAVL[Math.max(0, Math.min(NAVL.length - 1, dialAt + d))].id, true); } else if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openTool(NAVL[dialAt].id); } });
+      window.addEventListener("resize", function(){ if(dialS.clientWidth) dialS.scrollLeft = dialAt * DW; });
+      document.addEventListener("keydown", function(e){ if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); goHome(true); $("toolQ").focus(); } });
+      if(!/tool=|import=/.test(location.hash)) goHome(false);
       clusterBtns.forEach(function(btn){
         btn.addEventListener("click", function(){ showTool(clusterLast[btn.getAttribute("data-cluster")]); });
       });
@@ -7291,6 +7563,8 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var labs = rows.map(function(r){ var s = String(r.label); return s.length > 16 ? s.slice(0, 15) + "…" : s; });
         var pw = W - padL - padR, cw = pw / Math.max(1, n), longest = Math.max.apply(null, labs.map(function(s){ return s.length; }).concat([1]));
         var rot = longest * fs * 0.6 > cw - 4, padB = rot ? Math.min(16, longest) * fs * 0.6 * 0.71 + fs + 12 : fs + 12, padT = cum && !cumAxis ? fs + 10 : 8;
+        /* slanted names run to the left of their bar: move the plot right until the first ones fit (2026-12-24) */
+        if(rot){ labs.forEach(function(s, i){ padL = Math.max(padL, (s.length * fs * 0.6 * 0.71 + 12 - (W - padR) * (i + 0.5) / n) / (1 - (i + 0.5) / n)); }); pw = W - padL - padR; cw = pw / Math.max(1, n); }
         var H = padT + H0 + padB, y = function(ax, v){ return padT + H0 - (v - ax.min) / (ax.max - ax.min) * H0; };
         var g = "";
         axL.ticks.forEach(function(v){ var yy = y(axL, v); g += '<line class="'+(v === 0 ? 'wbbase' : 'wbgrid0')+'" x1="'+padL+'" x2="'+(W - padR)+'" y1="'+yy+'" y2="'+yy+'"/><text class="qc-ax" x="'+(padL - 6)+'" y="'+(yy + fs * 0.35)+'" font-size="'+fs+'" text-anchor="end">'+esc(wbAxN(v, axL.step))+'</text>'; });
@@ -7340,6 +7614,8 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var labs = rows.map(function(r){ var s = String(r.label); return s.length > 16 ? s.slice(0, 15) + "…" : s; });
         var pw = W - padL - padR, cw = pw / Math.max(1, n), longest = Math.max.apply(null, labs.map(function(s){ return s.length; }).concat([1]));
         var rot = longest * fs * 0.6 > cw - 4, padB = rot ? Math.min(16, longest) * fs * 0.6 * 0.71 + fs + 12 : fs + 12, padT = fs + 8;
+        /* slanted names run to the left of their bar: move the plot right until the first ones fit (2026-12-24) */
+        if(rot){ labs.forEach(function(s, i){ padL = Math.max(padL, (s.length * fs * 0.6 * 0.71 + 12 - (W - padR) * (i + 0.5) / n) / (1 - (i + 0.5) / n)); }); pw = W - padL - padR; cw = pw / Math.max(1, n); }
         var H = padT + H0 + padB, y = function(v){ return padT + H0 - (v - ax.min) / (ax.max - ax.min) * H0; }, g = "";
         ax.ticks.forEach(function(v){ var yy = y(v); g += '<line class="'+(v === 0 ? 'wbbase' : 'wbgrid0')+'" x1="'+padL+'" x2="'+(W - padR)+'" y1="'+yy+'" y2="'+yy+'"/><text class="qc-ax" x="'+(padL - 6)+'" y="'+(yy + fs * 0.35)+'" font-size="'+fs+'" text-anchor="end">'+esc(wbAxN(v, ax.step))+'</text>'; });
         var bw = Math.min(cw * 0.7, 56), showTot = cw > fs * 3.2;
@@ -7926,27 +8202,58 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         $("qrRoles").innerHTML = QR.ROLES.map(function(r){ return '<div><label class="flabel" for="qrR-'+r[0]+'">'+esc(r[1])+'</label><select id="qrR-'+r[0]+'" data-qrrole="'+r[0]+'"><option value="-1">Not in this sheet</option>'+t.cols.map(function(n, i){ return '<option value="'+i+'"'+(qr.roles[r[0]] === i ? " selected" : "")+'>'+esc(n)+'</option>'; }).join("")+'</select></div>'; }).join("");
         var need = { reason:"needs a reason column", dept:"needs a department column", trend:"needs a date column" }, sub = { reason:"Pareto, biggest first", dept:"who has the most, and why", trend:"by week, month or quarter" };
         $("qrCards").innerHTML = ["reason","dept","trend"].map(function(r){ var can = qrCan(r); return '<button type="button" data-qrrep="'+r+'" aria-pressed="'+(c.report === r && can)+'"'+(can ? "" : " disabled")+'>'+QR_TITLE[r]+'<small>'+(can ? sub[r] : need[r])+'</small></button>'; }).join("");
-        var h = "", grp = function(title, right, body){ return '<div class="qrgrp"><span class="flabel">'+esc(title)+(right ? '<em class="small">'+esc(right)+'</em>' : "")+'</span><div class="qrchips" role="group" aria-label="'+esc(title)+'">'+body+'</div></div>'; };
-        h += grp("Measure", "", ["n","qty","cost"].filter(function(m){ return m === "n" || qr.roles[m] >= 0; }).map(function(m){ return qrChip('data-qrm="'+m+'"', c.measure === m, m === "n" ? "Number of records" : qrCol(m)); }).join(""));
-        if(p.max){
-          var R = QR.range(p, c.range);
-          h += grp("Period", "sheet runs " + QR.iso(p.min) + " to " + QR.iso(p.max), ["all","m0","m1","m3","m12","y0","dates"].map(function(k){ return qrChip('data-qrd="'+k+'"', c.range.kind === k, qrRangeName(k)); }).join(""));
-          if(c.range.kind === "dates") h += '<div class="row2"><div><label class="flabel" for="qrFrom">From</label><input type="date" id="qrFrom" value="'+esc(c.range.from || QR.iso(p.min))+'"></div><div><label class="flabel" for="qrTo">To</label><input type="date" id="qrTo" value="'+esc(c.range.to || QR.iso(p.max))+'"></div></div>';
-        }
-        var idx = QR.inRange(p, c.range).idx;
+        /* one pill for each thing that can be chosen; a tap opens its panel (qrPanel) */
+        var h = "", pill = function(key, name, val, set){ return '<button type="button" class="qrpill'+(set ? " set" : "")+'" data-qrpan="'+key+'" aria-haspopup="dialog"><small>'+esc(name)+'</small><span>'+esc(val)+'</span></button>'; };
+        h += pill("measure", "Measure", c.measure === "n" ? "Records" : qrCol(c.measure), false);
+        if(p.max) h += pill("range", "Period", c.range.kind === "dates" ? qrPeriodText() : c.range.kind === "all" ? "All dates" : qrRangeName(c.range.kind), c.range.kind !== "all");
         ["dept","reason","other","part"].forEach(function(role){
-          if(qr.roles[role] < 0) return;
-          var vals = WB.profile(p.t, qr.roles[role], idx, true).values, f = c.picks[role], CAP = role === "part" ? 6 : 12, open = qr.open[role];
-          var on = vals.filter(function(v){ return qrKept(role, v.key); }).length;
-          var show = open ? vals : vals.slice(0, CAP).concat(f ? vals.slice(CAP).filter(function(v){ return qrKept(role, v.key) === (f.mode === "keep"); }) : []);
-          if((role === "other" || role === "part") && !f && open === undefined){ h += grp(qrCol(role), "all " + vals.length + " in", '<button type="button" class="qrchip lk" data-qropen="'+role+'">Choose '+esc(qrCol(role))+'…</button>'); return; }
-          var body = qrChip('data-qrall="'+role+'"', !f || on === vals.length, "All", undefined, "lk") + qrChip('data-qrnone="'+role+'"', !!f && on === 0, "None", undefined, "lk") +
-            show.map(function(v){ var k = qrKept(role, v.key); return qrChip('data-qrv="'+role+'" data-k="'+esc(v.key)+'"', k, v.label, v.n, k ? "" : "off"); }).join("") +
-            (vals.length > show.length || open ? '<button type="button" class="qrchip lk" data-qropen="'+role+'">'+(open ? "Show fewer" : "Show all " + vals.length)+'</button>' : "");
-          h += grp(qrCol(role), on + " of " + vals.length + " in", body);
+          if(qr.roles[role] < 0) return; var f = c.picks[role], v = "All";
+          if(f){ var one = f.keys.length === 1 ? qrLabel(role, f.keys[0]) : null; v = f.mode === "keep" ? (one || (f.keys.length ? "Only " + f.keys.length : "None")) : one ? "Not " + one : "All but " + f.keys.length; }
+          h += pill(role, qrCol(role), v, !!f);
         });
         $("qrPicks").innerHTML = h;
-        qrSavedDraw(); qrOut();
+        ["qrStart","qrFile","qrExRow"].forEach(function(id){ $(id).classList.add("hidden"); }); $("qrNow").classList.remove("hidden");
+        $("qrNowName").textContent = qr.name;
+        qrSavedDraw(); qrOut(); if(qr.pan) qrPanel();
+      }
+      function qrLabel(role, key){ var a = WB.profile(qr.p.t, qr.roles[role], null, true).values.filter(function(v){ return v.key === key; })[0]; return a ? a.label : key; }
+      /* the panel behind a pill: a list to tick, with how many records that leaves */
+      function qrPanel(){
+        var k = qr.pan, c = qr.cfg, p = qr.p, D = $("qrDlgB"), top = D.scrollTop, h = "", T, n = qr.m ? qr.m.idx.length : 0;
+        var one = function(attr, on, name, sub){ return '<button type="button" class="qrrow one" '+attr+' aria-pressed="'+on+'"><i></i><span>'+esc(name)+(sub ? '<small>'+esc(sub)+'</small>' : "")+'</span></button>'; };
+        if(k === "rows"){ qrRowsPanel(); return; }
+        if(k === "measure"){ T = "What to add up"; h = ["n","qty","cost"].filter(function(m){ return m === "n" || qr.roles[m] >= 0; }).map(function(m){ return one('data-qrm="'+m+'"', c.measure === m, m === "n" ? "Number of records" : qrCol(m)); }).join(""); }
+        else if(k === "range"){
+          T = "Period"; h = ["all","m0","m1","m3","m12","y0","dates"].map(function(x){ return one('data-qrd="'+x+'"', c.range.kind === x, qrRangeName(x), x === "all" ? QR.iso(p.min) + " to " + QR.iso(p.max) : ""); }).join("");
+          if(c.range.kind === "dates") h += '<div class="row2"><div><label class="flabel" for="qrFrom">From</label><input type="date" id="qrFrom" value="'+esc(c.range.from || QR.iso(p.min))+'"></div><div><label class="flabel" for="qrTo">To</label><input type="date" id="qrTo" value="'+esc(c.range.to || QR.iso(p.max))+'"></div></div>';
+        } else {
+          var vals = WB.profile(p.t, qr.roles[k], QR.inRange(p, c.range).idx, true).values, f = c.picks[k], on = vals.filter(function(v){ return qrKept(k, v.key); }).length, q = (qr.find || "").toLowerCase(), big = Math.max.apply(null, vals.map(function(v){ return v.n; }).concat([1]));
+          T = qrCol(k); if(!$("qrFind") && vals.length > 12) $("qrDlgF").innerHTML = '<input type="search" id="qrFind" placeholder="Find in '+vals.length+'" autocomplete="off" aria-label="Find in the list">';
+          h = '<div class="qrd-all"><span>'+on+' of '+vals.length+' in</span><button type="button" class="qrlink" data-qrall="'+k+'">All</button><button type="button" class="qrlink" data-qrnone="'+k+'">None</button></div>' +
+            vals.filter(function(v){ return !q || v.label.toLowerCase().indexOf(q) >= 0; }).map(function(v){ return '<div class="qrpair"><button type="button" class="qrrow" data-qrv="'+k+'" data-k="'+esc(v.key)+'" aria-pressed="'+qrKept(k, v.key)+'"><i></i><span>'+esc(v.label)+'<em style="width:'+(v.n / big * 100).toFixed(1)+'%"></em></span><b>'+wbN(v.n)+'</b></button><button type="button" class="qrlink" data-qronly="'+k+'" data-k="'+esc(v.key)+'" aria-label="Only '+esc(v.label)+'">Only</button></div>'; }).join("");
+        }
+        $("qrDlgT").textContent = T; D.innerHTML = h; D.scrollTop = top;
+        $("qrDlgE").innerHTML = '<button type="button" class="act" data-qrdone="1">'+(n ? "Show " + wbN(n) + " record" + (n === 1 ? "" : "s") : "No records left, tap one above")+'</button>';
+      }
+      function qrRowsPanel(){
+        var m = qr.m, key = qr.rowKey, L = m.idx.filter(function(i){ var v = m.t.rows[i][m.g1]; return (WB.isBlank(v) ? "" : WB.key(v, true)) === key; }), show = L.slice(0, 200);
+        $("qrDlgT").textContent = (m.table.filter(function(x){ return x.key === key; })[0] || { label:"" }).label;
+        $("qrDlgB").innerHTML = '<p class="small">' + wbN(L.length) + ' record' + (L.length === 1 ? "" : "s") + (L.length > 200 ? ", the first 200 shown. The Excel file has them all." : ".") + '</p><div class="wbgrid" style="max-height:none"><table><tr><th>Row</th>' + qr.t.cols.map(function(x){ return '<th>'+esc(x)+'</th>'; }).join("") + '</tr>' + show.map(function(i){ return '<tr><td>'+qr.t.rowNo[i]+'</td>' + qr.t.cols.map(function(x, j){ return '<td>'+esc(qr.p.t.rows[i][j] == null ? "" : String(qr.p.t.rows[i][j]))+'</td>'; }).join("") + '</tr>'; }).join("") + '</table></div>';
+        $("qrDlgE").innerHTML = "";
+      }
+      function qrPanOpen(k){ qr.pan = k; qr.find = ""; $("qrDlgF").innerHTML = ""; $("qrDlgB").innerHTML = ""; qrPanel(); var d = $("qrDlg"); if(!d.open){ d.showModal(); document.documentElement.style.overflow = "hidden"; } $("qrDlgB").scrollTop = 0; }
+      function qrPanClose(){ var d = $("qrDlg"); if(d.open) d.close(); }
+      /* bars lying down: the whole name above each bar, a line where 80% is reached, a tap for what to do with it */
+      function qrBars(){
+        var m = qr.m, T = m.table, N = qr.cfg.top && T.length > qr.cfg.top ? qr.cfg.top : T.length, max = Math.max.apply(null, T.map(function(x){ return Math.abs(x.value); }).concat([1e-12])), pc = function(x){ return x === null || x === undefined ? "" : (x * 100).toFixed(x < 0.0995 ? 1 : 0) + "%"; }, rest = T.slice(N), role = qr.cfg.report;
+        var h = T.slice(0, N).map(function(x, i){
+          var op = qr.bar === x.key;
+          return '<li><button type="button" class="qrbar'+(m.vital && i < m.vital ? " vital" : "")+'" data-qrbar="'+esc(x.key)+'" aria-expanded="'+op+'"><span class="n">'+esc(x.label)+'</span><b>'+wbN(x.value)+'</b><span class="p">'+pc(x.pct)+'</span><i><u style="width:'+(Math.abs(x.value) / max * 100).toFixed(2)+'%"></u></i></button>' +
+            (op ? '<div class="qrdo"><button type="button" class="ghost" data-qronly="'+role+'" data-k="'+esc(x.key)+'">Only this</button><button type="button" class="ghost" data-qrout="'+role+'" data-k="'+esc(x.key)+'">Leave out</button><button type="button" class="ghost" data-qrrows="'+esc(x.key)+'">See '+wbN(x.n)+' record'+(x.n === 1 ? "" : "s")+'</button></div>' : "") + '</li>' +
+            (m.vital && i === m.vital - 1 && T.length > m.vital && T.length > 2 ? '<li class="qr80"><span>'+(m.vital === 1 ? "This one makes" : "These " + m.vital + " make") + ' up ' + pc(x.cum) + '</span></li>' : "");
+        }).join("");
+        if(rest.length){ var v = rest.reduce(function(s, x){ return s + x.value; }, 0); h += '<li><div class="qrbar rest"><span class="n">All others ('+rest.length+')</span><b>'+wbN(v)+'</b><span class="p">'+(m.pct ? pc(v / m.total) : "")+'</span><i><u style="width:'+Math.min(100, Math.abs(v) / max * 100).toFixed(2)+'%"></u></i></div></li>'; }
+        return '<ol class="qrbars">' + h + '</ol>';
       }
       function qrPeriodText(){ var p = qr.p, R = QR.range(p, qr.cfg.range); if(!p.max) return "all rows"; if(!R) return "everything, " + QR.iso(p.min) + " to " + QR.iso(p.max);
         var a = !R.from || R.from < p.min ? p.min : R.from, b = !R.to || R.to > p.max ? p.max : R.to; return a <= b ? QR.iso(a) + " to " + QR.iso(b) : QR.iso(R.from) + " to " + QR.iso(R.to); }
@@ -7992,26 +8299,28 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         return WB.stackRows(m.r, c.report === "trend" ? { order:"time", periods:m.periods.map(function(x){ return x.label; }), max:60, nSeg:4 } : { order:"desc", max:(c.top || 1e9) + 1, nSeg:4 }); }
       function qrOut(){
         var c = qr.cfg, o = $("qrOut"), m = qr.m = QR.build(qr.p, c), any = qrCan(c.report);
-        if(!any){ o.innerHTML = '<div class="flag amber"><strong>No report yet.</strong> Open “Columns” above and show which column holds the reason, department or date.</div>'; $("qrAct").classList.add("hidden"); return; }
+        if(!any){ o.innerHTML = '<div class="flag amber"><strong>No report yet.</strong> Open “Columns” below and show which column holds the reason, department or date.</div>'; $("qrAct").classList.add("hidden"); return; }
         if(m.empty){ var none = ["dept","reason","other","part"].filter(function(r){ var f = c.picks[r]; return f && f.mode === "keep" && !f.keys.length; })[0];
           o.innerHTML = '<div class="flag amber"><strong>No rows left.</strong> ' + (none ? "Tap at least one " + esc(qrCol(none)) + "." : "Nothing in the sheet matches this period and these taps.") + '</div>'; $("qrAct").classList.add("hidden"); return; }
-        var h = '<h3>3. Your report</h3>' + (qr.demo ? '<div class="flag amber"><strong>EXAMPLE DATA.</strong> Made-up rows, only to show how it works.</div>' : "");
-        h += '<h3 style="margin-bottom:2px">' + esc(qrTitle()) + '</h3><p class="qrhead" id="qrHead">' + esc(qrHeadline()) + '</p>';
+        var h = (qr.demo ? '<div class="flag amber"><strong>EXAMPLE DATA.</strong> Made-up rows, only to show how it works.</div>' : "");
+        h += '<p class="qrhead" id="qrHead">' + esc(qrHeadline()) + '</p>';
         var tl = statTile(c.measure === "n" ? "Total records" : /^total\b/i.test(qrMName()) ? qrMName() : "Total " + qrMName(), wbN(m.total)) + (c.measure === "n" ? "" : statTile("Records", wbN(m.rows)));
-        if(c.report === "trend") tl += statTile("Highest " + m.unit, m.high.label + ": " + wbN(m.high.value)); else tl += statTile(qr.t.cols[m.g1] + " values", String(m.table.length)) + (m.vital && m.table.length > 2 ? statTile("Make up 80%", m.vital + " of " + m.table.length) : "");
+        if(c.report === "trend") tl += statTile("Highest " + m.unit, m.high.label + ": " + wbN(m.high.value)); else tl += statTile(c.report === "dept" ? "Departments" : "Reasons", String(m.table.length)) + (c.view === "pareto" && m.vital && m.table.length > 2 ? statTile("Make up 80%", m.vital + " of " + m.table.length) : "");
         h += '<div class="stats">' + tl + '</div>';
         var chips = "";
         if(c.report === "trend") chips += ["week","month","quarter"].map(function(u){ return qrChip('data-qru="'+u+'"', m.unit === u, u.charAt(0).toUpperCase() + u.slice(1)); }).join("");
         else if(m.table.length > 5) chips += [5, 10, 0].filter(function(k){ return !k || m.table.length > k; }).map(function(k){ return qrChip('data-qrt="'+k+'"', c.top === k || (!k && c.top >= m.table.length), k ? "Top " + k : "All " + m.table.length); }).join("");
         var sp = c.report === "trend" ? (qr.roles.reason >= 0 ? "reason" : qr.roles.dept >= 0 ? "dept" : null) : c.report === "dept" && qr.roles.reason >= 0 ? "reason" : null;
         if(sp) chips += qrChip('data-qrs="1"', c.split, "Split by " + qrCol(sp));
+        var S0 = c.split && c.report !== "reason", bars = c.report !== "trend" && !S0;
+        if(bars) chips += '<span class="qrview" role="group" aria-label="Chart">' + qrChip('data-qrview="bars"', c.view !== "pareto", "Bars") + qrChip('data-qrview="pareto"', c.view === "pareto", "Pareto") + '</span>';
         if(chips) h += '<div class="qrchips qrset" style="margin-top:10px">' + chips + '</div>';
         var S = qrStack(), F = qrFold(), cum = c.report !== "trend" && m.pct ? WB.cumPct(F, 0) : null;
         if(S && S.error) h += '<p class="small">Some values are below zero, so the bars cannot be split.</p>', S = null;
         if(S) h += '<div class="wblegend">' + S.segs.map(function(nm, k){ return '<span><i style="background:'+(k < 4 && !/^Other \(/.test(nm) ? 'var(--s'+(k + 1)+')' : 'var(--ink-faint)')+'"></i>'+esc(nm)+'</span>'; }).join("") + '</div><div class="chartbox qcchart">' + wbStackSVG(S) + '</div>';
-        else h += (cum ? '<div class="wblegend"><span><i style="background:var(--s1)"></i>'+esc(qrMName())+'</span><span><i class="cum"></i>Running total, %</span></div>' : "") + '<div class="chartbox qcchart">' + wbComboSVG(F, [{ name:qrMName(), show:"bar", axis:"L" }], cum) + '</div>';
+        else h += (bars && c.view !== "pareto" ? '<div class="qrset">' + qrBars() + '</div>' : "") + '<div class="' + (bars && c.view !== "pareto" ? "qrprint" : "qrone") + '">' + (cum ? '<div class="wblegend"><span><i style="background:var(--s1)"></i>'+esc(qrMName())+'</span><span><i class="cum"></i>Running total, %</span></div>' : "") + '<div class="chartbox qcchart">' + wbComboSVG(F, [{ name:qrMName(), show:"bar", axis:"L" }], cum) + '</div></div>';
         if(c.report === "trend" && m.partial.length) h += '<p class="small">Not a full ' + m.unit + ' in the sheet: ' + esc(m.partial.join(", ")) + '. A low bar there may only mean missing days.</p>';
-        h += '<div class="wbgrid" style="max-height:none"><table id="qrTab"><tr>' + qrTable(true).map(function(r, i){ return r.map(function(v, k){ var tag = i ? "td" : "th"; return "<"+tag+(k ? ' style="text-align:right"' : "")+">"+esc(v)+"</"+tag+">"; }).join(""); }).join("</tr><tr>") + '</tr></table></div>';
+        h += '<details class="lesson" id="qrTabBox"' + (qr.tabOpen ? " open" : "") + '><summary>The numbers as a table</summary><div class="wbgrid" style="max-height:none"><table id="qrTab"><tr>' + qrTable(true).map(function(r, i){ return r.map(function(v, k){ var tag = i ? "td" : "th"; return "<"+tag+(k ? ' style="text-align:right"' : "")+">"+esc(v)+"</"+tag+">"; }).join(""); }).join("</tr><tr>") + '</tr></table></div></details>';
         var A = qrAbout(); h += '<h3>What is in it</h3><ul class="small" id="qrAbout">' + A.map(function(a){ return '<li' + (a[1] ? ' style="color:var(--amber-ink)"' : "") + '>' + esc(a[0]) + '.</li>'; }).join("") + '</ul>';
         o.innerHTML = h; $("qrAct").classList.remove("hidden");
         if(!$("qrName").value || $("qrName").getAttribute("data-auto") === "1"){ $("qrName").value = qrTitle(); $("qrName").setAttribute("data-auto", "1"); }
@@ -8071,32 +8380,47 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         if(c >= 0){ for(var o in qr.roles) if(o !== r && qr.roles[o] === c){ qr.roles[o] = -1; delete qr.cfg.picks[o]; if(L[o]) delete L[o][nm(c)]; } L[r][nm(c)] = 1; delete L[r]["!" + nm(c)]; }
         qr.roles[r] = c; delete qr.cfg.picks[r]; if(!qr.demo) qrPut(QR_C, L); holdScroll(function(){ qrPrep(r === "date"); });
       });
-      $("qrPicks").addEventListener("change", function(e){ if(e.target.id === "qrFrom" || e.target.id === "qrTo"){ qr.cfg.range = { kind:"dates", from: $("qrFrom").value, to: $("qrTo").value }; holdScroll(qrDraw); } });
+      $("qrChange").addEventListener("click", function(){ $("qrFile").click(); });
+      $("qrDlgX").addEventListener("click", qrPanClose);
+      $("qrDlg").addEventListener("click", function(e){ if(e.target === this) qrPanClose(); });
+      $("qrDlg").addEventListener("close", function(){ var k = qr.pan; qr.pan = null; document.documentElement.style.overflow = ""; var b = k === "rows" ? null : $("qrPicks").querySelector('[data-qrpan="'+k+'"]'); if(b) b.focus({ preventScroll:true }); });
+      $("qrDlgF").addEventListener("input", function(e){ if(e.target.id === "qrFind"){ qr.find = e.target.value; $("qrDlgB").scrollTop = 0; qrPanel(); } });
+      $("qrOut").addEventListener("toggle", function(e){ if(e.target.id === "qrTabBox") qr.tabOpen = e.target.open; }, true);
+      $("qrDlgB").addEventListener("change", function(e){ if(e.target.id === "qrFrom" || e.target.id === "qrTo"){ qr.cfg.range = { kind:"dates", from: $("qrFrom").value, to: $("qrTo").value }; holdScroll(qrDraw); } });
       $("qrName").addEventListener("input", function(){ this.setAttribute("data-auto", "0"); });
       $("tool-qr").addEventListener("click", function(e){
         var b = e.target.closest ? e.target.closest("button") : null; if(!b) return; var c = qr.cfg, g = function(a){ return b.getAttribute(a); }, hit = null;
         if(g("data-qrrun") !== null){ qrRun(qrLS(QR_K, [])[Number(g("data-qrrun"))]); return; }
         if(g("data-qrdel") !== null){ var a = qrLS(QR_K, []), x = a[Number(g("data-qrdel"))]; if(x && window.confirm("Delete the saved report “" + x.name + "”?")){ a.splice(Number(g("data-qrdel")), 1); qrPut(QR_K, a); qrSavedDraw(); } return; }
         if(!c) return;
-        ["data-qrrep","data-qrm","data-qrd","data-qru","data-qrt","data-qrs","data-qrall","data-qrnone","data-qrv","data-qropen"].forEach(function(k){ if(b.hasAttribute(k)) hit = k; }); if(!hit) return;
+        if(g("data-qrpan")){ qrPanOpen(g("data-qrpan")); return; }
+        if(b.hasAttribute("data-qrdone")){ qrPanClose(); return; }
+        if(b.hasAttribute("data-qrrows")){ qr.rowKey = g("data-qrrows"); qrPanOpen("rows"); return; }
+        if(b.hasAttribute("data-qrbar")){ var bk = g("data-qrbar"); qr.bar = qr.bar === bk ? null : bk; holdScroll(qrOut); var nb = Array.prototype.filter.call(document.querySelectorAll("#qrOut [data-qrbar]"), function(x){ return x.getAttribute("data-qrbar") === bk; })[0]; if(nb) nb.focus({ preventScroll:true }); return; }
+        if(g("data-qrview")){ c.view = g("data-qrview"); holdScroll(qrOut); var vb = document.querySelector('#qrOut [data-qrview="'+c.view+'"]'); if(vb) vb.focus({ preventScroll:true }); return; }
+        if(g("data-qronly") || g("data-qrout")){ var ro = g("data-qronly") || g("data-qrout"), ky = g("data-k"), fo = c.picks[ro]; qr.bar = null;
+          if(g("data-qronly")) c.picks[ro] = { mode:"keep", keys:[ky] }; else if(fo && fo.mode === "keep") fo.keys = fo.keys.filter(function(x){ return x !== ky; }); else { if(!fo) fo = c.picks[ro] = { mode:"exclude", keys:[] }; fo.keys.push(ky); }
+          hideMsg($("qrMsg")); holdScroll(qrDraw); if(!qr.pan){ var pb = $("qrPicks").querySelector('[data-qrpan="'+ro+'"]'); if(pb) pb.focus({ preventScroll:true }); } return; }
+        ["data-qrrep","data-qrm","data-qrd","data-qru","data-qrt","data-qrs","data-qrall","data-qrnone","data-qrv"].forEach(function(k){ if(b.hasAttribute(k)) hit = k; }); if(!hit) return;
         var v = g(hit);
-        if(hit === "data-qrrep"){ c.report = v; c.split = false; } else if(hit === "data-qrm") c.measure = v; else if(hit === "data-qru") c.unit = v; else if(hit === "data-qrt") c.top = Number(v); else if(hit === "data-qrs") c.split = !c.split;
+        if(hit === "data-qrrep"){ c.report = v; c.split = false; qr.bar = null; } else if(hit === "data-qrm") c.measure = v; else if(hit === "data-qru") c.unit = v; else if(hit === "data-qrt") c.top = Number(v); else if(hit === "data-qrs") c.split = !c.split;
         else if(hit === "data-qrd"){ c.range = v === "dates" ? { kind:v, from:QR.iso(qr.p.min), to:QR.iso(qr.p.max) } : { kind:v }; c.unit = null; }
-        else if(hit === "data-qrall") delete c.picks[v]; else if(hit === "data-qrnone") c.picks[v] = { mode:"keep", keys:[] }; else if(hit === "data-qropen") qr.open[v] = qr.open[v] === undefined && (v === "other" || v === "part") && !c.picks[v] ? false : !qr.open[v];
+        else if(hit === "data-qrall") delete c.picks[v]; else if(hit === "data-qrnone") c.picks[v] = { mode:"keep", keys:[] };
         else { var f = c.picks[v] || (c.picks[v] = { mode:"exclude", keys:[] }), key = g("data-k"), i = f.keys.indexOf(key); if(i >= 0) f.keys.splice(i, 1); else f.keys.push(key); if(f.mode === "exclude" && !f.keys.length) delete c.picks[v]; }
         hideMsg($("qrMsg"));
         var sel = "button[" + hit + '="' + v + '"]' + (hit === "data-qrv" ? '[data-k="' + g("data-k").replace(/["\\]/g, "\\$&") + '"]' : "");
         holdScroll(qrDraw); var el = $("tool-qr").querySelector(sel); if(el) el.focus({ preventScroll:true });
+        if(hit === "data-qrm" || (hit === "data-qrd" && v !== "dates")) qrPanClose();
       });
       $("qrXlsx").addEventListener("click", function(){
         var url = URL.createObjectURL(new Blob([WB.xlsx(qrSheets())], { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })), a = document.createElement("a"); a.href = url; a.download = qrFileName() + ".xlsx";
         document.body.appendChild(a); a.click(); setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
       });
       $("qrPdf").addEventListener("click", function(){
-        var by = $("qrBy").value.trim(), old = document.title;
+        var by = $("qrBy").value.trim(), old = document.title, box = $("qrTabBox"), was = box && box.open; if(box) box.open = true;
         $("rptHead").innerHTML = '<h1>' + (qr.demo ? "EXAMPLE DATA: " : "") + esc(qrTitle()) + '</h1><table><tr><th>Date</th><td>' + esc(wbStamp()) + '</td><th>Prepared by</th><td>' + (by ? esc(by) : "____________________") + '</td></tr></table>';
         document.body.classList.add("print-tool", "print-qr"); document.title = qrFileName();
-        var done = function(){ document.body.classList.remove("print-tool", "print-qr"); document.title = old; window.removeEventListener("afterprint", done); };
+        var done = function(){ document.body.classList.remove("print-tool", "print-qr"); document.title = old; if(box) box.open = was; window.removeEventListener("afterprint", done); };
         window.addEventListener("afterprint", done); window.print(); setTimeout(done, 60000);
       });
       $("qrSave").addEventListener("click", function(){
@@ -14803,7 +15127,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           showTool(tab);
           if(tab === "threads" && raw && window.thApplyQuery) window.thApplyQuery(raw);
           var cur = document.querySelector("#toolPicker .tp-cur"), sel = $("tabbtn-"+tab); if(cur && sel) cur.textContent = sel.textContent.trim();
-          var el = $("tool-"+tab); if(el) setTimeout(function(){ el.scrollIntoView({block:"start", behavior:"smooth"}); }, 30);
+          var el = $("tool-"+tab); if(el) window.scrollTo(0, 0);
         }
         q.addEventListener("input", drawHits);
         q.addEventListener("keydown", function(e){
@@ -14813,10 +15137,10 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         hits.addEventListener("click", function(e){ var b = e.target.closest("button[data-tab]"); if(b) go(b.getAttribute("data-tab")); });
         /* Links: #tool=<id> opens a tool, #q=<text> fills the finder (used by Materials Atlas and shareable). */
         function route(){
-          var hsh = location.hash.slice(1); if(!hsh || /^import=/.test(hsh)) return;
+          var hsh = location.hash.slice(1); if(!hsh){ if(navCur) goHome(false); return; } if(/^import=/.test(hsh)) return;
           var p = new URLSearchParams(hsh), t = p.get("tool"), qq = p.get("q");
-          if(t && $("tool-" + t)){ go(t); if(t === "mgauge" && window.mgApply && (p.get("sys") || p.get("d") || p.get("size"))) window.mgApply(p); }
-          else if(qq != null){ q.value = qq; drawHits(); q.focus(); }
+          if(t && $("tool-" + t)){ if(navCur !== t) go(t); if(t === "mgauge" && window.mgApply && (p.get("sys") || p.get("d") || p.get("size"))) window.mgApply(p); }
+          else if(qq != null){ if(navCur) goHome(false); q.value = qq; drawHits(); q.focus(); }
         }
         window.addEventListener("hashchange", route);
         setTimeout(route, 0);

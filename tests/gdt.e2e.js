@@ -9,7 +9,7 @@ const ok = (c, label, x) => { if (c) pass++; else { fail++; console.log("FAIL", 
   const pg = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const errs = []; pg.on("pageerror", (e) => errs.push(String(e)));
   await pg.goto("file://" + path.join(__dirname, "..", "index.html"));
-  await pg.click("#clbtn-measure"); await pg.click("#toolPicker"); await pg.waitForTimeout(250); await pg.click("#tabbtn-gdt"); await pg.waitForTimeout(250);
+  await pg.evaluate(() => goHome()); await pg.click('#homeAll [data-open="gdt"]'); await pg.waitForTimeout(250);
   const out = () => pg.$eval("#gdOut", (e) => e.innerText);
   ok(await pg.inputValue("#gdMode") === "fcf" && (await out()).includes("What it means"), "opens on the frame reader");
   ok(await pg.$eval("#gdOut .gdframe svg", (s) => s.querySelectorAll("rect").length) === 5, "frame drawn: symbol, tolerance, 3 datums");

@@ -1,5 +1,5 @@
-const CACHE = "spc-tools-v82-quick-report";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE = "spc-tools-v83-platinum";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./fonts/saira.woff2", "./fonts/plex-sans-400.woff2", "./fonts/plex-sans-600.woff2", "./fonts/plex-sans-greek-400.woff2", "./fonts/plex-sans-greek-600.woff2", "./fonts/plex-mono-400.woff2", "./fonts/plex-mono-500.woff2"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });

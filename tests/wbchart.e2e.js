@@ -20,7 +20,7 @@ const money = (x) => Number(x).toLocaleString("en-US", { minimumFractionDigits: 
   const pg = await ctx.newPage();
   const errs = []; pg.on("pageerror", (e) => errs.push(String(e)));
   await pg.goto("file://" + path.join(ROOT, "index.html"));
-  await pg.click("#clbtn-analyse"); await pg.click("#toolPicker"); await pg.waitForTimeout(250); await pg.click("#tabbtn-wb"); await pg.waitForTimeout(250);
+  await pg.evaluate(() => goHome()); await pg.click('#homeAll [data-open="wb"]'); await pg.waitForTimeout(250);
   await pg.setInputFiles("#wbFile", path.join(__dirname, "wbnc-fixture.xlsx"));
   await pg.waitForSelector("#wbSetup:not(.hidden)");
 
@@ -176,7 +176,7 @@ print(json.dumps({"sheets": wb.sheetnames, "chart": [list(r) for r in wb["Chart"
   const EXP2 = JSON.parse(fs.readFileSync(path.join(__dirname, "wbnc-fixture-2-expected.json"), "utf8"));
   const checkRecipe = async (p2, label) => {
     await p2.goto("file://" + path.join(ROOT, "index.html"));
-    await p2.click("#clbtn-analyse"); await p2.click("#toolPicker"); await p2.waitForTimeout(250); await p2.click("#tabbtn-wb"); await p2.waitForTimeout(250);
+    await p2.evaluate(() => goHome()); await p2.click('#homeAll [data-open="wb"]'); await p2.waitForTimeout(250);
     await p2.setInputFiles("#wbFile", path.join(__dirname, "wbnc-fixture-2.xlsx")); await p2.waitForSelector("#wbSetup:not(.hidden)");
     if (label === "imported") { await p2.click("#wbRecBox summary"); await p2.setInputFiles("#wbRecFile", recFile); await p2.waitForTimeout(200); }
     else await p2.click("#wbRecBox summary");

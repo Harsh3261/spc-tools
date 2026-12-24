@@ -12,7 +12,7 @@ let pass = 0, fail = 0; const ok = (c, l, x) => { if (c) pass++; else { fail++; 
   const errs = []; pg.on("pageerror", (e) => errs.push(String(e)));
   for (const [file, e] of Object.entries(EXP)) {
     await pg.goto("file://" + path.join(__dirname, "..", "index.html"));
-    await pg.click("#clbtn-analyse"); await pg.$eval("#tabbtn-ncp", (x) => x.click());
+    await pg.evaluate(() => goHome()); await pg.click('#homeAll [data-open="ncp"]');
     await pg.setInputFiles("#ncpFile", path.join(__dirname, file));
     await pg.waitForSelector("#ncpSetup:not(.hidden)", { timeout: 10000 }).catch(() => {});
     const msg = await pg.$eval("#ncpMsg", (m) => m.innerText);
@@ -35,7 +35,7 @@ let pass = 0, fail = 0; const ok = (c, l, x) => { if (c) pass++; else { fail++; 
   }
   /* changing a column by hand re-reads the data */
   await pg.goto("file://" + path.join(__dirname, "..", "index.html"));
-  await pg.click("#clbtn-analyse"); await pg.$eval("#tabbtn-ncp", (x) => x.click());
+  await pg.evaluate(() => goHome()); await pg.click('#homeAll [data-open="ncp"]');
   await pg.setInputFiles("#ncpFile", path.join(__dirname, "fmt-quality-notifications.xlsx")); await pg.waitForSelector("#ncpSetup:not(.hidden)");
   await pg.selectOption('#ncpCols select[data-field="cause"]', "defect code text"); await pg.click("#ncpGo");
   const one = await pg.$$eval("#ncpOut h3", (hs) => { const h = hs.find((x) => /causes by cost/.test(x.textContent)); return [...h.nextElementSibling.querySelectorAll("text.qc-plab title")].map((t) => t.textContent); });

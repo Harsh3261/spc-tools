@@ -20,7 +20,7 @@ const LABEL = EXP.labels;
   const pg = await ctx.newPage();
   const errs = []; pg.on("pageerror", (e) => errs.push(String(e)));
   await pg.goto("file://" + path.join(ROOT, "index.html"));
-  await pg.click("#clbtn-analyse"); await pg.click("#toolPicker"); await pg.waitForTimeout(250); await pg.click("#tabbtn-wb"); await pg.waitForTimeout(250);
+  await pg.evaluate(() => goHome()); await pg.click('#homeAll [data-open="wb"]'); await pg.waitForTimeout(250);
   ok(await pg.isVisible("#tool-wb"), "workbench opens from the Analyse group");
 
   await pg.setInputFiles("#wbFile", path.join(__dirname, "wb-fixture.xlsx"));

@@ -1,3 +1,21 @@
+# Note for Muse — new look, home page and the dial (2026-12-23, v83)
+
+Harsh asked for a site as finished as PDF Studio and PDF Vista, easier to get around, and no yellow. No reference data and no formula changed.
+- Look: dark granite, ground steel, platinum for what can be pressed. Colour is left to mean something (pass, warning, fail, chart series).
+  Type: Saira for names, IBM Plex for reading and numbers, now in fonts/ (Open Font License, licences included), so nothing is fetched
+  from Google and the type works offline.
+- Home page: all 28 tools in four groups, one tap each; tools used last on top; search. Back returns to the last tool with its numbers.
+- The dial (phone, tablet): the bar at the bottom is a scale of all tools. Slide, read the name, let go. Also: tap a mark, arrow keys + Enter.
+- Wide screens: every tool in a list at the side. Ctrl+K searches.
+- Quick report: the choices are one block of buttons, each opening a panel with ticks, "Only", counts and "Show N records". Bars lie down with the whole
+  name above; a line shows where 80% is reached; tapping a bar offers Only this, Leave out, See its records. The Pareto chart is one tap
+  away and still what the PDF and Excel use.
+- Fixed: slanted names under the first bars were cut off at the left (Quick report and Data workbench).
+- The old menus are still in the page but hidden: the panels take their names from them, and #tool= / #q= links work as before.
+- Tests: tests/nav.e2e.js new (home, dial, side list, Back, links, clipped names, nothing loaded from other sites; Chrome and Safari's
+  engine), tests/qr.e2e.js now goes through the panels. sw.js -> spc-tools-v83-platinum.
+Not tested on a real iPhone. Alternative accent if Harsh wants colour: blued steel (#3A69AF buttons, #8DB3E8 lines).
+
 # Note for Muse — Quick report, tap only (2026-12-23, v82)
 
 Harsh asked for "sheet in, report out" without typing requests. New tool **Quick report** (#tool-qr, Analyse group), a tap-only front

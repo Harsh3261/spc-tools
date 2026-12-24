@@ -14,7 +14,7 @@ const P = (p) => p < 0.001 ? "< 0.001" : p.toFixed(3);
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, locale: "en-US" });
   const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", (e) => errs.push(String(e)));
   await pg.goto("file://" + path.join(ROOT, "index.html"));
-  await pg.click("#clbtn-analyse"); await pg.click("#toolPicker"); await pg.waitForTimeout(250); await pg.click("#tabbtn-wb"); await pg.waitForTimeout(250);
+  await pg.evaluate(() => goHome()); await pg.click('#homeAll [data-open="wb"]'); await pg.waitForTimeout(250);
   await pg.setInputFiles("#wbFile", path.join(__dirname, "wbstats-fixture.xlsx")); await pg.waitForSelector("#wbSetup:not(.hidden)");
   const tables = () => pg.$$eval("#wbStOut table", (ts) => ts.map((t) => [...t.querySelectorAll("tr")].map((tr) => [...tr.children].map((c) => c.textContent))));
   const txt = () => pg.$eval("#wbStOut", (e) => e.innerText.replace(/\s+/g, " "));

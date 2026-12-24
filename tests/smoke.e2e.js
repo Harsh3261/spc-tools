@@ -12,7 +12,7 @@ const { chromium } = require("playwright-core"), path = require("path");
   const report = [];
   for (const t of tabs) {
     const before = errs.length;
-    await pg.click("#clbtn-" + t.cl); await pg.$eval("#" + t.id, (b) => b.click()); await pg.waitForTimeout(200);
+    await pg.evaluate(() => goHome()); await pg.click('#homeAll [data-open="' + t.id.replace("tabbtn-", "") + '"]'); await pg.waitForTimeout(200);
     const shown = await pg.$eval("#tool-" + t.tab, (s) => !s.classList.contains("hidden") && s.offsetParent !== null).catch(() => false);
     const demos = await pg.$$("#tool-" + t.tab + " button:visible");
     let pressed = 0;
