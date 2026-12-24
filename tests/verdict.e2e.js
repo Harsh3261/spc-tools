@@ -22,7 +22,11 @@ const ENG = process.env.ENGINE === "webkit" ? "webkit" : "chromium";
   for (const t of tabs) {
     await tab(t);
     const r = await p.evaluate((t) => ({ on: !!document.getElementById("tool-" + t).offsetParent, w: document.documentElement.scrollWidth }), t);
-    chk(r.on, t + " did not open"); chk(r.w <= 391, t + " is " + r.w + " px wide on a 390 px phone");
+    chk(r.on, t + " did not open"); chk(r.w <= 391, t + " is " + r.w + " px wide on a 390 px phone: " + (r.w <= 391 ? "" : await p.evaluate((t) => [...document.querySelectorAll("#tool-" + t + " *")].filter((e) => {
+      if (!e.offsetParent || e.getBoundingClientRect().right <= 391) return false;
+      for (let c = e.parentElement; c && c !== document.body; c = c.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(c).overflowX)) return false;
+      return true;
+    }).slice(0, 8).map((e) => e.tagName + (e.id ? "#" + e.id : "") + " to " + Math.round(e.getBoundingClientRect().right) + " (" + getComputedStyle(e).fontFamily.slice(0, 30) + ") " + e.textContent.trim().slice(0, 40)).join(" | "), t)));
   }
 
   // SPC: green only when stable, capable and at least 25 readings

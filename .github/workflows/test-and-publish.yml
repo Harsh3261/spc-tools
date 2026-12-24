@@ -33,7 +33,7 @@ jobs:
         run: npm ci
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: python -m pip install openpyxl numpy
+      - run: python -m pip install openpyxl numpy scipy
       - name: Start a local copy
         run: |
           python3 -m http.server 8766 >/dev/null 2>&1 &

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs every calculation test and every browser test. A test fails if it exits non-zero, prints FAIL,
 # or prints nothing that says OK (four older tests print failures without an exit code).
-# Needs: node, Chrome (CHROME=path), python3 with openpyxl and numpy, and a server on :8766 in the repo root.
+# Needs: node, Chrome (CHROME=path), python3 with openpyxl, numpy and scipy, and a server on :8766 in the repo root.
 cd "$(dirname "$0")/.." || exit 1
 bad=0; ran=0
 for t in tests/*.test.js tests/qc.sim.js tests/*.e2e.js; do
