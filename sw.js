@@ -1,4 +1,4 @@
-const CACHE = "spc-tools-v85-computer";
+const CACHE = "spc-tools-v85-computer-2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./favicon.svg", "./favicon-32.png", "./fonts/saira.woff2", "./fonts/plex-sans-400.woff2", "./fonts/plex-sans-600.woff2", "./fonts/plex-sans-greek-400.woff2", "./fonts/plex-sans-greek-600.woff2", "./fonts/plex-mono-400.woff2", "./fonts/plex-mono-500.woff2"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

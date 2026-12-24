@@ -15305,7 +15305,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           });
           list = list.sort(function(a,b){ return b[0]-a[0]; }).slice(0,5);
           var h = list.length ? list.map(function(x){ return '<button type="button" role="option" data-tab="'+x[1][0]+'">'+H(x[1][1])+(x[0] < 1 ? ' <span class="small">· mentioned inside</span>' : '')+'</button>'; }).join("")
-                              : '<p class="small" style="margin:6px 4px">No tool in SPC Tools matches.</p>';
+                              : '<p class="small" style="margin:6px 4px">No tool in SPC Chart matches.</p>';
           var at = raw.length >= 2 ? atlasHits(words) : [];
           h += '<p class="hitsec">In Materials Atlas</p>' + at.map(function(x){ var t = x[1]; return '<a class="hitlink" href="' + ATLAS_URL + '#open=' + encodeURIComponent(t[0]) + '">' + H(t[1]) + ' <span class="small">· ' + H(t[2]) + '</span></a>'; }).join("") +
                '<a class="hitlink" href="' + ATLAS_URL + '#q=' + encodeURIComponent(raw) + '">Search Materials Atlas for “' + H(raw) + '” <span class="small">· grades, tolerances, coatings, learn</span></a>';
