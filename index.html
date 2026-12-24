@@ -145,6 +145,7 @@
       /* Selects open native pickers — no keyboard to clear — so they must
          never demand keyboard clearance from native focus scrolling. */
       select{scroll-margin-top:18px; scroll-margin-bottom:18px}
+      section.tool{overflow-x:clip} /* Safari: a long menu option made the whole page wider than the phone */
       header.top{padding:6px 2px 14px; border-bottom:1px solid var(--line-soft)}
       header.top h1{margin:0; font-size:26px; letter-spacing:.04em; font-weight:600}
       header.top h1 .accent{color:var(--cyan)}
@@ -1992,7 +1993,7 @@
           <div id="mgMet">
           <div class="row2">
             <div><label class="flabel" for="mgSize">Thread size</label><select id="mgSize"></select></div>
-            <div><label class="flabel" for="mgSide">What do you need?</label><select id="mgSide"><option value="mst">Masters to calibrate thread RING gauges — check plugs and setting plugs</option><option value="ext">Inspect parts: external thread (bolt, e.g. 6g) — GO / NOGO thread RING gauges</option><option value="int">Inspect parts: internal thread (tapped hole, e.g. 6H) — GO / NOGO thread PLUG gauges</option><option value="both" selected>Everything for this size — plugs, rings and their masters</option></select></div>
+            <div><label class="flabel" for="mgSide">What do you need?</label><select id="mgSide"><option value="mst">Masters for ring gauges (check / setting plugs)</option><option value="ext">Ring gauges — external thread (bolt)</option><option value="int">Plug gauges — internal thread (tapped hole)</option><option value="both" selected>All: plugs, rings and masters</option></select></div>
           </div>
           <div id="mgCustom" class="row2 hidden">
             <div><label class="flabel" for="mgD">Nominal diameter D (mm)</label><input id="mgD" type="number" step="any" inputmode="decimal" value="25"></div>
@@ -14174,8 +14175,8 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           if(side === "mst" && mst) h += mastersHTML(mst);
           if(side === "both" && mst) h += mastersHTML(mst);
           if(side === "int" || side === "both"){ var ri = mgCalc(D, P, el("mgInt").value); if(ri.error) h += '<p class="verdict warn">Internal ' + esc(el("mgInt").value) + ": " + esc(ri.error) + "</p>"; else { h += intHTML(ri); work.push(ri); } }
-          if(side === "ext") h += '<p class="small"><strong>Masters for these rings:</strong> the check plugs and setting plugs that accept and re-calibrate these rings are listed under "Masters to calibrate thread RING gauges". <button type="button" class="ghost" id="mgToMst">Show the masters for these rings</button></p>';
-          if(side === "int") h += '<p class="small"><strong>Looking for the masters that calibrate a ring gauge?</strong> Plug gauges (above) inspect internal threads. Ring gauges inspect external threads, and their masters are made for the external class (e.g. 6g): choose "Masters to calibrate thread RING gauges" above. <button type="button" class="ghost" id="mgToMst">Show the ring-gauge masters</button></p>';
+          if(side === "ext") h += '<p class="small"><strong>Masters for these rings:</strong> the check plugs and setting plugs that accept and re-calibrate these rings are listed under "Masters for ring gauges". <button type="button" class="ghost" id="mgToMst">Show the masters for these rings</button></p>';
+          if(side === "int") h += '<p class="small"><strong>Looking for the masters that calibrate a ring gauge?</strong> Plug gauges (above) inspect internal threads. Ring gauges inspect external threads, and their masters are made for the external class (e.g. 6g): choose "Masters for ring gauges" above. <button type="button" class="ghost" id="mgToMst">Show the ring-gauge masters</button></p>';
           if(mst) h += ta("mgOrderM", orderMasters(mst), 18, "Text for the gauge maker — MASTERS for the " + esc(lbl(mst)) + " ring gauges");
           if(work.length) h += ta("mgOrder", orderWork(work), 10, "Text for the gauge maker — workpiece gauges");
           h += '<p class="small">' + esc(TH_CAL_NOTE) + "</p>";

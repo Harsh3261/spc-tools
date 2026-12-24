@@ -1,4 +1,4 @@
-const CACHE = "spc-tools-v77-honest-verdicts";
+const CACHE = "spc-tools-v78-safari-width";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

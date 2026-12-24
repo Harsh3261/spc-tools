@@ -1,3 +1,9 @@
+# Note for Muse — Thread masters fits the phone in Safari (2026-12-23, v78)
+
+The first run in Safari's engine found Thread masters 445 px wide on a 390 px phone (Chrome did not show it): the long text of
+the "What do you need?" menu pushed the page wider. The four options are shorter (same choices, same order) and each tool now
+clips at its own edge. No data changed. All tests OK in Chrome and Safari's engine. sw.js -> spc-tools-v78-safari-width.
+
 # Note for Muse — honest verdicts, tests on every update (2026-12-23, v77)
 
 Harsh approved a check of SPC Tools: tests on every update, a spot-check of the numbers, no green result for something
