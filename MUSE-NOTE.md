@@ -13,7 +13,7 @@ Harsh asked for a site as finished as PDF Studio and PDF Vista, easier to get ar
 - Fixed: slanted names under the first bars were cut off at the left (Quick report and Data workbench).
 - The old menus are still in the page but hidden: the panels take their names from them, and #tool= / #q= links work as before.
 - Tests: tests/nav.e2e.js new (home, dial, side list, Back, links, clipped names, nothing loaded from other sites; Chrome and Safari's
-  engine), tests/qr.e2e.js now goes through the panels. sw.js -> spc-tools-v83-platinum-2.
+  engine), tests/qr.e2e.js now goes through the panels. sw.js -> spc-tools-v83-platinum-3.
 Not tested on a real iPhone. Alternative accent if Harsh wants colour: blued steel (#3A69AF buttons, #8DB3E8 lines).
 
 # Note for Muse — Quick report, tap only (2026-12-23, v82)
