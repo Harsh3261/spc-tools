@@ -1,3 +1,18 @@
+# Note for Muse — Quick report, tap only (2026-12-23, v82)
+
+Harsh asked for "sheet in, report out" without typing requests. New tool **Quick report** (#tool-qr, Analyse group), a tap-only front
+end on the workbench maths. No reference data added.
+- Import -> tab, header row and columns (date, reason, department, part, one more, pieces, cost) are guessed by name and content.
+  Corrections are remembered by column name. -> three cards: Top reasons (Pareto), By department, Trend over time -> chips for measure,
+  period (counted back from the sheet's last date) and every value -> the report redraws on each tap.
+- Left out and said so: total rows (they would double the sum), unreadable dates, dates in the future. Also listed: unreadable or
+  blank costs, exact copies of rows, slash dates nothing in the sheet settles. Partial months are marked and not used in the average.
+- Excel (native chart, table, notes, rows used), PDF through the print dialog, and "Save as a button". A saved button holds taps and column
+  names, never rows. A value that is new next month comes in by itself unless the user had tapped "None" and picked a few.
+- Tests: tests/qr.test.js (128, pandas totals from tests/make_qr_fixture.py), tests/qr.e2e.js (31 checks by tapping, Chrome and Safari's
+  engine, Excel read back with openpyxl). sw.js -> spc-tools-v82-quick-report.
+Next, if Harsh likes it: This period vs last, Repeat problems, Cost of scrap and rework.
+
 # Note for Muse — gauge flank angles and pitch tolerance (2026-12-23, v81)
 
 Two decisions by Harsh on the flags from v80:

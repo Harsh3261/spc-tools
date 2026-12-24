@@ -1,4 +1,4 @@
-const CACHE = "spc-tools-v81-flank-angles";
+const CACHE = "spc-tools-v82-quick-report";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

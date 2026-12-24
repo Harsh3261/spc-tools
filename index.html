@@ -35,6 +35,7 @@
       spc       #tool-spc        process     SPC
       check     #tool-check      analyse     DATA CHECK
       pareto    #tool-pareto     analyse     PARETO
+      qr        #tool-qr         analyse     QUICK REPORT (QR block: pure maths, on top of WB)
       wb        #tool-wb         analyse     DATA WORKBENCH (WB block: pure maths)
       grr       #tool-grr        measure     GAGE R&R
       tp        #tool-tp         measure     TRUE POSITION
@@ -787,6 +788,24 @@
       .wbgrid th{position:sticky; top:0; background:var(--bg2); color:var(--ink-dim); font-size:12px; font-weight:600; z-index:1}
       .wbgrid td.n{text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums}
       .wbgrid tr.wbtot td{font-weight:700; border-top:1px solid var(--line)}
+      /* ===== 2026-12-23 · Quick report (tool qr) ===== */
+      .qrcards{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:6px}
+      .qrcards button{min-height:76px; padding:10px 8px; border-radius:10px; border:1px solid var(--line); background:var(--panel2); color:var(--ink); font-family:var(--sans); font-size:15px; font-weight:600; cursor:pointer; line-height:1.25}
+      .qrcards button small{display:block; margin-top:4px; font-weight:400; font-size:12px; color:var(--ink-dim)}
+      .qrcards button[aria-pressed="true"], .qrchip[aria-pressed="true"]{background:var(--cyan); color:var(--on-accent); border-color:var(--cyan-dim)}
+      .qrcards button[aria-pressed="true"] small, .qrchip[aria-pressed="true"] b{color:inherit}
+      .qrcards button:disabled{opacity:.5; cursor:default}
+      .qrgrp{margin-top:14px} .qrgrp .flabel{display:flex; align-items:baseline; gap:10px; margin:0 0 6px} .qrgrp .flabel em{font-style:normal; font-weight:400; text-transform:none; letter-spacing:0; margin-left:auto}
+      .qrchips{display:flex; flex-wrap:wrap; gap:8px}
+      .qrchip{min-height:44px; max-width:100%; padding:8px 14px; border-radius:22px; border:1px solid var(--line); background:transparent; color:var(--ink-dim); font-family:var(--sans); font-size:14.5px; cursor:pointer; overflow-wrap:anywhere; text-align:left}
+      .qrchip b{font-weight:500; color:var(--ink-faint); margin-left:4px} .qrchip.off{text-decoration:line-through; opacity:.75} .qrchip.lk{border-style:dashed; color:var(--ink)} .qrchip.lk[aria-pressed="true"]{color:var(--on-accent); border-style:solid}
+      .qrchip:focus-visible, .qrcards button:focus-visible{outline:2px solid var(--cyan); outline-offset:2px}
+      .qrsv{display:inline-flex; max-width:100%} .qrsv .qrchip:first-child{border-radius:22px 0 0 22px; color:var(--ink)} .qrsv .qrchip:last-child{border-radius:0 22px 22px 0; border-left:0; padding:8px 12px}
+      .qrroles{display:grid; grid-template-columns:1fr 1fr; gap:0 12px}
+      .qrhead{font-size:19px; line-height:1.35; font-weight:600; color:var(--ink); margin:4px 0 10px}
+      #qrOut{border-top:1px solid var(--line); margin-top:18px; padding-top:12px}
+      @media (max-width:560px){ .qrroles{grid-template-columns:1fr} .qrcards button{font-size:14px; padding:8px 5px} }
+      @media print{ body.print-qr .qrset{display:none !important} body.print-qr #qrOut{border-top:0; margin:0; padding:0} body.print-qr #qrOut .stat{border-color:#c9d3db} body.print-qr #qrOut .chartbox, body.print-qr #qrOut tr{break-inside:avoid} body.print-qr #qrOut details > *{display:block} }
       .wbchips{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
       .qcchart .wbs1{fill:var(--s1); stroke:var(--s1)} .qcchart .wbs2{fill:var(--s2); stroke:var(--s2)} .qcchart .wbs3{fill:var(--s3); stroke:var(--s3)} .qcchart .wbs4{fill:var(--s4); stroke:var(--s4)}
       .qcchart .wbbar{stroke:none} .qcchart .wbline{fill:none; stroke-width:2; stroke-linejoin:round} .qcchart .wbpt{stroke:var(--panel); stroke-width:2}
@@ -838,6 +857,7 @@
         <button type="button" role="tab" id="tabbtn-check" aria-selected="false" data-tab="check" data-cluster="analyse">Data Check</button>
         <button type="button" role="tab" id="tabbtn-pareto" aria-selected="false" data-tab="pareto" data-cluster="analyse">Pareto</button>
         <button type="button" role="tab" id="tabbtn-ncp" aria-selected="false" data-tab="ncp" data-cluster="analyse">Scrap / NCR report</button>
+        <button type="button" role="tab" id="tabbtn-qr" aria-selected="false" data-tab="qr" data-cluster="analyse">Quick report</button>
         <button type="button" role="tab" id="tabbtn-wb" aria-selected="false" data-tab="wb" data-cluster="analyse">Data workbench</button>
         <button type="button" role="tab" id="tabbtn-grr" aria-selected="false" data-tab="grr" data-cluster="measure">Gage R&amp;R</button>
         <button type="button" role="tab" id="tabbtn-msa" aria-selected="false" data-tab="msa" data-cluster="measure">More MSA</button>
@@ -2517,6 +2537,41 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             <div class="btnrow">
               <button type="button" class="ghost" id="ncpCsvP">Download totals by period &amp; cause (CSV)</button>
               <button type="button" class="ghost" id="ncpCsvR">Download cleaned NCP list (CSV)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TOOL : QUICK REPORT (2026-12-23) ============ -->
+      <section class="tool" id="tool-qr" role="tabpanel" aria-labelledby="tabbtn-qr">
+        <div class="card">
+          <div class="qrset">
+          <h2>Quick report</h2>
+          <p class="guru">Drop in a scrap or NCR sheet, tap the report you want, tap what to include. Save it as a button for next month. The sheet stays on this device.</p>
+          <label class="flabel" for="qrFile">Excel (.xlsx) or CSV sheet</label>
+          <input type="file" id="qrFile" accept=".xlsx,.csv,.txt,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+          <div class="btnrow imp"><button type="button" class="ghost" id="qrEx">Try it with example data</button></div>
+          <div class="msg hidden" id="qrMsg" role="status"></div>
+          <div id="qrSaved"></div>
+          </div>
+          <div id="qrBody" class="hidden">
+            <div class="qrset">
+            <details class="lesson" id="qrColBox"><summary id="qrColSum">Columns found</summary>
+              <p class="small">Change any that are wrong. Your choice is remembered for the next sheet with the same column names.</p>
+              <div class="row2" id="qrSheetRow"><div id="qrSheetW"><label class="flabel" for="qrSheet">Sheet (tab)</label><select id="qrSheet"></select></div><div><label class="flabel" for="qrHdr">Column names are in</label><select id="qrHdr"></select></div></div>
+              <div id="qrRoles" class="qrroles"></div>
+              <div id="qrMdyW" class="hidden"><label class="flabel" for="qrMdy">Dates with slashes, like 03/04/2026, are</label><select id="qrMdy"><option value="mdy">month/day/year</option><option value="dmy">day/month/year</option></select></div>
+            </details>
+            <h3>1. Pick a report</h3><div id="qrCards" class="qrcards" role="group" aria-label="Report"></div>
+            <h3>2. Tap what to include</h3><div id="qrPicks"></div>
+            </div>
+            <div id="qrOut" aria-live="polite"></div>
+            <div class="qrset hidden" id="qrAct">
+              <div class="btnrow imp"><button type="button" class="act" id="qrXlsx">Save as Excel</button><button type="button" class="ghost" id="qrPdf">Save as PDF</button></div>
+              <label class="flabel" for="qrBy">Prepared by (printed on the PDF)</label><input type="text" id="qrBy" class="rptby" autocomplete="name" placeholder="Your name">
+              <label class="flabel" for="qrName">Save this as a button, to repeat it on the next sheet</label>
+              <div class="btnrow imp" style="margin-top:4px"><input type="text" id="qrName" style="flex:1 1 180px" autocomplete="off"><button type="button" class="ghost" id="qrSave">Save button</button></div>
+              <p class="small">It remembers your taps, not the data. Only this browser keeps it. A month or “Last 3 months” moves along with each new sheet, counted back from its last date.</p>
             </div>
           </div>
         </div>
@@ -6730,6 +6785,179 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
                  normCdf: normCdf, normP2: normP2, normInv: normInv, ptukey: ptukey, qtukey: qtukey, tukey: tukey, ranks: ranks, median: median, uCounts: uCounts, mannWhitney: mannWhitney, kruskal: kruskal, andersonDarling: andersonDarling };
       })();
       /* @@WB-CALC END */
+      /* @@QR-CALC BEGIN — pure functions for the Quick report (tool qr), 2026-12-23. No DOM access; uses WB above.
+         tests/qr.test.js checks it against totals worked out separately with pandas. */
+      var QR = (function(){
+        var ROLES = [["date","Date"],["reason","Reason code"],["dept","Department"],["part","Part"],["other","Another column (machine, shift, supplier…)"],["qty","Pieces"],["cost","Cost"]];
+        var MONS = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, sept:9, oct:10, nov:11, dec:12 };
+        function txt(x){ return x === undefined || x === null ? "" : String(x).replace(/[\s\u00A0]+/g, " ").trim(); }
+        function mk(y, m, d){ var t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? t : null; }
+        function iso(d){ return d.toISOString().slice(0, 10); }
+        function day(s){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? mk(+m[1], +m[2], +m[3]) : null; }
+        /* A cell as a date: everything WB.dateOf reads, plus 15-Dec-2026, Dec 15, 2026, 20261215, 2026/12/15 and
+           two-digit years (26 = 2026). Slash dates follow mdy. Never guessed: anything else is null. */
+        function dateOf(v, mdy){
+          var s = txt(v), m; if(!s) return null;
+          if((m = /^(20\d\d|19\d\d)(\d\d)(\d\d)$/.exec(s))) return mk(+m[1], +m[2], +m[3]);
+          var d = WB.dateOf(v, mdy); if(d) return d;
+          if((m = /^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})(?:[ T].*)?$/.exec(s))) return mk(+m[1], +m[2], +m[3]);
+          if((m = /^(\d{1,2})\/(\d{1,2})\/(\d{2})(?:\s.*)?$/.exec(s))) return mdy ? mk(2000 + +m[3], +m[1], +m[2]) : mk(2000 + +m[3], +m[2], +m[1]);
+          if((m = /^(?:[A-Za-z]{3,9},? )?(\d{1,2})[- ]([A-Za-z]{3,9})\.?,?[- ](\d{4}|\d{2})(?:\s.*)?$/.exec(s)) && MONS[m[2].toLowerCase().slice(0, 3)]) return mk(+m[3] < 100 ? 2000 + +m[3] : +m[3], MONS[m[2].toLowerCase().slice(0, 3)], +m[1]);
+          if((m = /^(?:[A-Za-z]{3,9},? )?([A-Za-z]{3,9})\.? (\d{1,2}),? (\d{4})(?:\s.*)?$/.exec(s)) && MONS[m[1].toLowerCase().slice(0, 3)]) return mk(+m[3], MONS[m[1].toLowerCase().slice(0, 3)], +m[2]);
+          return null;
+        }
+        /* Which way round the slash dates of a column are. mdy / dmy when a cell can only be read one way,
+           "either" when none settles it, "mixed" when cells contradict each other, null without slash dates. */
+        function slashOrder(t, c){
+          var a = 0, b = 0, n = 0;
+          t.rows.forEach(function(r){ var m = /^(\d{1,2})\/(\d{1,2})\/\d{2,4}\b/.exec(txt(r[c])); if(!m) return; n++; if(+m[1] > 12 && +m[2] <= 12) b++; else if(+m[2] > 12 && +m[1] <= 12) a++; });
+          return !n ? null : a && b ? "mixed" : a ? "mdy" : b ? "dmy" : "either";
+        }
+        /* Guess the columns by name and content. learned: { role: { "column name": 1, "!column name": 1 } } — names the
+           user picked (or refused) before; they win. Returns { role: column index or -1 }. */
+        function guess(t, learned){
+          learned = learned || {};
+          var n = t.rows.length || 1, info = t.cols.map(function(name, c){
+            var f = 0, nums = 0, dat = 0, seen = {}, k = 0;
+            t.rows.forEach(function(r){ if(WB.isBlank(r[c])) return; f++; if(WB.num(r[c]).kind === "num") nums++; if(dateOf(r[c], true) || dateOf(r[c], false)) dat++; var q = WB.key(r[c], true); if(!seen[q]){ seen[q] = 1; k++; } });
+            return { nm: name.toLowerCase(), f: f, num: f ? nums / f : 0, dat: f ? dat / f : 0, k: k, idLike: k > 20 && k / Math.max(1, f) > 0.6 };
+          });
+          var W = {
+            date: function(x, c){ if(x.dat < 0.8) return 0; var s = /date|\bday\b|\bwhen\b/.test(x.nm) ? 50 : x.num < 0.5 ? 20 : 0; if(!s) return 0; if(/ncr|ncp|creat|report|found|open|issue|raised|scrap/.test(x.nm)) s += 15; if(/due|clos|complet|ship|target|review|sign|birth|expir|modif/.test(x.nm)) s -= 30; return s; },
+            reason: function(x){ if(x.k < 1 || x.idLike) return 0; var s = /reason/.test(x.nm) ? 60 : /defect|non-?conf|failure|fault/.test(x.nm) ? 50 : /cause|reject/.test(x.nm) ? 45 : /problem|issue|\bcode\b/.test(x.nm) ? 25 : 0; if(s && /code|type|category/.test(x.nm)) s += 5; if(/qty|quant|count|cost|date|number|no\.|#|part|dep/.test(x.nm)) s -= 40; return s; },
+            dept: function(x){ if(x.k < 1 || x.idLike) return 0; return /^dep|department|\bdept?\b/.test(x.nm) ? 60 : /work ?cent|cost cent|\barea\b|\bcell\b/.test(x.nm) ? 45 : /section|\bline\b/.test(x.nm) ? 25 : 0; },
+            part: function(x){ if(/qty|quant|cost|desc|name|date|price/.test(x.nm)) return 0; return /\bpart/.test(x.nm) ? 60 : /\bsku\b|\bitem\b|material|product|drawing/.test(x.nm) ? 35 : 0; },
+            other: function(x){ if(x.k < 2 || x.idLike || x.k > 60) return 0; return /machine/.test(x.nm) ? 50 : /supplier|vendor/.test(x.nm) ? 45 : /shift/.test(x.nm) ? 40 : /dispos/.test(x.nm) ? 35 : /customer|status|\btype\b|category/.test(x.nm) ? 25 : 0; },
+            qty: function(x){ if(x.num < 0.7) return 0; if(/cost|\$|price|value|date|code/.test(x.nm)) return 0; return /qty|quantity|pieces|\bpcs\b|\bunits?\b/.test(x.nm) ? 50 + (/scrap|reject|defect|bad/.test(x.nm) ? 10 : 0) : /scrap|reject|count/.test(x.nm) ? 30 : 0; },
+            cost: function(x){ if(x.num < 0.6) return 0; if(/date|qty|quantity|cent(er|re)|code/.test(x.nm)) return 0; var s = /cost/.test(x.nm) ? 50 : /\$|amount|\bvalue\b|\bcad\b|\busd\b/.test(x.nm) ? 35 : 0; if(/total|ext/.test(x.nm)) s += 10; if(/unit|rate|\/|per |std|standard|each/.test(x.nm)) s -= 35; return s; }
+          };
+          var list = [];
+          ROLES.forEach(function(r, ri){ var L = learned[r[0]] || {}; info.forEach(function(x, c){ var s = L[x.nm] ? 1000 : L["!" + x.nm] ? 0 : W[r[0]](x, c); if(s > 0) list.push({ r: r[0], ri: ri, c: c, s: s }); }); });
+          list.sort(function(a, b){ return b.s - a.s || a.ri - b.ri || a.c - b.c; });
+          var out = {}, used = {}; ROLES.forEach(function(r){ out[r[0]] = -1; });
+          list.forEach(function(x){ if(out[x.r] < 0 && !used[x.c]){ out[x.r] = x.c; used[x.c] = 1; } });
+          return out;
+        }
+        /* Get a sheet ready: dates turned into yyyy-mm-dd, total rows found (they would be counted twice),
+           exact copies counted. today: yyyy-mm-dd; a date after tomorrow is treated as a typing mistake. */
+        function prep(t, roles, mdy, today){
+          var c = roles.date, p = { roles: roles, unreadDates: [], blankDates: 0, future: [], totals: [], copies: 0, min: null, max: null, d: [] };
+          var lim = new Date(day(today).getTime() + 86400000), seen = {};
+          p.t = { cols: t.cols, rows: t.rows.map(function(r){ return r.slice(); }), rowNo: t.rowNo, dates: t.dates.slice() };
+          if(c >= 0) p.t.dates[c] = false;
+          t.rows.forEach(function(r, i){
+            var isTot = r.some(function(v){ return /^(grand |sub-? ?)?totals?:?$/i.test(txt(v)); });
+            p.d[i] = null;
+            if(isTot){ p.totals.push(i); return; }
+            var k = r.map(function(v){ return WB.key(v, true); }).join("\u0001"); if(seen[k]) p.copies++; seen[k] = 1;
+            if(c < 0) return;
+            if(WB.isBlank(r[c])){ p.blankDates++; return; }
+            var d = dateOf(r[c], mdy);
+            if(!d){ p.unreadDates.push({ row: t.rowNo[i], text: txt(r[c]) }); return; }
+            p.t.rows[i][c] = iso(d);
+            if(d > lim){ p.future.push({ row: t.rowNo[i], text: iso(d), i: i }); return; }
+            p.d[i] = d; if(!p.min || d < p.min) p.min = d; if(!p.max || d > p.max) p.max = d;
+          });
+          p.isTotal = {}; p.totals.forEach(function(i){ p.isTotal[i] = 1; });
+          p.isFuture = {}; p.future.forEach(function(x){ p.isFuture[x.i] = 1; });
+          return p;
+        }
+        /* A range, counted back from the last date in the sheet (not from today), as { from, to } or null for everything. */
+        function range(p, rg){
+          if(!rg || rg.kind === "all" || (!p.max && rg.kind !== "dates")) return null;
+          if(rg.kind === "dates"){ var a = day(rg.from), b = day(rg.to); if(!a && !b) return null; if(a && b && a > b){ var x = a; a = b; b = x; } return { from: a, to: b }; }
+          var y = p.max.getUTCFullYear(), m = p.max.getUTCMonth(), M = function(k){ return new Date(Date.UTC(y, m + k, 1)); }, end = function(k){ return new Date(Date.UTC(y, m + k + 1, 0)); };
+          if(rg.kind === "m0") return { from: M(0), to: end(0) };
+          if(rg.kind === "m1") return { from: M(-1), to: end(-1) };
+          if(rg.kind === "m3") return { from: M(-2), to: end(0) };
+          if(rg.kind === "m12") return { from: M(-11), to: end(0) };
+          if(rg.kind === "y0") return { from: new Date(Date.UTC(y, 0, 1)), to: new Date(Date.UTC(y, 11, 31)) };
+          return null;
+        }
+        /* Rows left after the period: total rows never count; with a period, rows without a usable date are left out. */
+        function inRange(p, rg){
+          var R = range(p, rg), out = { idx: [], totals: p.totals.length, outside: 0, noDate: 0, R: R };
+          p.t.rows.forEach(function(r, i){
+            if(p.isTotal[i]) return;
+            if(R){ if(!p.d[i]){ out.noDate++; return; } if((R.from && p.d[i] < R.from) || (R.to && p.d[i] > R.to)){ out.outside++; return; } }
+            out.idx.push(i);
+          });
+          return out;
+        }
+        /* picks: { role: { mode: "exclude" | "keep", keys: [] } }. exclude: everything but these (a value that is new in the
+           next sheet comes in by itself); keep: only these. */
+        function pick(p, idx, picks){
+          var steps = [];
+          ["reason","dept","part","other"].forEach(function(role){
+            var f = picks && picks[role], c = p.roles[role]; if(!f || c < 0 || (f.mode === "exclude" && !f.keys.length)) return;
+            var set = {}; f.keys.forEach(function(k){ set[k] = 1; }); var before = idx.length;
+            idx = idx.filter(function(i){ var v = p.t.rows[i][c], hit = set[WB.isBlank(v) ? "" : WB.key(v, true)] === 1; return f.mode === "keep" ? hit : !hit; });
+            steps.push({ role: role, removed: before - idx.length });
+          });
+          return { idx: idx, steps: steps };
+        }
+        function unitFor(a, b){ var days = a && b ? (b - a) / 86400000 : 0; return days <= 70 ? "week" : days <= 800 ? "month" : "quarter"; }
+        function periodsBetween(a, b, unit){ var out = [], last = null; for(var d = a, g = 0; d <= b && g < 40000; d = new Date(d.getTime() + 86400000), g++){ var l = WB.periodOf(d, unit).label; if(l !== last){ out.push({ label: l, from: d, to: d }); last = l; } else out[out.length - 1].to = d; } return out; }
+        /* The report. cfg: { report: "reason" | "dept" | "trend", measure: "n" | "qty" | "cost", range, picks, top, unit, split } */
+        function build(p, cfg){
+          var R = inRange(p, cfg.range), S = pick(p, R.idx, cfg.picks), idx = S.idx, t = p.t, ro = p.roles;
+          var val = cfg.measure === "qty" ? ro.qty : cfg.measure === "cost" ? ro.cost : -1;
+          var m = { cfg: cfg, range: R.R, outside: R.outside, noDate: R.noDate, totals: R.totals, steps: S.steps, trendNoDate: 0, trendFuture: 0 };
+          var g1, g2;
+          if(cfg.report === "trend"){
+            var use = []; idx.forEach(function(i){ if(p.d[i]) use.push(i); else if(p.isFuture[i]) m.trendFuture++; else m.trendNoDate++; });
+            idx = use;
+            var a = R.R && R.R.from && R.R.from > p.min ? R.R.from : p.min, b = R.R && R.R.to && R.R.to < p.max ? R.R.to : p.max;
+            m.unit = cfg.unit || unitFor(a, b); m.periods = a && b && a <= b ? periodsBetween(a, b, m.unit) : [];
+            t = { cols: t.cols.concat(["Period"]), rows: t.rows.map(function(r, i){ return r.concat([p.d[i] ? WB.periodOf(p.d[i], m.unit).label : ""]); }), rowNo: t.rowNo, dates: t.dates.concat([false]) };
+            g1 = t.cols.length - 1; g2 = cfg.split ? (ro.reason >= 0 ? ro.reason : ro.dept) : -1;
+          } else { g1 = cfg.report === "dept" ? ro.dept : ro.reason; g2 = cfg.report === "dept" ? ro.reason : ro.dept; }
+          m.idx = idx; m.t = t; m.g1 = g1; m.g2 = g2; m.val = val;
+          if(!idx.length || g1 < 0){ m.empty = true; return m; }
+          var r = WB.summarize(t, idx, { g1: g1, g2: g2, val: val, how: val < 0 ? "count" : "sum", clean: true });
+          m.r = r; m.total = r.total; m.rows = r.rows; m.unread = r.unread; m.blanks = r.blanks;
+          m.neg = r.groups.some(function(g){ return g.value < 0; });
+          var pct = !m.neg && r.total > 0;
+          if(cfg.report === "trend"){
+            var by = {}; r.groups.forEach(function(g){ by[g.label] = g; });
+            m.table = m.periods.map(function(x, i){ var g = by[x.label]; return { label: x.label, value: g ? g.value : 0, n: g ? g.n : 0, from: x.from, to: x.to }; });
+            m.table.forEach(function(x, i){ x.change = i ? x.value - m.table[i - 1].value : null; });
+            /* a period counts as full when the sheet covers it to within 3 days at each end (2 for a week) */
+            var slack = (m.unit === "week" ? 2 : 3) * 86400000;
+            m.table.forEach(function(x){
+              var s = x.from, e = x.to, lab = x.label, q = s; while(WB.periodOf(new Date(q.getTime() - 86400000), m.unit).label === lab) q = new Date(q.getTime() - 86400000);
+              var z = e; while(WB.periodOf(new Date(z.getTime() + 86400000), m.unit).label === lab) z = new Date(z.getTime() + 86400000);
+              x.full = s - q <= slack && z - e <= slack;
+            });
+            var full = m.table.filter(function(x){ return x.full; });
+            if(full.length >= 3){ var last = full[full.length - 1], prev = full.slice(0, -1); m.latest = last; m.before = prev.reduce(function(s, x){ return s + x.value; }, 0) / prev.length; m.beforeN = prev.length; }
+            m.high = m.table.slice().sort(function(x, y){ return y.value - x.value; })[0];
+            m.partial = m.table.filter(function(x){ return !x.full; }).map(function(x){ return x.label; });
+          } else {
+            var L = r.groups.slice().sort(function(x, y){ return y.value - x.value || (x.label < y.label ? -1 : 1); }), cum = 0;
+            m.table = L.map(function(g){
+              cum += g.value; var best = null;
+              if(r.cross) r.cross.cols.forEach(function(c){ var v = r.cross.cell(g.key, c.key); if(v !== null && v > 0 && (best === null || v > best.value)) best = { label: c.label, value: v }; });
+              return { key: g.key, label: g.label, value: g.value, n: g.n, pct: pct ? g.value / r.total : null, cum: pct ? cum / r.total : null, best: best };
+            });
+            if(pct){ m.vital = 0; for(var i = 0; i < m.table.length; i++){ m.vital++; if(m.table[i].cum >= 0.8 - 1e-9) break; } }
+          }
+          m.pct = pct; return m;
+        }
+        /* A made-up scrap log for the Example button. The same every time. */
+        function example(){
+          var s = 11, rnd = function(){ s = (s * 48271) % 2147483647; return s / 2147483647; }, of = function(a){ var x = rnd(), k = 0; while(k < a.length - 1 && x > a[k][1]){ x -= a[k][1]; k++; } return a[k][0]; };
+          var g = [["Date","NCR no.","Part","Department","Machine","Reason code","Scrap qty","Total cost"]];
+          for(var i = 0; i < 220; i++){
+            var d = new Date(Date.UTC(2026, 5, 1) + Math.floor(i / 220 * 197 + rnd() * 3) * 86400000), r = of([["Size out of tolerance", .34], ["Surface finish", .2], ["Porosity in weld", .16], ["Thread damaged", .12], ["Plating defect", .1], ["Wrong material", .05], ["Handling damage", .03]]);
+            var dp = r === "Porosity in weld" ? "Welding" : r === "Plating defect" ? of([["Plating", .8], ["Paint", .2]]) : of([["Machining", .55], ["Honing", .2], ["Assembly", .15], ["Paint", .1]]), q = 1 + Math.floor(rnd() * 8);
+            g.push([iso(d), "EX-" + (1001 + i), of([["DEMO-A", .4], ["DEMO-B", .3], ["DEMO-C", .2], ["DEMO-D", .1]]), dp, of([["M-01", .4], ["M-02", .35], ["M-03", .25]]), r, String(q), (q * (18 + rnd() * 95)).toFixed(2)]);
+          }
+          return g;
+        }
+        return { ROLES: ROLES, dateOf: dateOf, slashOrder: slashOrder, guess: guess, prep: prep, range: range, inRange: inRange, pick: pick, unitFor: unitFor, build: build, example: example, iso: iso, day: day };
+      })();
+      /* @@QR-CALC END */
       /* ======================================================================
          SECTION · DATA WORKBENCH (tool wb) — 2026-12-10
          Import (xlsx / csv / paste) -> pick sheet and header row -> find,
@@ -7641,6 +7869,242 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         wb.res = null; $("wbResults").classList.add("hidden"); $("wbDl").classList.add("hidden");
         holdScroll(wbRender);
       }
+      /* ======================================================================
+         SECTION · QUICK REPORT (tool qr) — 2026-12-23
+         Tap-only front end on the workbench maths: sheet -> columns guessed -> report card -> chips -> report that redraws
+         on every tap -> Excel / PDF -> saved as a button. Maths: QR block (tests/qr.test.js) and WB. localStorage holds the
+         saved buttons and the remembered column names, never rows.
+         ====================================================================== */
+      var qr = { name:"", demo:false, sheets:[], sheet:0, hdr:0, t:null, p:null, roles:null, mdy:true, cfg:null, open:{}, m:null };
+      var QR_K = "spcTools.qr.buttons.v1", QR_C = "spcTools.qr.columns.v1";
+      var QR_TITLE = { reason:"Top reasons", dept:"By department", trend:"Trend over time" }, QR_MEAS = { n:"Records", qty:"Pieces", cost:"Cost" };
+      function qrLS(k, d){ try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch(e){ return d; } }
+      function qrPut(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+      function qrToday(){ return wbStamp(); }
+      function qrCol(role){ var c = qr.roles[role]; return c >= 0 ? qr.t.cols[c] : null; }
+      function qrFresh(){ return { report: qr.roles && qr.roles.reason < 0 && qr.roles.dept >= 0 ? "dept" : "reason", measure: qr.roles.cost >= 0 ? "cost" : "n", range:{ kind:"all" }, picks:{}, top:10, unit:null, split:false }; }
+      function qrLoad(sheets, name, demo){
+        sheets = sheets.filter(function(s){ return s.grid && s.grid.length > 1; });
+        if(!sheets.length){ showMsg($("qrMsg"), "No table was found in " + name + "."); return; }
+        qr.name = name; qr.demo = !!demo; qr.sheets = sheets; qr.cfg = null; qr.open = {};
+        /* start on the tab that looks most like a log: most columns recognised, then most rows */
+        var L = qrLS(QR_C, {}), best = 0, bs = -1;
+        sheets.forEach(function(s, i){ var t = WB.table(s.grid, WB.guessHeader(s.grid)), g = QR.guess(t, L), k = 0; for(var r in g) if(g[r] >= 0) k++; var sc = k * 1e6 + t.rows.length; if(sc > bs){ bs = sc; best = i; } });
+        $("qrSheet").innerHTML = sheets.map(function(s, i){ return '<option value="'+i+'">'+esc(s.name)+'</option>'; }).join("");
+        $("qrSheetW").classList.toggle("hidden", sheets.length < 2);
+        qrSheet(best); $("qrBody").classList.remove("hidden");
+      }
+      function qrSheet(i, hdr){
+        qr.sheet = i; $("qrSheet").value = String(i); var g = qr.sheets[i].grid; qr.hdr = hdr === undefined ? WB.guessHeader(g) : hdr;
+        $("qrHdr").innerHTML = g.slice(0, 15).map(function(r, k){ var s = r.filter(function(c){ return !WB.isBlank(c); }).slice(0, 4).join(", "); return s ? '<option value="'+k+'"'+(k === qr.hdr ? " selected" : "")+'>Row '+(g.rowNums && g.rowNums[k] ? g.rowNums[k] : k + 1)+': '+esc(s.slice(0, 60))+'</option>' : ""; }).join("");
+        qr.t = WB.table(g, qr.hdr); qr.roles = QR.guess(qr.t, qrLS(QR_C, {})); qr.cfg = null; qrPrep(true);
+      }
+      function qrPrep(auto){
+        var so = qr.roles.date >= 0 ? QR.slashOrder(qr.t, qr.roles.date) : null;
+        if(auto) qr.mdy = so !== "dmy"; qr.so = so;
+        $("qrMdyW").classList.toggle("hidden", !so); $("qrMdy").value = qr.mdy ? "mdy" : "dmy";
+        qr.p = QR.prep(qr.t, qr.roles, qr.mdy, qrToday());
+        if(!qr.cfg) qr.cfg = qrFresh();
+        var c = qr.cfg; if(c.measure !== "n" && qr.roles[c.measure] < 0) c.measure = qr.roles.cost >= 0 ? "cost" : "n";
+        if(!qrCan(c.report)) c.report = ["reason","dept","trend"].filter(qrCan)[0] || "reason";
+        ["reason","dept","part","other"].forEach(function(r){ if(qr.roles[r] < 0) delete c.picks[r]; });
+        qrDraw();
+      }
+      function qrCan(rep){ return rep === "trend" ? qr.roles.date >= 0 && !!(qr.p && qr.p.max) : qr.roles[rep] >= 0; }
+      function qrChip(attr, on, label, n, cls){ return '<button type="button" class="qrchip'+(cls ? " " + cls : "")+'" '+attr+' aria-pressed="'+(on ? "true" : "false")+'">'+esc(label)+(n === undefined ? "" : ' <b>'+wbN(n)+'</b>')+'</button>'; }
+      function qrRangeName(k){
+        if(k === "all") return "Everything"; if(k === "dates") return "Choose dates";
+        var R = QR.range(qr.p, { kind:k }), s = R.from.getUTCFullYear();
+        return k === "m0" || k === "m1" ? WB.periodOf(R.from, "month").label : k === "m3" ? "Last 3 months" : k === "m12" ? "Last 12 months" : "Year " + s;
+      }
+      function qrKept(role, key){ var f = qr.cfg.picks[role]; return !f ? true : (f.keys.indexOf(key) >= 0) === (f.mode === "keep"); }
+      function qrDraw(){
+        var t = qr.t, c = qr.cfg, p = qr.p;
+        var found = QR.ROLES.filter(function(r){ return qr.roles[r[0]] >= 0; });
+        $("qrColSum").textContent = "Columns: " + (found.length ? found.map(function(r){ return qrCol(r[0]); }).join(", ") : "none recognised, tap to set them");
+        if(!found.length) $("qrColBox").open = true;
+        $("qrRoles").innerHTML = QR.ROLES.map(function(r){ return '<div><label class="flabel" for="qrR-'+r[0]+'">'+esc(r[1])+'</label><select id="qrR-'+r[0]+'" data-qrrole="'+r[0]+'"><option value="-1">Not in this sheet</option>'+t.cols.map(function(n, i){ return '<option value="'+i+'"'+(qr.roles[r[0]] === i ? " selected" : "")+'>'+esc(n)+'</option>'; }).join("")+'</select></div>'; }).join("");
+        var need = { reason:"needs a reason column", dept:"needs a department column", trend:"needs a date column" }, sub = { reason:"Pareto, biggest first", dept:"who has the most, and why", trend:"by week, month or quarter" };
+        $("qrCards").innerHTML = ["reason","dept","trend"].map(function(r){ var can = qrCan(r); return '<button type="button" data-qrrep="'+r+'" aria-pressed="'+(c.report === r && can)+'"'+(can ? "" : " disabled")+'>'+QR_TITLE[r]+'<small>'+(can ? sub[r] : need[r])+'</small></button>'; }).join("");
+        var h = "", grp = function(title, right, body){ return '<div class="qrgrp"><span class="flabel">'+esc(title)+(right ? '<em class="small">'+esc(right)+'</em>' : "")+'</span><div class="qrchips" role="group" aria-label="'+esc(title)+'">'+body+'</div></div>'; };
+        h += grp("Measure", "", ["n","qty","cost"].filter(function(m){ return m === "n" || qr.roles[m] >= 0; }).map(function(m){ return qrChip('data-qrm="'+m+'"', c.measure === m, m === "n" ? "Number of records" : qrCol(m)); }).join(""));
+        if(p.max){
+          var R = QR.range(p, c.range);
+          h += grp("Period", "sheet runs " + QR.iso(p.min) + " to " + QR.iso(p.max), ["all","m0","m1","m3","m12","y0","dates"].map(function(k){ return qrChip('data-qrd="'+k+'"', c.range.kind === k, qrRangeName(k)); }).join(""));
+          if(c.range.kind === "dates") h += '<div class="row2"><div><label class="flabel" for="qrFrom">From</label><input type="date" id="qrFrom" value="'+esc(c.range.from || QR.iso(p.min))+'"></div><div><label class="flabel" for="qrTo">To</label><input type="date" id="qrTo" value="'+esc(c.range.to || QR.iso(p.max))+'"></div></div>';
+        }
+        var idx = QR.inRange(p, c.range).idx;
+        ["dept","reason","other","part"].forEach(function(role){
+          if(qr.roles[role] < 0) return;
+          var vals = WB.profile(p.t, qr.roles[role], idx, true).values, f = c.picks[role], CAP = role === "part" ? 6 : 12, open = qr.open[role];
+          var on = vals.filter(function(v){ return qrKept(role, v.key); }).length;
+          var show = open ? vals : vals.slice(0, CAP).concat(f ? vals.slice(CAP).filter(function(v){ return qrKept(role, v.key) === (f.mode === "keep"); }) : []);
+          if((role === "other" || role === "part") && !f && open === undefined){ h += grp(qrCol(role), "all " + vals.length + " in", '<button type="button" class="qrchip lk" data-qropen="'+role+'">Choose '+esc(qrCol(role))+'…</button>'); return; }
+          var body = qrChip('data-qrall="'+role+'"', !f || on === vals.length, "All", undefined, "lk") + qrChip('data-qrnone="'+role+'"', !!f && on === 0, "None", undefined, "lk") +
+            show.map(function(v){ var k = qrKept(role, v.key); return qrChip('data-qrv="'+role+'" data-k="'+esc(v.key)+'"', k, v.label, v.n, k ? "" : "off"); }).join("") +
+            (vals.length > show.length || open ? '<button type="button" class="qrchip lk" data-qropen="'+role+'">'+(open ? "Show fewer" : "Show all " + vals.length)+'</button>' : "");
+          h += grp(qrCol(role), on + " of " + vals.length + " in", body);
+        });
+        $("qrPicks").innerHTML = h;
+        qrSavedDraw(); qrOut();
+      }
+      function qrPeriodText(){ var p = qr.p, R = QR.range(p, qr.cfg.range); if(!p.max) return "all rows"; if(!R) return "everything, " + QR.iso(p.min) + " to " + QR.iso(p.max);
+        var a = !R.from || R.from < p.min ? p.min : R.from, b = !R.to || R.to > p.max ? p.max : R.to; return a <= b ? QR.iso(a) + " to " + QR.iso(b) : QR.iso(R.from) + " to " + QR.iso(R.to); }
+      function qrPickText(role){ var f = qr.cfg.picks[role], c = qr.roles[role]; if(!f || (f.mode === "exclude" && !f.keys.length)) return null; var lab = {}; WB.profile(qr.p.t, c, null, true).values.forEach(function(v){ lab[v.key] = v.label; });
+        return qrCol(role) + (f.mode === "keep" ? ": only " : ": all except ") + (f.keys.length ? f.keys.map(function(k){ return lab[k] || k; }).join(", ") : "none"); }
+      function qrList(a){ return a.slice(0, 8).map(function(u){ return "row " + u.row + " (“" + u.text + "”)"; }).join(", ") + (a.length > 8 ? " and " + (a.length - 8) + " more" : ""); }
+      /* what was used and what was left out, as [text, needs attention] */
+      function qrAbout(){
+        var m = qr.m, p = qr.p, A = [], s = function(n){ return n === 1 ? "" : "s"; };
+        A.push(["Sheet: " + qr.name + (qr.sheets.length > 1 ? ", tab " + qr.sheets[qr.sheet].name : "")]);
+        A.push(["Period: " + qrPeriodText()]);
+        ["dept","reason","other","part"].forEach(function(r){ var x = qrPickText(r); if(x) A.push([x]); });
+        A.push([wbN(m.idx.length) + " of " + wbN(qr.t.rows.length) + " rows used"]);
+        if(m.totals) A.push([m.totals + " total row" + s(m.totals) + " left out so nothing is counted twice: row " + p.totals.slice(0, 8).map(function(i){ return qr.t.rowNo[i]; }).join(", "), 1]);
+        if(m.outside) A.push([m.outside + " row" + s(m.outside) + " outside the period"]);
+        m.steps.forEach(function(x){ if(x.removed) A.push([x.removed + " row" + s(x.removed) + " left out by your " + qrCol(x.role) + " taps"]); });
+        if(m.noDate || m.trendNoDate){ var n = m.noDate || m.trendNoDate; A.push([n + " row" + s(n) + " left out: no date that could be read" + (p.unreadDates.length ? ", e.g. " + qrList(p.unreadDates.slice(0, 3)) : ""), 1]); }
+        if(p.future.length) A.push([p.future.length + " date" + s(p.future.length) + " in the future, probably typed wrong: " + qrList(p.future) + ". " + (m.range || qr.cfg.report === "trend" ? "Left out." : "Still counted here."), 1]);
+        if(m.unread && m.unread.length) A.push([m.unread.length + " cell" + s(m.unread.length) + " in " + qr.t.cols[m.val] + " could not be read as a number and count as 0: " + qrList(m.unread), 1]);
+        if(m.blanks) A.push([m.blanks + " row" + s(m.blanks) + " with no " + qr.t.cols[m.val] + ", counted as 0", 1]);
+        if(p.copies) A.push([p.copies + " row" + s(p.copies) + (p.copies === 1 ? " is an exact copy of another row. It is" : " are exact copies of other rows. They are") + " counted; check whether that is right", 1]);
+        if(qr.so === "either") A.push(["Dates like 03/04/2026 were read as " + (qr.mdy ? "month/day" : "day/month") + "/year. Nothing in the sheet settles it; change it under Columns if that is wrong", 1]);
+        if(qr.so === "mixed") A.push(["Some dates are day/month and some month/day, so some are wrong or left out. Fix the date column in Excel first", 1]);
+        if(m.neg) A.push(["Some totals are below zero (credits), so no percentages are shown", 1]);
+        return A;
+      }
+      function qrMName(){ return qr.cfg.measure === "n" ? "Records" : qrCol(qr.cfg.measure); }
+      function qrHeadline(){
+        var m = qr.m, c = qr.cfg, u = c.measure === "n" ? " records" : c.measure === "qty" ? " pieces" : " in cost", T = m.table, P = function(x){ return Math.round(x * 100) + "%"; };
+        if(c.report === "trend"){
+          if(m.latest){ var d = m.before ? (m.latest.value - m.before) / m.before : null; return m.latest.label + ": " + wbN(m.latest.value) + u + (d === null ? "." : Math.abs(d) < 0.005 ? ", the same as the average" : ", " + P(Math.abs(d)) + (d > 0 ? " above" : " below") + " the average") + (d === null ? "" : " of the " + m.beforeN + " full " + m.unit + "s before it (" + wbN(m.before) + ")."); }
+          return "Highest " + m.unit + ": " + m.high.label + " with " + wbN(m.high.value) + u + ".";
+        }
+        var a = T[0]; return a.label + (c.report === "reason" ? " is the top reason: " : " has the most: ") + wbN(a.value) + u + (m.pct ? ", " + P(a.pct) + " of the total" : "") + (a.best && T.length > 1 ? (c.report === "reason" ? ". Most of it from " : ". Biggest reason: ") + a.best.label : "") + ".";
+      }
+      function qrFold(){ /* the plotted rows: top N, the rest as "All others" */
+        var m = qr.m, T = m.table, N = qr.cfg.top;
+        if(qr.cfg.report === "trend") return T.slice(-60).map(function(x){ return { label:x.label, vals:[x.value] }; });
+        if(!N || T.length <= N) return T.map(function(x){ return { label:x.label, vals:[x.value] }; });
+        return T.slice(0, N).map(function(x){ return { label:x.label, vals:[x.value] }; }).concat([{ label:"All others (" + (T.length - N) + ")", other:true, vals:[T.slice(N).reduce(function(s, x){ return s + x.value; }, 0)] }]);
+      }
+      function qrStack(){ var m = qr.m, c = qr.cfg; if(!c.split || c.report === "reason" || m.g2 < 0) return null;
+        return WB.stackRows(m.r, c.report === "trend" ? { order:"time", periods:m.periods.map(function(x){ return x.label; }), max:60, nSeg:4 } : { order:"desc", max:(c.top || 1e9) + 1, nSeg:4 }); }
+      function qrOut(){
+        var c = qr.cfg, o = $("qrOut"), m = qr.m = QR.build(qr.p, c), any = qrCan(c.report);
+        if(!any){ o.innerHTML = '<div class="flag amber"><strong>No report yet.</strong> Open “Columns” above and show which column holds the reason, department or date.</div>'; $("qrAct").classList.add("hidden"); return; }
+        if(m.empty){ var none = ["dept","reason","other","part"].filter(function(r){ var f = c.picks[r]; return f && f.mode === "keep" && !f.keys.length; })[0];
+          o.innerHTML = '<div class="flag amber"><strong>No rows left.</strong> ' + (none ? "Tap at least one " + esc(qrCol(none)) + "." : "Nothing in the sheet matches this period and these taps.") + '</div>'; $("qrAct").classList.add("hidden"); return; }
+        var h = '<h3>3. Your report</h3>' + (qr.demo ? '<div class="flag amber"><strong>EXAMPLE DATA.</strong> Made-up rows, only to show how it works.</div>' : "");
+        h += '<h3 style="margin-bottom:2px">' + esc(qrTitle()) + '</h3><p class="qrhead" id="qrHead">' + esc(qrHeadline()) + '</p>';
+        var tl = statTile(c.measure === "n" ? "Total records" : /^total\b/i.test(qrMName()) ? qrMName() : "Total " + qrMName(), wbN(m.total)) + (c.measure === "n" ? "" : statTile("Records", wbN(m.rows)));
+        if(c.report === "trend") tl += statTile("Highest " + m.unit, m.high.label + ": " + wbN(m.high.value)); else tl += statTile(qr.t.cols[m.g1] + " values", String(m.table.length)) + (m.vital && m.table.length > 2 ? statTile("Make up 80%", m.vital + " of " + m.table.length) : "");
+        h += '<div class="stats">' + tl + '</div>';
+        var chips = "";
+        if(c.report === "trend") chips += ["week","month","quarter"].map(function(u){ return qrChip('data-qru="'+u+'"', m.unit === u, u.charAt(0).toUpperCase() + u.slice(1)); }).join("");
+        else if(m.table.length > 5) chips += [5, 10, 0].filter(function(k){ return !k || m.table.length > k; }).map(function(k){ return qrChip('data-qrt="'+k+'"', c.top === k || (!k && c.top >= m.table.length), k ? "Top " + k : "All " + m.table.length); }).join("");
+        var sp = c.report === "trend" ? (qr.roles.reason >= 0 ? "reason" : qr.roles.dept >= 0 ? "dept" : null) : c.report === "dept" && qr.roles.reason >= 0 ? "reason" : null;
+        if(sp) chips += qrChip('data-qrs="1"', c.split, "Split by " + qrCol(sp));
+        if(chips) h += '<div class="qrchips qrset" style="margin-top:10px">' + chips + '</div>';
+        var S = qrStack(), F = qrFold(), cum = c.report !== "trend" && m.pct ? WB.cumPct(F, 0) : null;
+        if(S && S.error) h += '<p class="small">Some values are below zero, so the bars cannot be split.</p>', S = null;
+        if(S) h += '<div class="wblegend">' + S.segs.map(function(nm, k){ return '<span><i style="background:'+(k < 4 && !/^Other \(/.test(nm) ? 'var(--s'+(k + 1)+')' : 'var(--ink-faint)')+'"></i>'+esc(nm)+'</span>'; }).join("") + '</div><div class="chartbox qcchart">' + wbStackSVG(S) + '</div>';
+        else h += (cum ? '<div class="wblegend"><span><i style="background:var(--s1)"></i>'+esc(qrMName())+'</span><span><i class="cum"></i>Running total, %</span></div>' : "") + '<div class="chartbox qcchart">' + wbComboSVG(F, [{ name:qrMName(), show:"bar", axis:"L" }], cum) + '</div>';
+        if(c.report === "trend" && m.partial.length) h += '<p class="small">Not a full ' + m.unit + ' in the sheet: ' + esc(m.partial.join(", ")) + '. A low bar there may only mean missing days.</p>';
+        h += '<div class="wbgrid" style="max-height:none"><table id="qrTab"><tr>' + qrTable(true).map(function(r, i){ return r.map(function(v, k){ var tag = i ? "td" : "th"; return "<"+tag+(k ? ' style="text-align:right"' : "")+">"+esc(v)+"</"+tag+">"; }).join(""); }).join("</tr><tr>") + '</tr></table></div>';
+        var A = qrAbout(); h += '<h3>What is in it</h3><ul class="small" id="qrAbout">' + A.map(function(a){ return '<li' + (a[1] ? ' style="color:var(--amber-ink)"' : "") + '>' + esc(a[0]) + '.</li>'; }).join("") + '</ul>';
+        o.innerHTML = h; $("qrAct").classList.remove("hidden");
+        if(!$("qrName").value || $("qrName").getAttribute("data-auto") === "1"){ $("qrName").value = qrTitle(); $("qrName").setAttribute("data-auto", "1"); }
+      }
+      function qrTitle(){ var c = qr.cfg, only = c.picks.dept && c.picks.dept.mode === "keep" && c.picks.dept.keys.length === 1 && c.report !== "dept" ? qrPickText("dept").split(": only ")[1] : null; return (c.measure === "n" ? "" : qrMName() + ": ") + (c.measure === "n" ? QR_TITLE[c.report] : QR_TITLE[c.report].toLowerCase()) + (only ? ", " + only : ""); }
+      /* the report table. text: for the screen; otherwise cells for Excel */
+      function qrTable(text){
+        var m = qr.m, c = qr.cfg, N = function(v){ return text ? wbN(v) : Number.isInteger(v) ? v : { f:v, fmt:"money" }; }, P = function(v){ return v === null ? null : text ? (v * 100).toFixed(1) + "%" : { f:v, fmt:"pct" }; }, R = [];
+        if(c.report === "trend"){
+          R.push(["Period", qrMName()].concat(c.measure === "n" ? [] : ["Records"], ["Change"]));
+          m.table.forEach(function(x){ R.push([x.label + (x.full ? "" : " (part)"), N(x.value)].concat(c.measure === "n" ? [] : [N(x.n)], [x.change === null ? (text ? "" : null) : text ? (x.change > 0 ? "+" : "") + wbN(x.change) : N(x.change)])); });
+          R.push(["Total", N(m.total)].concat(c.measure === "n" ? [] : [N(m.rows)], [text ? "" : null])); return R;
+        }
+        var b = m.g2 >= 0 ? ["Top " + m.t.cols[m.g2]] : [];
+        R.push([m.t.cols[m.g1], qrMName()].concat(m.pct ? ["% of total", "Running %"] : [], c.measure === "n" ? [] : ["Records"], b));
+        m.table.forEach(function(x){ R.push([x.label, N(x.value)].concat(m.pct ? [P(x.pct), P(x.cum)] : [], c.measure === "n" ? [] : [N(x.n)], b.length ? [x.best ? x.best.label : ""] : [])); });
+        R.push(["Total", N(m.total)].concat(m.pct ? [P(1), text ? "" : null] : [], c.measure === "n" ? [] : [N(m.rows)], b.length ? [""] : [])); return R;
+      }
+      function qrFileName(){ return ((qr.demo ? "EXAMPLE " : "") + qrTitle()).replace(/[^A-Za-z0-9 _.-]+/g, " ").replace(/\s+/g, " ").trim() + " " + wbStamp(); }
+      function qrSheets(){
+        var m = qr.m, S = qrStack(), F = qrFold(), sheets = [], yT = qrMName(), cell = function(v){ return Number.isInteger(v) ? v : { f:v, fmt:"money" }; }, first = qr.cfg.report === "trend" ? "Period" : m.t.cols[m.g1];
+        if(S && !S.error) sheets.push({ name:"Chart", rows: [[first].concat(S.segs, ["Total"])].concat(S.rows.map(function(r){ return [r.label].concat(r.segs.map(cell), [cell(r.total)]); })), chart: { title: qrTitle(), catCol:0, stacked:true, yTitle:yT, series: S.segs.map(function(nm, k){ return { col:k + 1, kind:"bar", axis:"L", color: k < 4 && !/^Other \(/.test(nm) ? WB_HEX[k] : "9E9E9E" }; }) } });
+        else { var cum = qr.cfg.report !== "trend" && m.pct ? WB.cumPct(F, 0) : null, ser = [{ col:1, kind:"bar", axis:"L", color:WB_HEX[0] }]; if(cum) ser.push({ col:2, kind:"line", axis:"R", color:"7F7F7F", pct:true, dash:true });
+          sheets.push({ name:"Chart", rows: [[first, yT].concat(cum ? ["Running %"] : [])].concat(F.map(function(r, i){ return [r.label, cell(r.vals[0])].concat(cum ? [{ f:cum[i] / 100, fmt:"pct" }] : []); })), chart: { title: qrTitle(), catCol:0, series: ser, yTitle: yT, y2Title: cum ? "Running %" : "" } }); }
+        sheets.push({ name:"Table", rows: qrTable(false) });
+        sheets.push({ name:"About", rows: [[(qr.demo ? "EXAMPLE DATA. " : "") + qrTitle()], [qrHeadline()], ["Made " + wbStamp()]].concat(qrAbout().map(function(a){ return [a[0]]; })) });
+        sheets.push({ name:"Rows used", rows: [["Sheet row"].concat(qr.t.cols)].concat(m.idx.map(function(i){ return [qr.t.rowNo[i]].concat(qr.p.t.rows[i]); })), dateCols: [false].concat(qr.p.t.dates) });
+        return sheets;
+      }
+      function qrSavedDraw(){
+        var a = qrLS(QR_K, []); $("qrSaved").innerHTML = a.length && qr.t ? '<div class="qrgrp"><span class="flabel">Your saved reports</span><div class="qrchips">' + a.map(function(b, i){ return '<span class="qrsv"><button type="button" class="qrchip" data-qrrun="'+i+'">'+esc(b.name)+'</button><button type="button" class="qrchip" data-qrdel="'+i+'" aria-label="Delete '+esc(b.name)+'">✕</button></span>'; }).join("") + '</div></div>' : "";
+      }
+      function qrRun(b){
+        var need = {}, miss = [], low = qr.t.cols.map(function(c){ return c.toLowerCase(); });
+        /* only the columns this report uses can be missed */
+        need[b.cfg.report === "trend" ? "date" : b.cfg.report] = 1; need[b.cfg.measure] = 1; if(b.cfg.range.kind !== "all") need.date = 1; for(var q in b.cfg.picks) need[q] = 1;
+        for(var r in b.cols){ var k = low.indexOf(String(b.cols[r]).toLowerCase()); if(k >= 0){ for(var o in qr.roles) if(qr.roles[o] === k && o !== r) qr.roles[o] = -1; qr.roles[r] = k; } else if(qr.roles[r] < 0 && need[r]) miss.push(b.cols[r]); }
+        qr.cfg = JSON.parse(JSON.stringify(b.cfg)); var want = b.cfg.report, wm = b.cfg.measure; qrPrep(true);
+        var bad = miss.length || qr.cfg.report !== want || qr.cfg.measure !== wm;
+        showMsg($("qrMsg"), bad ? "“" + b.name + "” could not be repeated fully: " + (miss.length ? "this sheet has no column named " + miss.join(", ") + ". " : "") + "Check the columns and the report below." : "“" + b.name + "” done with this sheet.", !bad);
+        if($("qrHead")) $("qrHead").scrollIntoView({ block:"start" });
+      }
+      $("qrFile").addEventListener("change", function(){
+        var f = this.files && this.files[0]; if(!f) return; var name = String(f.name || "file"), rd = new FileReader(), x = /\.xlsx$/i.test(name) || /spreadsheetml\.sheet$/.test(f.type);
+        hideMsg($("qrMsg")); this.value = ""; rd.onerror = function(){ showMsg($("qrMsg"), "That file could not be read."); };
+        if(x){ rd.onload = function(){ readXlsxGrid(rd.result).then(function(r){ if(r.error) showMsg($("qrMsg"), r.error === "notxlsx" ? IMPORT_CANT_READ : IMPORT_NO_EXCEL); else qrLoad(r.sheets && r.sheets.length ? r.sheets : [{ name:"Sheet1", grid:r.grid }], name); }); }; rd.readAsArrayBuffer(f); }
+        else if(/\.(csv|txt|tsv)$/i.test(name) || /^text\//.test(f.type)){ rd.onload = function(){ qrLoad([{ name:name, grid: wbTextToGrid(String(rd.result || "").replace(/^\uFEFF/, "")) }], name); }; rd.readAsText(f); }
+        else showMsg($("qrMsg"), IMPORT_CANT_READ);
+      });
+      $("qrEx").addEventListener("click", function(){ hideMsg($("qrMsg")); qrLoad([{ name:"Example", grid: QR.example() }], "Example data (made up)", true); });
+      $("qrSheet").addEventListener("change", function(){ qrSheet(Number(this.value)); });
+      $("qrHdr").addEventListener("change", function(){ qrSheet(qr.sheet, Number(this.value)); });
+      $("qrMdy").addEventListener("change", function(){ qr.mdy = this.value === "mdy"; holdScroll(function(){ qrPrep(false); }); });
+      $("qrRoles").addEventListener("change", function(e){
+        var r = e.target.getAttribute("data-qrrole"); if(!r) return; var c = Number(e.target.value), L = qrLS(QR_C, {}), nm = function(i){ return qr.t.cols[i].toLowerCase(); }, old = qr.roles[r];
+        L[r] = L[r] || {}; if(old >= 0){ delete L[r][nm(old)]; L[r]["!" + nm(old)] = 1; }
+        if(c >= 0){ for(var o in qr.roles) if(o !== r && qr.roles[o] === c){ qr.roles[o] = -1; delete qr.cfg.picks[o]; if(L[o]) delete L[o][nm(c)]; } L[r][nm(c)] = 1; delete L[r]["!" + nm(c)]; }
+        qr.roles[r] = c; delete qr.cfg.picks[r]; if(!qr.demo) qrPut(QR_C, L); holdScroll(function(){ qrPrep(r === "date"); });
+      });
+      $("qrPicks").addEventListener("change", function(e){ if(e.target.id === "qrFrom" || e.target.id === "qrTo"){ qr.cfg.range = { kind:"dates", from: $("qrFrom").value, to: $("qrTo").value }; holdScroll(qrDraw); } });
+      $("qrName").addEventListener("input", function(){ this.setAttribute("data-auto", "0"); });
+      $("tool-qr").addEventListener("click", function(e){
+        var b = e.target.closest ? e.target.closest("button") : null; if(!b) return; var c = qr.cfg, g = function(a){ return b.getAttribute(a); }, hit = null;
+        if(g("data-qrrun") !== null){ qrRun(qrLS(QR_K, [])[Number(g("data-qrrun"))]); return; }
+        if(g("data-qrdel") !== null){ var a = qrLS(QR_K, []), x = a[Number(g("data-qrdel"))]; if(x && window.confirm("Delete the saved report “" + x.name + "”?")){ a.splice(Number(g("data-qrdel")), 1); qrPut(QR_K, a); qrSavedDraw(); } return; }
+        if(!c) return;
+        ["data-qrrep","data-qrm","data-qrd","data-qru","data-qrt","data-qrs","data-qrall","data-qrnone","data-qrv","data-qropen"].forEach(function(k){ if(b.hasAttribute(k)) hit = k; }); if(!hit) return;
+        var v = g(hit);
+        if(hit === "data-qrrep"){ c.report = v; c.split = false; } else if(hit === "data-qrm") c.measure = v; else if(hit === "data-qru") c.unit = v; else if(hit === "data-qrt") c.top = Number(v); else if(hit === "data-qrs") c.split = !c.split;
+        else if(hit === "data-qrd"){ c.range = v === "dates" ? { kind:v, from:QR.iso(qr.p.min), to:QR.iso(qr.p.max) } : { kind:v }; c.unit = null; }
+        else if(hit === "data-qrall") delete c.picks[v]; else if(hit === "data-qrnone") c.picks[v] = { mode:"keep", keys:[] }; else if(hit === "data-qropen") qr.open[v] = qr.open[v] === undefined && (v === "other" || v === "part") && !c.picks[v] ? false : !qr.open[v];
+        else { var f = c.picks[v] || (c.picks[v] = { mode:"exclude", keys:[] }), key = g("data-k"), i = f.keys.indexOf(key); if(i >= 0) f.keys.splice(i, 1); else f.keys.push(key); if(f.mode === "exclude" && !f.keys.length) delete c.picks[v]; }
+        hideMsg($("qrMsg"));
+        var sel = "button[" + hit + '="' + v + '"]' + (hit === "data-qrv" ? '[data-k="' + g("data-k").replace(/["\\]/g, "\\$&") + '"]' : "");
+        holdScroll(qrDraw); var el = $("tool-qr").querySelector(sel); if(el) el.focus({ preventScroll:true });
+      });
+      $("qrXlsx").addEventListener("click", function(){
+        var url = URL.createObjectURL(new Blob([WB.xlsx(qrSheets())], { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })), a = document.createElement("a"); a.href = url; a.download = qrFileName() + ".xlsx";
+        document.body.appendChild(a); a.click(); setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
+      });
+      $("qrPdf").addEventListener("click", function(){
+        var by = $("qrBy").value.trim(), old = document.title;
+        $("rptHead").innerHTML = '<h1>' + (qr.demo ? "EXAMPLE DATA: " : "") + esc(qrTitle()) + '</h1><table><tr><th>Date</th><td>' + esc(wbStamp()) + '</td><th>Prepared by</th><td>' + (by ? esc(by) : "____________________") + '</td></tr></table>';
+        document.body.classList.add("print-tool", "print-qr"); document.title = qrFileName();
+        var done = function(){ document.body.classList.remove("print-tool", "print-qr"); document.title = old; window.removeEventListener("afterprint", done); };
+        window.addEventListener("afterprint", done); window.print(); setTimeout(done, 60000);
+      });
+      $("qrSave").addEventListener("click", function(){
+        var n = $("qrName").value.replace(/\s+/g, " ").trim(), cols = {}; if(!n){ showMsg($("qrMsg"), "Give the button a name first."); return; }
+        for(var r in qr.roles) if(qr.roles[r] >= 0) cols[r] = qr.t.cols[qr.roles[r]];
+        var a = qrLS(QR_K, []).filter(function(x){ return x.name.toLowerCase() !== n.toLowerCase(); }); a.push({ name:n, cols:cols, cfg: JSON.parse(JSON.stringify(qr.cfg)) });
+        var okk = qrPut(QR_K, a); qrSavedDraw(); $("qrSave").textContent = okk ? "Saved ✓" : "Could not save"; setTimeout(function(){ $("qrSave").textContent = "Save button"; }, 2000);
+      });
       /* ======================================================================
          SECTION · CONVERT (tool convert): fractions, in / mm, hardness
          Decimal to fraction, fraction to decimal (with a swap between the two
@@ -14268,6 +14732,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           ["short","Short-run","short run batch production high mix setup approval first piece first part off PRE-Control DNOM deviation from nominal percent of tolerance machine capability predict new job which machine"],
           ["sigma","Sigma ⇄ PPM","sigma level PPM DPMO defects per million yield six sigma Cpk to PPM 1.5 shift"],
           ["check","Data Check","histogram normality normal Anderson Darling distribution descriptive statistics mean standard deviation"],
+          ["qr","Quick report","quick report tap buttons scrap ncr excel sheet pareto top reasons reason code by department trend month week cost pieces pdf saved report monthly minitab"],
           ["wb","Data workbench","data workbench excel sheet spreadsheet import filter exclude keep only reason code department cost total sum average group by pivot cross tab pareto bar chart export new excel minitab column find value"],
           ["ncp","Scrap / NCR report","scrap report NCP NCR nonconformance nonconforming report non-conformance quality notification QN deviation reject log weekly scrap import excel workbook sheets tabs cost pieces root cause pareto by part machine PDF history"],
           ["pareto","Pareto","pareto defects categories vital few 80/20 scrap reasons"],
