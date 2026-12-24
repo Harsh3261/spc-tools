@@ -6,8 +6,9 @@ Harsh's asks: a bookmark icon, the heading "SPC Chart", and a better look on a c
 - Computer home page: a full-width micrometer with one graduation per tool. Point at a tool and it sets itself; drag and let go, click, wheel or
   arrow keys + Enter also work. All 28 tools on one screen.
 - Computer tool pages (1300 px and wider): the answer sits beside the inputs. Phones and print are unchanged.
+- Fixed: scrolling right after a tap could be pulled back (holdScroll now stops as soon as there is new input).
 - PDF Studio, PDF Vista and Materials Atlas checked at 1280, 1440 and 1920 px: nothing to fix.
-- Tests: tests/nav.e2e.js 42 checks in Chrome, five computer sizes. sw.js -> spc-tools-v85-computer-2.
+- Tests: tests/nav.e2e.js 42 checks in Chrome, five computer sizes. sw.js -> spc-tools-v85-computer-3.
 
 # Note for Muse — What changed, Repeat problems, tighter phone forms (2026-12-24, v84)
 

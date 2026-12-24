@@ -3278,16 +3278,18 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           a.addEventListener("click", function(e){ e.preventDefault(); h.scrollIntoView({ block:"start", behavior:"smooth" }); }); nav.appendChild(a); });
         root.insertBefore(nav, root.firstChild);
       }
+      /* counts touches, wheel turns and keys: once the person does something new, the page must not be put back */
+      var inputs = 0; ["pointerdown","touchstart","wheel","keydown"].forEach(function(n){ window.addEventListener(n, function(){ inputs++; }, { passive:true, capture:true }); });
       function holdScroll(fn){
-        var y = window.scrollY || window.pageYOffset || 0;
+        var y = window.scrollY || window.pageYOffset || 0, seen = inputs;
         var rootEl = document.documentElement;
         var prevBehavior = rootEl.style.scrollBehavior;
         rootEl.style.scrollBehavior = "auto";
         fn();
         window.scrollTo(0, y);
         requestAnimationFrame(function(){
-          window.scrollTo(0, y);
-          setTimeout(function(){ window.scrollTo(0, y); rootEl.style.scrollBehavior = prevBehavior; }, 170);
+          if(inputs === seen) window.scrollTo(0, y);
+          setTimeout(function(){ if(inputs === seen) window.scrollTo(0, y); rootEl.style.scrollBehavior = prevBehavior; }, 170);
         });
       }
       function flash(el){ if(!el) return; el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
@@ -7872,7 +7874,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           if(r.unread.length) s.push(["Not read as numbers", r.unread.map(function(u){ return "row " + u.row + " (" + u.text + ")"; }).join(", ")]);
           if(r.blanks) s.push(["Blank values", String(r.blanks)]);
         }
-        s.push(["Made", wbStamp() + " with SPC Tools, Data workbench (on this device)"]);
+        s.push(["Made", wbStamp() + " with SPC Chart, Data workbench (on this device)"]);
         return s;
       }
       function wbDownloadCsv(){
@@ -13549,11 +13551,11 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         lines.push("2. What is the biggest risk in these results?");
         lines.push("3. What should be checked first?");
         lines.push("4. What would you recommend doing next?", "");
-        lines.push("Results calculated on-device by SPC Tools.");
+        lines.push("Results calculated on-device by SPC Chart.");
         return lines.join("\n");
       }
       function buildCheckAiText(){
-        var c = checkState, lines = interpLines("DATA CHECK RESULTS — SPC Tools (descriptive statistics & normality)", demoFlags.data);
+        var c = checkState, lines = interpLines("DATA CHECK RESULTS — SPC Chart (descriptive statistics & normality)", demoFlags.data);
         lines.push("N: " + c.n);
         lines.push("Mean: " + fmt(c.mean));
         lines.push("Median: " + fmt(c.median));
@@ -13576,11 +13578,11 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         lines.push("2. What is the biggest risk in these results?");
         lines.push("3. What should be checked first?");
         lines.push("4. What would you recommend doing next?", "");
-        lines.push("Results calculated on-device by SPC Tools.");
+        lines.push("Results calculated on-device by SPC Chart.");
         return lines.join("\n");
       }
       function buildGrrAiText(){
-        var g = grrLast, lines = interpLines("GAGE R&R RESULTS — SPC Tools (crossed study, ANOVA method, AIAG MSA)", demoFlags.grr);
+        var g = grrLast, lines = interpLines("GAGE R&R RESULTS — SPC Chart (crossed study, ANOVA method, AIAG MSA)", demoFlags.grr);
         lines.push("Study setup: " + g.o + " operators × " + g.p + " parts × " + g.r + " trials");
         lines.push("Tolerance (USL − LSL): " + (g.tol === null ? "not entered" : fmt(g.tol)));
         lines.push("EV (repeatability, std dev): " + fmt(g.EV, 5));
@@ -13600,7 +13602,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         lines.push("2. Is the bigger problem repeatability (EV) or reproducibility (AV), and what does that point to?");
         lines.push("3. What is the biggest risk of trusting measurements from this system?");
         lines.push("4. What should be checked or fixed first?", "");
-        lines.push("Results calculated on-device by SPC Tools.");
+        lines.push("Results calculated on-device by SPC Chart.");
         return lines.join("\n");
       }
       function syncAiButtons(){
@@ -15388,7 +15390,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           var tab = b.getAttribute("data-print"), name = $("rptBy-"+tab).value.trim();
           LS.set("spc.preparedBy", name);
           var subj = (tab === "spc" || tab === "check") ? $("spcName").value.trim() : "";
-          $("rptHead").innerHTML = '<h1>SPC Tools — '+H(TITLES[tab])+' report</h1>'+
+          $("rptHead").innerHTML = '<h1>SPC Chart — '+H(TITLES[tab])+' report</h1>'+
             '<table><tr><th>Date</th><td>'+H(when(new Date().toISOString()))+'</td><th>Prepared by</th><td>'+(name ? H(name) : "____________________")+'</td></tr>'+
             (subj ? '<tr><th>Characteristic</th><td colspan="3">'+H(subj)+'</td></tr>' : '')+'</table>'+
             '<p class="rpt-note">Calculated on-device from the values shown below. Estimates from your data: verify critical results before acting on them.</p>';

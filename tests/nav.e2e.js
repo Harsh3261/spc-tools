@@ -18,6 +18,9 @@ let n = 0, fail = 0; const ok = (c, m, x) => { n++; if (!c) { fail++; console.lo
   await p.click(".dial [data-go=home]"); await p.click('#homeAll [data-open="spc"]');
   for (let k = 0; k < ids.length; k++) { const was = await cur(p), r = await slide(k); if ((await cur(p)) !== ids[k] || (was !== ids[k] && !r[0]) || !/#tool=/.test(r[2])) ok(false, "dial opens " + ids[k], [await cur(p), was, r]); } ok(true, "all opened from the dial");
   await p.focus("#dialS"); await p.keyboard.press("ArrowLeft"); await p.keyboard.press("Enter"); await p.waitForTimeout(200); ok((await cur(p)) === ids[ids.length - 2], "dial works from the keyboard", await cur(p));
+  /* a tap that redraws holds the page still, but never pulls it back once the person scrolls */
+  await p.evaluate(() => openTool("qr")); await p.click("#qrEx"); await p.waitForTimeout(400);
+  { const y = await p.evaluate(async () => { scrollTo(0, 200); await new Promise((r) => setTimeout(r, 60)); holdScroll(() => {}); await new Promise((r) => setTimeout(r, 60)); window.dispatchEvent(new Event("touchstart")); scrollTo(0, 420); await new Promise((r) => setTimeout(r, 300)); return scrollY; }); ok(y === 420, "scrolling right after a tap is not undone", y); }
   /* what was typed stays, and Back works */
   await slide(ids.indexOf("cyl")); await p.fill("#tool-cyl input[type=number]:visible, #tool-cyl input[type=text]:visible", "3.25"); await slide(ids.indexOf("fits")); await p.goBack(); await p.waitForTimeout(400);
   ok((await cur(p)) === "cyl" && (await p.inputValue("#tool-cyl input[type=number]:visible, #tool-cyl input[type=text]:visible")) === "3.25", "Back returns to the last tool with its numbers", await cur(p));

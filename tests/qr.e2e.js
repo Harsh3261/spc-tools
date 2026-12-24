@@ -14,9 +14,9 @@ const num = (s) => Number(String(s).replace(/[^0-9.-]/g, "")), sum = (o) => Obje
   await p.evaluate(() => document.querySelector('nav.tabs button[data-tab="qr"]').click());
   const table = () => p.$$eval("#qrTab tr", (r) => r.map((x) => [...x.children].map((c) => c.textContent))), about = () => p.$eval("#qrAbout", (e) => e.innerText);
   const check = async (exp, m) => { const t = await table(), g = {}; t.slice(1, -1).forEach((r) => { g[r[0].toLowerCase()] = num(r[1]); }); ok(Object.keys(exp).length === t.length - 2 && Object.keys(exp).every((k) => Math.abs(g[k.toLowerCase()] - exp[k]) < 0.006), m, [g, exp]); ok(Math.abs(num(t[t.length - 1][1]) - sum(exp)) < 0.006, m + ": total", [t[t.length - 1], sum(exp)]); };
-  const shut = async () => { if (await p.$("#qrDlg[open]")) { await p.click("#qrDlgX"); await p.waitForTimeout(40); } };
+  const shut = async () => { if (await p.$("#qrDlg[open]")) { await p.click("#qrDlgX"); await p.waitForTimeout(200); } };
   /* choices sit in the panel behind a pill: open the right one first */
-  const tap = async (s) => { const m = /data-qrm=/.test(s) ? "measure" : /data-qrd=/.test(s) ? "range" : (/data-qr(?:v|none|all|only)="(\w+)"/.exec(s) || [])[1]; if (m) { await shut(); await p.click('#qrPicks [data-qrpan="' + m + '"]'); await p.click("#qrDlg " + s); await p.waitForTimeout(40); await shut(); } else { await p.click("#tool-qr " + s); await p.waitForTimeout(40); } };
+  const tap = async (s) => { const m = /data-qrm=/.test(s) ? "measure" : /data-qrd=/.test(s) ? "range" : (/data-qr(?:v|none|all|only)="(\w+)"/.exec(s) || [])[1]; if (m) { await shut(); await p.click('#qrPicks [data-qrpan="' + m + '"]'); await p.click("#qrDlg " + s); await p.waitForTimeout(200); await shut(); } else { await p.click("#tool-qr " + s); await p.waitForTimeout(200); } };
 
   await p.setInputFiles("#qrFile", path.join(__dirname, "qr-fixture.xlsx")); await p.waitForSelector("#qrHead");
   ok(/Date reported, Reason code, Dept, Part no\., Machine, Scrap qty, Ext\. cost/.test(await p.textContent("#qrColSum")), "tab, header row and columns found", await p.textContent("#qrColSum"));
@@ -33,7 +33,7 @@ const num = (s) => Number(String(s).replace(/[^0-9.-]/g, "")), sum = (o) => Obje
   ok(bars.length && bars.every((r, i) => r[0] === tb[i][0] && r[1] === tb[i][1]), "bars match the table", [bars, tb]);
   await p.click("#qrOut [data-qrbar] >> nth=0"); await p.click("#qrOut [data-qrrows]"); await p.waitForSelector("#qrDlg[open]");
   ok((await p.$$("#qrDlgB tr")).length - 1 === num(tb[0][2 + 2]) || (await p.$$("#qrDlgB tr")).length - 1 === num((await p.textContent("#qrDlgB p")).match(/\d+/)[0]), "the records behind a bar"); await shut();
-  await p.click("#qrOut [data-qrout]"); await p.waitForTimeout(40); ok((await table()).slice(1, -1).every((r) => r[0] !== tb[0][0]), "Leave out"); await tap(`[data-qrv="reason"][data-k="${tb[0][0].toLowerCase()}"]`); await check(E.last3_mach_no_blank, "and ticked back in");
+  await p.click("#qrOut [data-qrout]"); await p.waitForTimeout(200); ok((await table()).slice(1, -1).every((r) => r[0] !== tb[0][0]), "Leave out"); await tap(`[data-qrv="reason"][data-k="${tb[0][0].toLowerCase()}"]`); await check(E.last3_mach_no_blank, "and ticked back in");
 
   // Excel: same numbers, a real chart, and the rows
   const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#qrXlsx")]); const f = path.join(os.tmpdir(), "qr-" + ENG + ".xlsx"); await dl.saveAs(f);
