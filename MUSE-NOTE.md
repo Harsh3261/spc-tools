@@ -1,3 +1,17 @@
+# Note for Muse — gap round (2026-12-23, v79)
+
+Harsh asked for a research pass over GAPS.md.
+- Filled: JIC -5 (1/2-20) 14–15 ft-lb and -6 (9/16-18) 18–20 ft-lb, steel. Tompkins catalogue × Taipan "SAE J514" chart. The screen says
+  these two come from a lower-running family than the Parker rows and that Danfoss prints 26 for -6.
+- ASME B1.2-2025: new GO working plugs get a wear allowance (Fox Valley Metrology's example: 1/2-13 UNC-2B 0.4502–0.4505 in against
+  0.4500–0.4503 under the 1983 rule). Added as a note in Thread masters, in the three-wire check when a GO plug reads over, and in
+  Threads. One secondary source and one size, so no limit was changed.
+- ISO 965-1:2026: grade 6 values compared with the free preview, none differs. ISO 2768:2026: the scope itself excludes distances.
+- Searched, still open: ORB plugs, BSPP plugs (makers disagree), ISO 1179-2 Table 5, ISO 4406:2021 table, ISO 2768:2026 tables.
+sw.js -> spc-tools-v79-gap-round.
+Flags for Satureday:
+- The 1983 GO plug limits may be out of date for gauges bought from now on. Needs ASME B1.2-2025 (wear allowance table).
+
 # Note for Muse — Thread masters fits the phone in Safari (2026-12-23, v78)
 
 The first run in Safari's engine found Thread masters 445 px wide on a 390 px phone (Chrome did not show it): the long text of

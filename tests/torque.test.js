@@ -11,12 +11,17 @@ const near = (l, g, e, tol) => { n++; if (Math.abs(g - e) > (tol || 1e-6)) fails
 /* JIC — Parker G-12 (dash: N·m, in-lb, flats) */
 const jic = { "-4":[[15,17],[130,150],2], "-8":[[59,65],[525,575],1], "-10":[[68,79],[600,700],1], "-12":[[107,119],[950,1050],1],
   "-16":[[158,170],[1400,1500],1], "-20":[[215,237],[1900,2100],1], "-24":[[254,288],[2250,2550],1], "-32":[[339,384],[3000,3400],1] };
-eq("JIC sizes", TQ_JIC.map(r => r[0]), Object.keys(jic));
-TQ_JIC.forEach(r => { eq("JIC " + r[0], [r[2], r[3], r[4]], jic[r[0]]);
+eq("JIC sizes", TQ_JIC.map(r => r[0]), ["-4","-5","-6","-8","-10","-12","-16","-20","-24","-32"]);
+TQ_JIC.filter(r => !r[5]).forEach(r => { eq("JIC " + r[0], [r[2], r[3], r[4]], jic[r[0]]);
   /* the source's N·m and in-lb columns must describe the same torque within rounding */
   near("JIC " + r[0] + " lo N·m vs in-lb", r[3][0] * TQ_NM_PER_INLB, r[2][0], 0.9); near("JIC " + r[0] + " hi", r[3][1] * TQ_NM_PER_INLB, r[2][1], 0.9); });
-eq("JIC no -5/-6", ["-5","-6"].map(k => tqLookup("jic", k)), [null, null]);
-eq("JIC threads", TQ_JIC.map(r => r[1]), ["7/16-20","3/4-16","7/8-14","1-1/16-12","1-5/16-12","1-5/8-12","1-7/8-12","2-1/2-12"]);
+/* -5 / -6: Tompkins catalogue = Taipan chart, 14-15 and 18-20 ft-lb; no flats, steel only */
+eq("JIC -5/-6 as printed", ["-5","-6"].map(k => tqLookup("jic", k).ftlb), [[14,15],[18,20]]);
+near("JIC -5 lo", tqLookup("jic", "-5").nm[0], 18.98, 0.01); near("JIC -5 hi", tqLookup("jic", "-5").nm[1], 20.34, 0.01);
+near("JIC -6 lo", tqLookup("jic", "-6").nm[0], 24.40, 0.01); near("JIC -6 hi", tqLookup("jic", "-6").nm[1], 27.12, 0.01);
+eq("JIC -6 flats not given", tqLookup("jic", "-6").flats, null);
+eq("JIC -6 brass / stainless not covered", ["brass","ss","al"].map(m => tqAdjust("jic", tqLookup("jic", "-6"), m).covered), [false,false,false]);
+eq("JIC threads", TQ_JIC.map(r => r[1]), ["7/16-20","1/2-20","9/16-18","3/4-16","7/8-14","1-1/16-12","1-5/16-12","1-5/8-12","1-7/8-12","2-1/2-12"]);
 
 /* ORFS — SAE J1453 face seal qualification torque */
 eq("ORFS", TQ_ORFS.map(r => r[0] + " " + r[1] + " " + r[2]), ["-4 9/16-18 25","-5 5/8-18 30","-6 11/16-16 40","-8 13/16-16 55","-10 1-14 60",

@@ -63,6 +63,18 @@ const ENG = process.env.ENGINE === "webkit" ? "webkit" : "chromium";
   await tab("gentol"); await p.$eval("#tool-gentol input[type=number], #tool-gentol input[type=text]", (e) => { e.value = "50"; e.dispatchEvent(new Event("input", { bubbles: true })); }); await p.waitForTimeout(80);
   v = await p.$eval("#gtOut", (e) => e.innerText); chk(/0\.3\b/.test(v) && /1989 edition/.test(v) && /hole position/.test(v), "gentol: " + v.slice(0, 200));
 
+  // a GO plug over the 1983 limit may be a good ASME B1.2-2025 plug, so the check has to say so. 1/2-13 UNC-2B: 0.4504 in
+  await tab("mgauge"); await p.evaluate(() => { location.hash = "#tool=mgauge&sys=un&cls=2&size=" + encodeURIComponent("1/2-13 UNC"); }); await p.waitForTimeout(400);
+  await p.evaluate(() => { const c = document.getElementById("mgCg"); c.value = "goP"; c.dispatchEvent(new Event("change", { bubbles: true })); });
+  const wire = 0.0444; await set("mgCw", String(wire)); await set("mgCm", (0.4504 + 3 * wire - 0.866025 / 13).toFixed(5));
+  v = await p.$eval("#mgCout", (e) => e.innerText); chk(/OUTSIDE/.test(v) && /B1\.2-2025/.test(v), "GO plug over: " + v.slice(-300));
+  await set("mgCm", (0.4502 + 3 * wire - 0.866025 / 13).toFixed(5)); v = await p.$eval("#mgCout", (e) => e.innerText); chk(/within/.test(v) && !/B1\.2-2025/.test(v), "GO plug inside: " + v.slice(-300));
+
+  // JIC -6 comes from another maker family and must say so
+  await tab("torque"); await set("tqConn", "jic"); await set("tqSize", "-6"); v = await p.$eval("#tqOut", (e) => e.innerText);
+  chk(/18 to 20/.test(v) && /different source/.test(v) && !/null|undefined|NaN/.test(v), "JIC -6: " + v.slice(0, 300));
+  await set("tqMat", "brass"); v = await p.$eval("#tqOut", (e) => e.innerText); chk(/steel value only/.test(v) && !/null|undefined|NaN/.test(v), "JIC -6 brass: " + v.slice(0, 300)); await set("tqMat", "steel");
+
   chk(errs.length === 0, "page errors: " + errs.join(" | "));
   console.log(ENG + ": " + (fail ? fail + " of " + n + " FAILED" : "OK " + n + " verdict and phone checks passed"));
   await b.close(); process.exit(fail ? 1 : 0);
