@@ -46,7 +46,12 @@ eq("4h refused", /finer than grade 6/.test(mgCalc(10, 1.5, "4h").error), true);
 /* Plug major diameters: GO = D + EI + ZPL ± TPL (two formula sheets from GB/T 3934 Table 9); NOGO nominal = PD centre + 0.2P */
 r = mgCalc(10, 1.5, "6G").plug; near("6G GO major lo", r.goMaj.lo, 10.033); near("6G GO major hi", r.goMaj.hi, 10.055); near("6G NOGO major nom", r.ngMajNom, 9.5435);
 r = mgCalc(10, 1.5, "6H").plug; near("6H GO major lo", r.goMaj.lo, 10.001); near("6H GO major hi", r.goMaj.hi, 10.023);
-eq("pitch tolerance table", MG_TP, [[14,4],[32,5],[50,6],[80,7]]);
+eq("pitch tolerance table", MG_TP, [[32,5],[50,6],[80,7]]); /* ISO 1502 Table 7 */
+/* ISO 1502 Table 6, typed column by column from the page image */
+eq("flank pitches", Object.keys(MG_ANG).map(Number).sort((a, b) => a - b), [0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.6,0.7,0.75,0.8,1,1.25,1.5,1.75,2,2.5,3,3.5,4,4.5,5,5.5,6,8]);
+{ const ps = Object.keys(MG_ANG).sort((a, b) => a - b);
+  eq("flank complete", ps.map(p => MG_ANG[p][0]), [60,48,40,35,31,26,25,21,18,17,16,15,13,12,11,10,10,9,9,8,8,8,8,8,8]);
+  eq("flank truncated", ps.map(p => MG_ANG[p][1]), [60,48,40,35,31,26,25,21,18,17,16,16,16,16,16,14,14,13,12,11,11,11,10,10,10]); }
 /* Sweep: every catalogue size in Threads (TH_M) × every class of grade 6 or coarser — the ISO 1502 layout holds */
 const tm = s.slice(s.indexOf("var TH_M = ["), s.indexOf("];", s.indexOf("var TH_M = [")) + 2);
 eval(tm.replace("var TH_M", "global.TH_M"));

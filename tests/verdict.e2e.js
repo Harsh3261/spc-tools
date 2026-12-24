@@ -73,7 +73,7 @@ const ENG = process.env.ENGINE === "webkit" ? "webkit" : "chromium";
   // metric masters: setting plugs carry major and minor limits, no placeholders left. M8x1.25-6g, ISO 1502 Table 10
   await p.evaluate(() => { location.hash = "#tool=mgauge&sys=metric&d=8&p=1.25&ext=6g"; }); await p.waitForTimeout(300);
   await p.evaluate(() => { document.querySelector('#mgSysSeg button[data-sys]:not([data-sys="un"])').click(); }); await set("mgD", "8"); await set("mgP", "1.25"); await set("mgSide", "mst");
-  v = await p.$eval("#mgOut", (e) => e.innerText); chk(/6\.4214/.test(v) && /truncated part/i.test(v) && !/not included ᵈ|nominal ᵇ|NaN|undefined/.test(v), "metric masters: " + v.slice(0, 300));
+  v = await p.$eval("#mgOut", (e) => e.innerText); chk(/full form ±13′, truncated ±16′/.test(v) && !/±4 µm/.test(v), "metric flank angles"); chk(/6\.4214/.test(v) && /truncated part/i.test(v) && !/not included ᵈ|nominal ᵇ|NaN|undefined/.test(v), "metric masters: " + v.slice(0, 300));
   await p.waitForTimeout(100); v = await p.evaluate(() => document.documentElement.scrollWidth); chk(v <= 391, "metric masters are " + v + " px wide");
 
   // JIC -6 comes from another maker family and must say so

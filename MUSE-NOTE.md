@@ -1,3 +1,11 @@
+# Note for Muse — gauge flank angles and pitch tolerance (2026-12-23, v81)
+
+Two decisions by Harsh on the flags from v80:
+- Gauge pitch tolerance now follows ISO 1502 Table 7: ±5 µm to 32 mm, ±6 to 50, ±7 to 80 (was ±4 to 14 mm, from GB/T 3934).
+- Flank-angle tolerances added for 25 pitches (ISO 1502 Table 6, complete and truncated flanks). Exception to the two-source rule,
+  approved by Harsh: only P = 1 has a second source (ISO 6698), and the screen says so.
+Shown for rings, plugs and masters, and in the order text for masters. sw.js -> spc-tools-v81-flank-angles.
+
 # Note for Muse — metric masters corrected and completed (2026-12-23, v80)
 
 CORRECTION. Thread masters showed too large a maximum minor diameter for the metric check plugs TT, TZ, ZT and ZZ: H/6 (0.1443 × pitch;
