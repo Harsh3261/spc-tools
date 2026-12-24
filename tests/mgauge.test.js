@@ -21,7 +21,7 @@ near("St GO lo", r.plug.go.lo, 43.748); near("St GO hi", r.plug.go.hi, 43.762); 
 near("St NG lo", r.plug.ng.lo, 43.963); near("St NG hi", r.plug.ng.hi, 43.977); near("St NG wear", r.plug.ng.wear, 43.955);
 /* Haas M10×1.5-6g GO ring: ±0.009 (TR 18) */
 r = mgCalc(10, 1.5, "6g"); near("Haas TR", r.ring.go.hi - r.ring.go.lo, 0.018, 1e-9);
-/* ISO 6698:1981 Table 4, hub 1.375-24 6g: d2 max 34.212, Td2 125 µm (band 80–125) */
+/* ISO 6698:1989 Table 4, hub 1.375-24 6g: d2 max 34.212, Td2 125 µm (band 80–125) */
 const h = mgRing(34.212, 125, mgBand(125));
 near("hub GO ring hi", h.go.hi, 34.217); near("hub GO ring lo", h.go.lo, 34.203);
 near("hub TT hi", h.TT.hi, 34.199); near("hub TT lo", h.TT.lo, 34.191);
@@ -88,12 +88,22 @@ near("M8 NG lo", r.plug.ng.lo, 7.348); near("M8 NG hi", r.plug.ng.hi, 7.359); ne
 near("M8 GO maj lo", r.plug.goMaj.lo, 8.001); near("M8 GO maj hi", r.plug.goMaj.hi, 8.023);
 r = mgCalc(8, 1.25, "6g"); const md = r.mdim;
 eq("M8 forms", ["TT","TZ","TS","ZT","ZZ","ZS"].map(k => md[k].form), ["full","truncated","truncated","full","full","full"]);
-near("TT maj lo", md.TT.maj.lo, 7.963); near("TT maj hi", md.TT.maj.hi, 7.981); near("TT minor", md.TT.minMax, 6.6018);
-near("TZ maj lo", md.TZ.maj.lo, 7.4105); near("TZ maj hi", md.TZ.maj.hi, 7.4195); near("TZ minor", md.TZ.minMax, 6.6118);
-near("TS maj nom", md.TS.maj.nom, 7.424); eq("TS maj tol", md.TS.maj.lo, null);
-near("ZT maj lo", md.ZT.maj.lo, 7.963); near("ZT minor", md.ZT.minMax, 6.4788);
-near("ZZ maj lo", md.ZZ.maj.lo, 7.845); near("ZZ maj hi", md.ZZ.maj.hi, 7.863); near("ZZ minor", md.ZZ.minMax, 6.5008);
+near("TT maj lo", md.TT.maj.lo, 7.963); near("TT maj hi", md.TT.maj.hi, 7.981); near("TT minor", md.TT.minMax, 6.4214);
+near("TZ maj lo", md.TZ.maj.lo, 7.4105); near("TZ maj hi", md.TZ.maj.hi, 7.4195); near("TZ minor", md.TZ.minMax, 6.4314);
+near("TS maj nom", md.TS.maj.nom, 7.424); near("TS maj tol", md.TS.maj.hi - md.TS.maj.lo, 0.009);
+near("ZT maj lo", md.ZT.maj.lo, 7.963); near("ZT minor", md.ZT.minMax, 6.2984);
+near("ZZ maj lo", md.ZZ.maj.lo, 7.845); near("ZZ maj hi", md.ZZ.maj.hi, 7.863); near("ZZ minor", md.ZZ.minMax, 6.3204);
 near("ZS maj nom", md.ZS.maj.nom, 7.859);
+/* Printed limits, ISO 6698:1989 Tables 4-6 (typed from the page image): [major max, major min, minor max]. Thread 1.375-24 6g.
+   Truncated plugs may differ by 0.0004: the standard rounds 2F1 to 0.212. */
+const hubD = mgMasterDims(34.925, 25.4 / 24, { es:-26, td2:125 }, mgBand(125), h);
+Object.entries({ TT:[34.908,34.890,33.583], TZ:[34.4335,34.4245,33.593], TS:[34.4425,34.4335,33.593], setGoF:[34.908,34.890,33.593], setGoT:[34.4225,34.4135,33.593],
+  ZT:[34.908,34.890,33.453], ZZ:[34.783,34.765,33.475], ZS:[34.788,34.770,33.475], setNgF:[34.776,34.758,33.475], setNgT:[34.297,34.279,33.475] }).forEach(([k, v]) => {
+  near("6698 " + k + " major max", hubD[k].maj.hi, v[0], 0.00045); near("6698 " + k + " major min", hubD[k].maj.lo, v[1], 0.00045);
+  near("6698 " + k + " minor max", hubD[k].minMax, v[2], 0.001); });
+near("6698 setting NOGO PD hi", h.setNg.hi, 34.080); near("6698 setting NOGO PD lo", h.setNg.lo, 34.072);
+const fw = mgPlug(34.238, 170, mgBand(170), 34.925, 25.4 / 24);
+near("6698 NOGO plug major max", fw.ngMaj.hi, 34.6365, 0.00045); near("6698 NOGO plug major min", fw.ngMaj.lo, 34.6145, 0.00045); near("6698 GO plug major max", fw.goMaj.hi, 34.948); near("6698 GO plug major min", fw.goMaj.lo, 34.926);
 /* every catalogue-style size: truncated majors sit 0.2P above their PD centre; full-form majors above PD; minors below PD */
 [[3,0.5],[4,0.7],[5,0.8],[6,1],[8,1],[10,1.5],[12,1.75],[16,2],[24,3]].forEach(([D,P]) => { const q = mgCalc(D, P, "6g"); if(q.error) return; const m = q.mdim, gg = q.ring;
   near("TZ +2F1 M" + D, m.TZ.maj.nom - gg.TZ.mid, 0.2 * P, 1e-4); near("TS +2F1 M" + D, m.TS.maj.nom - gg.TS.mid, 0.2 * P, 1e-4);

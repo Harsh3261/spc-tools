@@ -1,3 +1,16 @@
+# Note for Muse — metric masters corrected and completed (2026-12-23, v80)
+
+CORRECTION. Thread masters showed too large a maximum minor diameter for the metric check plugs TT, TZ, ZT and ZZ: H/6 (0.1443 × pitch;
+0.18 mm at P 1.25) was missing. M8×1.25-6g: TT 6.6018 → 6.4214, TZ 6.6118 → 6.4314, ZT 6.4788 → 6.2984, ZZ 6.5008 → 6.3204. Pitch and
+major diameters were right. The screen says so and asks to re-check any plug ordered or accepted on the old number.
+- Sources: ISO 1502:1996 Tables 10 and 12 as page images of IS 2334:2001 (identical adoption, archive.org), looked at directly, and
+  ISO 6698:1989 Tables 4–6 (official preview), which prints worked limits calculated with ISO 1502. Every printed limit is a test.
+- Added: TS and ZS major tolerances and minor maxima; GO and NOGO setting plugs, full-form and truncated part; NOGO plug major limits.
+sw.js -> spc-tools-v80-metric-masters.
+Flags for Satureday (for Harsh to decide):
+- Gauge pitch tolerance up to 14 mm: app ±4 µm (GB/T 3934), ISO 1502 and ISO 6698 ±5 µm. Shown, not changed.
+- Flank angles: the ISO table is in hand but has a second source at one pitch only, so it is not loaded.
+
 # Note for Muse — gap round (2026-12-23, v79)
 
 Harsh asked for a research pass over GAPS.md.

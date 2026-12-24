@@ -13713,7 +13713,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
          TR..ZPL: ISO 1502 Table 4 — GB/T 3934-2003 (identical adoption) = IS 2334:2001 (ISO 1502 reprint), every cell.
          Wear: GB/T 3934 table; W is measured from the middle of the new tolerance zone to the wear limit. Plug values for
          125–200 and 200–315 confirmed by the RP-Kalibrierlabor M10×1.5-6G and Stille M45×2-6G certificates; ring values for
-         80–125 confirmed by ISO 6698:1981 Table 4 (withdrawn; 1989 edition current, not re-checked) and for 125–200 by the iCAD ISO 1502 M10-6g example. The first band starts at 24 µm. Verified 2026-11-22.
+         80–125 confirmed by ISO 6698:1989 Table 4 (the 1981 values are unchanged) and for 125–200 by the iCAD ISO 1502 M10-6g example. The first band starts at 24 µm. Verified 2026-11-22.
          Edit only via a verified data change. */
       var MG_BANDS = [
         [24, 50, 8, 6, 6, 10, -4, 0, 10, 7, 8, 6],
@@ -13738,12 +13738,12 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       /* Plug gauges for an internal thread: D2 min and TD2 of the workpiece (mm, µm), band b. */
       /* Major diameters (GB/T 3934 Table 9 = ISO 1502): GO plug (full form) D + EI + ZPL ± TPL — formula sheets on wenku
          and book118 agree; NOGO plug (truncated form) nominal = its PD centre + 2·F1, F1 = 0.1P (GB/T 3934 Table 4; the
-         same PD + 2F1 rule gives the iCAD M10-6g truncated check and setting plugs exactly). NOGO major tolerance was
-         found in one copy only, so only the nominal is given. Dmin = D + EI (mm), P mm. */
+         same PD + 2F1 rule gives the iCAD M10-6g truncated check and setting plugs exactly). NOGO major tolerance
+         +/-TPL: ISO 1502 Table 12 (IS 2334 p. 26) x ISO 6698:1989 Table 6 (34.6365 / 34.6145), added 2026-12-23. Dmin = D + EI (mm), P mm. */
       function mgPlug(D2min, TD2, b, Dmin, P){
         var r = { go:mgZone(b.ZPL, b.TPL / 2, D2min, -b.WGOp),
                   ng:mgZone(TD2 + b.TPL / 2, b.TPL / 2, D2min, -b.WNGp) };
-        if(Dmin != null){ r.goMaj = mgZone(b.ZPL, b.TPL, Dmin); r.ngMajNom = mgR(r.ng.mid + 0.2 * P); }
+        if(Dmin != null){ r.goMaj = mgZone(b.ZPL, b.TPL, Dmin); r.ngMajNom = mgR(r.ng.mid + 0.2 * P); r.ngMaj = { lo:mgR(r.ng.mid + 0.2 * P - b.TPL / 1000), hi:mgR(r.ng.mid + 0.2 * P + b.TPL / 1000) }; }
         return r;
       }
       /* Pitch tolerance of thread gauges by gauge thread length (GB/T 3934-2003 and -2025 Table 8, identical). */
@@ -13761,30 +13761,37 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         t.setNg = mgZone(-Td2 - b.TR / 2 - h, h, d2max);
         return t;
       }
-      /* Major and minor diameters of the check plugs for ring gauges (ISO 1502 Table 10 = GB/T 3934 Table 11).
-         Read from GB/T 3934-2003 (164580.com) and GB/T 3934-2025 (gb-gbt.com) — both garbled differently, same formulas:
-         TT  major d+es ±TPL (a)            minor ≤ D1+es−ZR−m          full form
-         TZ  major PDc+2F1 ±TPL/2           minor ≤ D1+es−TR/2          truncated
-         TS  major PDc+2F1 (tolerance not legible)                       truncated
-         ZT  major d+es ±TPL (a)            minor ≤ D1+es−Td2−TR/2−m    full form
-         ZZ  major d+es−Td2 ±TPL            minor ≤ D1+es−Td2           full form
-         ZS  major d+es−Td2−TR/2+WNG (tolerance not legible)             full form
-         (a) a sharp crest may be slightly flattened, so the major may then be below the lower limit.
-         PDc = the check plug's PD centre, F1 = 0.1P, D1 = D − 1.082532·P. Forms: GB/T 3934-2003/-2025 Table 2 and IS 2334
-         (= ISO 1502:1996) §10.1/10.2 agree. Setting plugs: GO = full-form + truncated portion, NOGO = truncated portion;
-         their major / minor diameters are not included (not legible). No wear allowance exists for check or setting plugs
-         (ISO 1502 Table 4 gives wear only for working gauges). Units mm; t = th965 result, b = band. */
+      /* Major and minor diameters of the check, wear and setting plugs for ring gauges: ISO 1502:1996 Table 10, read as page
+         images of IS 2334:2001 (identical adoption, archive.org gov.in.is.2334.2001, pp. 24-25) x the worked limits printed in
+         ISO 6698:1989 Tables 4-5 (1.375-24 6g, iTeh preview). All ten plugs agree. Verified 2026-12-23. es signed (negative):
+         TT  row 2    major d+es +/-TPL (a)                 minor max D1+es-ZR-m-H/6
+         TZ  row 3    major PDc+2F1 +/-TPL/2                minor max D1+es-TR/2-H/6
+         TS  row 6    major PDc+2F1 +/-TPL/2                minor max D1+es-TR/2-H/6
+         GO setting   row 5a d+es +/-TPL (a), 5b PDc+2F1 +/-TPL/2       minor max as TS
+         ZT  row 12   major d+es +/-TPL (a)                 minor max D1+es-Td2-TR/2-m-H/6
+         ZZ  row 13   major d+es-Td2 +/-TPL                 minor max D1+es-Td2-H/6
+         ZS  row 16   major d+es-Td2-TR/2+WNG +/-TPL        minor max D1+es-Td2-H/6
+         NOGO setting row 15a d+es-Td2-TR/2 +/-TPL, 15b PDc+2F1 +/-TPL   minor max as ZZ
+         (a) a sharp crest is broken to a 0.02-0.03 mm flat even if the major then falls below its tolerance.
+         PDc = the plug's PD centre, F1 = 0.1P, D1 = D - 1.082532P, H/6 = 0.144338P.
+         CORRECTED 2026-12-23 (v80): up to v79 the minor of TT, TZ, ZT, ZZ left out H/6 (it came from garbled GB/T 3934 copies),
+         so the maximum shown was 0.1443P too large. No wear allowance exists for check or setting plugs. Units mm. */
       function mgMasterDims(D, P, t, b, g){
-        var es = t.es / 1000, Td2 = t.td2 / 1000, d1 = D - 1.082532 * P, F1 = 0.1 * P, tpl = b.TPL / 1000;
-        var z = function(nom, tol){ return { nom:mgR(nom), lo:tol != null ? mgR(nom - tol) : null, hi:tol != null ? mgR(nom + tol) : null }; };
+        var es = t.es / 1000, Td2 = t.td2 / 1000, d1 = D - 1.082532 * P, H6 = 0.144338 * P, F1 = 0.1 * P, tpl = b.TPL / 1000, tr2 = b.TR / 2000;
+        var z = function(nom, tol){ return { nom:mgR(nom), lo:mgR(nom - tol), hi:mgR(nom + tol) }; };
+        var minGo = mgR(d1 + es - tr2 - H6), minNg = mgR(d1 + es - Td2 - H6);
         return {
-          TT:{ form:"full", maj:z(D + es, tpl), majA:true, minMax:mgR(d1 + es - (b.ZR + b.m) / 1000) },
-          TZ:{ form:"truncated", maj:z(g.TZ.mid + 2 * F1, tpl / 2), minMax:mgR(d1 + es - b.TR / 2000) },
-          TS:{ form:"truncated", maj:z(g.TS.mid + 2 * F1, null), minMax:null },
-          ZT:{ form:"full", maj:z(D + es, tpl), majA:true, minMax:mgR(d1 + es - Td2 - (b.TR / 2 + b.m) / 1000) },
-          ZZ:{ form:"full", maj:z(D + es - Td2, tpl), minMax:mgR(d1 + es - Td2) },
-          ZS:{ form:"full", maj:z(D + es - Td2 + (b.WNGr - b.TR / 2) / 1000, null), minMax:null },
-          es:mgR(es), F1:F1, d1:mgR(d1) };
+          TT:{ form:"full", maj:z(D + es, tpl), majA:true, minMax:mgR(d1 + es - (b.ZR + b.m) / 1000 - H6) },
+          TZ:{ form:"truncated", maj:z(g.TZ.mid + 2 * F1, tpl / 2), minMax:minGo },
+          TS:{ form:"truncated", maj:z(g.TS.mid + 2 * F1, tpl / 2), minMax:minGo },
+          ZT:{ form:"full", maj:z(D + es, tpl), majA:true, minMax:mgR(d1 + es - Td2 - tr2 - b.m / 1000 - H6) },
+          ZZ:{ form:"full", maj:z(D + es - Td2, tpl), minMax:minNg },
+          ZS:{ form:"full", maj:z(D + es - Td2 - tr2 + b.WNGr / 1000, tpl), minMax:minNg },
+          setGoF:{ form:"full", maj:z(D + es, tpl), majA:true, minMax:minGo },
+          setGoT:{ form:"truncated", maj:z(g.setGo.mid + 2 * F1, tpl / 2), minMax:minGo },
+          setNgF:{ form:"full", maj:z(D + es - Td2 - tr2, tpl), minMax:minNg },
+          setNgT:{ form:"truncated", maj:z(g.setNg.mid + 2 * F1, tpl), minMax:minNg },
+          es:mgR(es), F1:F1, d1:mgR(d1), H6:mgR(H6) };
       }
       function mgCalc(D, P, cls){
         var t = th965(D, P, cls); if(t.error) return { error:t.error };
@@ -14016,16 +14023,18 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           h += R("NOGO-GO check plug", "ZT", g.ZT, m.ZT, "New NOGO ring: must screw through it.");
           h += R("NOGO-NOGO check plug", "ZZ", g.ZZ, m.ZZ, "New NOGO ring: may enter each end by no more than one turn.");
           h += R("NOGO wear check plug", "ZS", g.ZS, m.ZS, "NOGO ring in service: if it enters by more than one turn, the ring is worn out.");
-          h += R("Setting plug for an adjustable GO ring", "—", g.setGo, null, "Set the adjustable GO ring to it, lock and seal. GO setting plugs have a full-form and a truncated portion.");
-          h += R("Setting plug for an adjustable NOGO ring", "—", g.setNg, null, "Set the adjustable NOGO ring to it, lock and seal. NOGO setting plugs have a truncated portion.");
+          h += R("Setting plug for an adjustable GO ring — full-form part", "—", g.setGo, m.setGoF, "Set the adjustable GO ring to this part, lock and seal.");
+          h += R("Same plug — truncated part", "—", g.setGo, m.setGoT, "After setting, the ring must show no noticeable play on this part.");
+          h += R("Setting plug for an adjustable NOGO ring — full-form part", "—", g.setNg, m.setNgF, "Set the adjustable NOGO ring to this part, lock and seal.");
+          h += R("Same plug — truncated part", "—", g.setNg, m.setNgT, "After setting, the ring must show no noticeable play on this part.");
           h += "</table></div>";
           h += '<ul class="small">' +
             "<li><strong>PD min / max (new)</strong>: the simple pitch diameter the maker must hit and the lab must measure (three wires, 20 °C). This is what accepts or rejects the master itself.</li>" +
             "<li><strong>ᶜ Wear limit — none:</strong> ISO 1502 gives wear allowances only for the working plugs and rings, not for check or setting plugs. A master is judged against its new PD limits at every calibration.</li>" +
             "<li><strong>Full form</strong> = complete thread flanks and crest, it checks the whole profile of the ring. <strong>Truncated</strong> = crest cut back so only the flanks near the pitch line touch; it checks pitch diameter only. Truncated major = the plug's PD centre + 2 × F1, F1 = 0.1 × P = " + f4(m.F1) + ".</li>" +
-            "<li><strong>ᵃ</strong> If the crest of a full-form check plug is sharp it may be slightly flattened, so its major may then be below the lower limit (ISO 1502 note). <strong>ᵇ</strong> Tolerance not legible in the copies read — take it from the gauge maker's ISO 1502 copy. <strong>ᵈ</strong> Setting-plug major and minor diameters are not included.</li>" +
-            "<li><strong>Minor diameter</strong> is a maximum (clearance), so the plug never touches the ring's crest. Formulas use D₁ = D − 1.082532 × P = " + f4(m.d1) + " and es = " + (m.es * 1000).toFixed(0) + " µm.</li>" +
-            "<li><strong>Pitch (lead)</strong> of every master: ±4 µm over its thread length up to 14 mm, ±5 µm to 32 mm, ±6 µm to 50 mm, ±7 µm to 80 mm. Flank-angle limits are not included — the certificate must report them against ISO 1502.</li>" +
+            "<li><strong>ᵃ</strong> If the crest of a full-form check plug is sharp it may be slightly flattened, so its major may then be below the lower limit (ISO 1502 note).</li>" +
+            "<li><strong>Minor diameter</strong> is a maximum (clearance), so the plug never touches the ring's crest. Formulas use D₁ = D − 1.082532 × P = " + f4(m.d1) + ", less H/6 = " + f4(m.H6) + ", and es = " + (m.es * 1000).toFixed(0) + " µm. <strong>Corrected 2026-12-23:</strong> earlier versions left out H/6 for TT, TZ, ZT and ZZ, so the maximum they showed was " + f4(m.H6) + " mm too large for this pitch. If you ordered or accepted one of these plugs using that number, check it again.</li>" +
+            "<li><strong>Pitch (lead)</strong> of every master: ±4 µm over its thread length up to 14 mm, ±5 µm to 32 mm, ±6 µm to 50 mm, ±7 µm to 80 mm (GB/T 3934). ISO 1502 itself gives ±5 µm for everything up to 32 mm. Flank-angle limits are not included — the certificate must report them against ISO 1502.</li>" +
             "</ul>";
           h += '<p class="small">ISO 1502 row for these masters: external grade 6 d₂ tolerance ' + r.t6 + " µm (band " + b.lo + "–" + b.hi + " µm). TR = " + b.TR + ", TPL = " + b.TPL + ", TCP = " + b.TCP + ", m = " + b.m + ", ZR = " + b.ZR + ", wear GO ring = " + b.WGOr + ", NOGO ring = " + b.WNGr + " µm. All values mm at 20 °C.</p>";
           return h;
@@ -14038,9 +14047,9 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           h += "</table></div>";
           h += "<h3>Major diameter of the plug gauges (measure with a micrometer)</h3><div class=\"tscroll\"><table class=\"dtable wrap\"><tr><th style=\"text-align:left\">Gauge</th><th>Major min</th><th>Major max</th><th style=\"text-align:left\">Note</th></tr>";
           h += '<tr><td style="text-align:left">GO thread plug (full form)</td><td>' + f4(g.goMaj.lo) + "</td><td>" + f4(g.goMaj.hi) + '</td><td style="text-align:left">D + EI + ZPL ± TPL. A new gauge must be inside these limits.</td></tr>';
-          h += '<tr><td style="text-align:left">NOGO thread plug (truncated form)</td><td colspan="2">' + f4(g.ngMajNom) + ' nominal</td><td style="text-align:left">NOGO PD centre + 0.2 × P. Take the tolerance from the certificate.</td></tr>';
+          h += '<tr><td style="text-align:left">NOGO thread plug (truncated form)</td><td>' + f4(g.ngMaj.lo) + "</td><td>" + f4(g.ngMaj.hi) + '</td><td style="text-align:left">NOGO PD centre + 0.2 × P, ± TPL.</td></tr>';
           h += "</table></div>";
-          h += '<p class="small"><strong>Pitch (lead) tolerance</strong> of a thread gauge, over its thread length: ±4 µm up to 14 mm, ±5 µm over 14 to 32 mm, ±6 µm over 32 to 50 mm, ±7 µm over 50 to 80 mm. Flank-angle limits are not included; take them from the certificate.</p>';
+          h += '<p class="small"><strong>Pitch (lead) tolerance</strong> of a thread gauge, over its thread length: ±4 µm up to 14 mm, ±5 µm over 14 to 32 mm, ±6 µm over 32 to 50 mm, ±7 µm over 50 to 80 mm (GB/T 3934). ISO 1502 itself gives ±5 µm for everything up to 32 mm. Flank-angle limits are not included; take them from the certificate.</p>';
           return h + basis(r);
         }
         var ORD_HEAD = "Please quote and supply the following to ISO 1502:1996, each with a calibration certificate from an ISO/IEC 17025 accredited laboratory reporting the measured simple pitch diameter (three-wire, with wire size and corrections stated), major diameter, pitch and flank angles, at 20 °C, with measurement uncertainty. Limits below are in mm; please confirm them against ISO 1502 before manufacture.";
@@ -14053,7 +14062,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
               L.push("  (Rings to be accepted with the ISO 1502 check plugs TT / TZ for GO and ZT / ZZ for NOGO.)");
             } else { var p = r.plug; L.push("Thread plug gauges for internal thread " + lbl(r) + ":");
               L.push("- GO thread plug, full form: PD " + f4(p.go.lo) + " to " + f4(p.go.hi) + " (wear limit " + f4(p.go.wear) + "); major " + f4(p.goMaj.lo) + " to " + f4(p.goMaj.hi));
-              L.push("- NOGO thread plug, truncated form: PD " + f4(p.ng.lo) + " to " + f4(p.ng.hi) + " (wear limit " + f4(p.ng.wear) + "); major " + f4(p.ngMajNom) + " nominal"); }
+              L.push("- NOGO thread plug, truncated form: PD " + f4(p.ng.lo) + " to " + f4(p.ng.hi) + " (wear limit " + f4(p.ng.wear) + "); major " + f4(p.ngMaj.lo) + " to " + f4(p.ngMaj.hi)); }
             L.push("");
           });
           return L.join("\n").trim();
@@ -14064,8 +14073,8 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             (d ? "; major " + (d.maj.lo != null ? f4(d.maj.lo) + " to " + f4(d.maj.hi) : f4(d.maj.nom) + " nominal (tolerance per ISO 1502)") + (d.minMax != null ? "; minor max " + f4(d.minMax) : "") : "; major / minor per ISO 1502"); };
           L.push(line("GO-GO check plug TT", g.TT, m.TT)); L.push(line("GO-NOGO check plug TZ", g.TZ, m.TZ)); L.push(line("GO wear check plug TS", g.TS, m.TS));
           L.push(line("NOGO-GO check plug ZT", g.ZT, m.ZT)); L.push(line("NOGO-NOGO check plug ZZ", g.ZZ, m.ZZ)); L.push(line("NOGO wear check plug ZS", g.ZS, m.ZS));
-          L.push("- Setting plug for adjustable GO ring (full-form and truncated portions): PD " + f4(g.setGo.lo) + " to " + f4(g.setGo.hi) + "; major / minor per ISO 1502   [only if the rings are adjustable]");
-          L.push("- Setting plug for adjustable NOGO ring (truncated portion): PD " + f4(g.setNg.lo) + " to " + f4(g.setNg.hi) + "; major / minor per ISO 1502   [only if the rings are adjustable]");
+          L.push(line("Setting plug for adjustable GO ring, setting part", g.setGo, m.setGoF) + "   [only if the rings are adjustable]"); L.push(line("  same plug, truncated part", g.setGo, m.setGoT));
+          L.push(line("Setting plug for adjustable NOGO ring, setting part", g.setNg, m.setNgF) + "   [only if the rings are adjustable]"); L.push(line("  same plug, truncated part", g.setNg, m.setNgT));
           L.push(""); L.push("Pitch: ±4 µm over thread length up to 14 mm (±5 to 32 mm, ±6 to 50 mm, ±7 to 80 mm). Flank angles: per ISO 1502, to be reported on the certificate.");
           L.push("Ring acceptance with these masters (ISO 1502): new GO ring — TT screws through, TZ enters no more than one turn at each end; GO ring in service — TS enters no more than one turn. NOGO ring — ZT through, ZZ and ZS no more than one turn. The turn is counted when withdrawing the check plug.");
           return L.join("\n");

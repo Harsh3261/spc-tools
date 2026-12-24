@@ -70,6 +70,12 @@ const ENG = process.env.ENGINE === "webkit" ? "webkit" : "chromium";
   v = await p.$eval("#mgCout", (e) => e.innerText); chk(/OUTSIDE/.test(v) && /B1\.2-2025/.test(v), "GO plug over: " + v.slice(-300));
   await set("mgCm", (0.4502 + 3 * wire - 0.866025 / 13).toFixed(5)); v = await p.$eval("#mgCout", (e) => e.innerText); chk(/within/.test(v) && !/B1\.2-2025/.test(v), "GO plug inside: " + v.slice(-300));
 
+  // metric masters: setting plugs carry major and minor limits, no placeholders left. M8x1.25-6g, ISO 1502 Table 10
+  await p.evaluate(() => { location.hash = "#tool=mgauge&sys=metric&d=8&p=1.25&ext=6g"; }); await p.waitForTimeout(300);
+  await p.evaluate(() => { document.querySelector('#mgSysSeg button[data-sys]:not([data-sys="un"])').click(); }); await set("mgD", "8"); await set("mgP", "1.25"); await set("mgSide", "mst");
+  v = await p.$eval("#mgOut", (e) => e.innerText); chk(/6\.4214/.test(v) && /truncated part/i.test(v) && !/not included ᵈ|nominal ᵇ|NaN|undefined/.test(v), "metric masters: " + v.slice(0, 300));
+  await p.waitForTimeout(100); v = await p.evaluate(() => document.documentElement.scrollWidth); chk(v <= 391, "metric masters are " + v + " px wide");
+
   // JIC -6 comes from another maker family and must say so
   await tab("torque"); await set("tqConn", "jic"); await set("tqSize", "-6"); v = await p.$eval("#tqOut", (e) => e.innerText);
   chk(/18 to 20/.test(v) && /different source/.test(v) && !/null|undefined|NaN/.test(v), "JIC -6: " + v.slice(0, 300));
