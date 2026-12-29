@@ -1,3 +1,41 @@
+# Note for Muse — audit: wrong numbers fixed, group charts added (2026-12-29, v86)
+
+Harsh asked for an intense audit, the gaps found and fixed, then tutorial videos made from the fixed app. Two reference tables and one
+convention were corrected, so please read the first list.
+
+Numbers that were wrong
+- **Hardness.** HRC 64 showed 739 HB (the HRC 65 value; E140 prints 722). HRC 34, 36, 38 were 1 HB low. In the Rockwell B range the
+  Brinell column was ISO 18265 (0.95 × HV) under an E140 heading: HRB 93 gave 190 HB, E140 gives 200. Now every printed row of E140
+  Table 1 (HRC 20–68) and Table 2 (HRB 55–100), two copies each; the ISO figure stands beside it with its own name.
+- **Sigma and PPM, shift on.** A typed Cpk was treated as already drifted: Cpk 2.00 gave 0.001 DPMO and "7.5 sigma". Now 3.4 DPMO and 6.
+- **Capability CSV** rounded every reading and σ to 4 decimals (1.234561 became 1.2346, σ 0.000011 became 0.0000). Spec limits on the
+  snapshot were rounded the same way. Stack-up showed gaps to 3 decimals, useless for ten-thousandths.
+- **Pasted sheets.** "Part no. [tab] reading" charted the part numbers. One row of cells read as one value. 4,5021 read as 4 and 5021.
+
+Verdicts that were green and should not have been
+- Gage R&R: all readings identical, or no repeat error at all; and a gauge that is fine for the tolerance but blind to the process
+  (ndc under 5 or over 30% of study variation) now says so. Small inch values keep their digits (EV showed 0.00000).
+- Capability: skewed readings (Anderson–Darling p < 0.05), a gauge step larger than σ, and jumps in the moving range.
+- Attribute charts with fewer than 20 periods; Data check with fewer than 20 readings; Pareto with no dominant category.
+- GO / NO-GO: a pin that fails GO was called undersize. It is oversize.
+- Hardness showed "Old result" on a result that had just been recalculated. On computers the export buttons covered the report fields.
+
+New
+- **SPC in groups:** averages with a range chart (2–8 per group) or a standard-deviation chart (9–25). One group per row of a pasted
+  sheet, or a typed list and a group size. Moving range chart under the individuals chart. Constants computed, checked against York.
+- Stack-up: allowed gap, a verdict (always fits / fits by statistics / does not fit) and each dimension's share of the variation.
+- AQL: tightened plans, AQL 10, special levels S-1 to S-4, switching rules (MIL-STD-105D page images × AQLSchemes, all plans).
+- Fits: r6 and s6 (H7/r6, H7/s6), two or more tables agree on all 25 size ranges. Limits print with fixed decimals.
+- Data check: spec limits and the normal curve on the histogram. Reports for 7 more tools, each with a subject line (gauge, drawing, lot).
+- Introductions of six tools are now plain descriptions; the sayings are gone.
+- Tests: tests/audit.e2e.js (about 690 checks; expected values from tests/make_audit_fixture.py), also run in Safari's engine.
+  tests/verdict.e2e.js: its "stable" readings had a real change of spread in them and were replaced.
+sw.js -> spc-tools-v86-audit-1.
+Flags for Satureday:
+- Materials Atlas may carry the same hardness rows; not checked in this round.
+- ASTM E140-26 was published in October 2026. Its tables were not seen (GAPS 18).
+- Proposed, not built: capability for skewed data (Box-Cox or percentile method), X-bar charts in the workbench, reduced inspection.
+
 # Note for Muse — SPC Chart: name, bookmark icon and a layout for computers (2026-12-24, v85)
 
 Harsh's asks: a bookmark icon, the heading "SPC Chart", and a better look on a computer. No reference data and no formula changed.

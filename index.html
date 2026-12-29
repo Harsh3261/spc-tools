@@ -1097,7 +1097,7 @@
           <h2>SPC and capability</h2>
           <button class="ghost" id="spcClear">Clear</button>
           </div>
-          <p class="guru">Shewhart: the chart separates common causes from special causes — react to signals, not to noise. Deming: adjusting a stable process only adds variation.</p>
+          <p class="guru">Checks two things about a measured dimension: is the process stable (control chart), and does it fit the tolerance (Cp, Cpk). Enter the readings in the order the parts were made.</p>
 
           <label class="flabel" for="spcName">Characteristic</label>
           <input type="text" id="spcName" placeholder="e.g. Hone bore Ø (in)" autocomplete="off" />
@@ -1110,6 +1110,21 @@
             <button class="ghost" id="spcSheetBtn" type="button">Paste sheet data</button>
           </div>
           <div class="msg hidden" id="spcImportInfo" role="status"></div>
+
+          <div class="row2 pair">
+            <div>
+              <label class="flabel" for="spcMode">Parts taken</label>
+              <select id="spcMode">
+                <option value="ind" selected>One at a time</option>
+                <option value="sub">In groups</option>
+              </select>
+            </div>
+            <div id="spcSubWrap" class="hidden">
+              <label class="flabel" for="spcSub">Parts per group</label>
+              <input type="number" id="spcSub" min="2" max="25" step="1" inputmode="numeric" value="5" />
+            </div>
+          </div>
+          <p class="small" id="spcModeNote" style="margin:6px 0 0"></p>
 
           <div class="row2 pair">
             <div>
@@ -1136,7 +1151,7 @@
 
           <div id="spcResults" class="hidden">
             <div class="headline hidden" id="spcHeadline" role="status"></div>
-            <h3>Individuals (I) chart</h3>
+            <h3 id="spcChartTitle">Individuals (I) chart</h3>
             <div class="spcchart" id="spcChartFrame">
               <div class="zlayer under" id="spcZones" aria-hidden="true"></div>
               <div class="chartbox" id="spcChart"></div>
@@ -1147,8 +1162,11 @@
               <span><i class="swatch" style="background:var(--data)"></i> In control</span>
               <span><i class="swatch" style="background:var(--amber)"></i> Out of control</span>
               <span><i class="swatch" style="background:var(--red)"></i> Out of spec</span>
-              <span>— Centre line x̄</span><span>– – Control limits (x̄ ± 3σ within)</span><span>– – Spec limits</span><span>Bands: zones C / B / A (±1σ / ±2σ / ±3σ)</span><span>◯ Ringed: flagged point</span>
+              <span>— Centre line x̄</span><span>– – Control limits (3σ)</span><span id="spcLegSpec">– – Spec limits</span><span>Bands: 1σ, 2σ and 3σ from the centre</span><span>◯ Ringed: flagged point</span>
             </div>
+            <h3 id="spcChart2Title">Moving range (MR) chart</h3>
+            <div class="chartbox qcchart" id="spcChart2"></div>
+            <p class="small" id="spcChart2Note"></p>
             <div class="flags" id="spcFlags"></div>
 
             <h3>Process statistics</h3>
@@ -1188,8 +1206,8 @@
       <section class="tool" id="tool-check" role="tabpanel" aria-labelledby="tabbtn-check">
         <div class="card">
           <h2>Data check</h2>
-          <p class="guru">Montgomery: check the distribution before you trust the index.</p>
-          <p class="small">Uses the same measurements you entered in <strong>SPC &amp; Capability</strong> — one data entry drives both tools. Spec lines are drawn when LSL/USL are set there.</p>
+          <p class="guru">Shows the shape of your readings and tests whether they look normal. Do this before you quote a Cpk.</p>
+          <p class="small">Uses the readings and limits entered in <strong>SPC and capability</strong>.</p>
           <p class="small">Tip: you can paste a column straight from Excel or Google Sheets, or import a spreadsheet file — CSV or Excel (.xlsx).</p>
           <div class="btnrow imp">
             <button class="ghost" id="checkImportBtn" type="button">Import spreadsheet (CSV or Excel)</button>
@@ -1230,7 +1248,7 @@
       <section class="tool" id="tool-grr" role="tabpanel" aria-labelledby="tabbtn-grr">
         <div class="card">
           <h2>Gage R&amp;R</h2>
-          <p class="guru">AIAG MSA: validate the ruler before you measure the room — a study on a bad gauge grades the gauge, not the process.</p>
+          <p class="guru">Measures how much of the variation you see comes from the gauge and the people using it. Each operator measures the same parts two or three times, in random order, without seeing earlier readings.</p>
 
           <div class="row3">
             <div>
@@ -1303,7 +1321,7 @@
       <section class="tool" id="tool-aql" role="tabpanel" aria-labelledby="tabbtn-aql">
         <div class="card">
           <h2>AQL lookup</h2>
-          <p class="guru">Dodge &amp; Romig built acceptance sampling so a lot can be judged on evidence, not opinion.</p>
+          <p class="guru">Tells you how many pieces to inspect from a lot, and how many defectives you may find before the lot is rejected (ANSI/ASQ Z1.4, single sampling).</p>
           <div class="row3">
             <div>
               <label class="flabel" for="aqlLot">Lot size</label>
@@ -1315,6 +1333,17 @@
                 <option value="I">General I</option>
                 <option value="II" selected>General II</option>
                 <option value="III">General III</option>
+                <option value="S1">Special S-1</option>
+                <option value="S2">Special S-2</option>
+                <option value="S3">Special S-3</option>
+                <option value="S4">Special S-4</option>
+              </select>
+            </div>
+            <div>
+              <label class="flabel" for="aqlType">Inspection</label>
+              <select id="aqlType">
+                <option value="N" selected>Normal</option>
+                <option value="T">Tightened</option>
               </select>
             </div>
             <div>
@@ -1322,7 +1351,7 @@
               <select id="aqlVal">
                 <option>0.065</option><option>0.10</option><option>0.15</option><option>0.25</option>
                 <option>0.40</option><option>0.65</option><option selected>1.0</option><option>1.5</option>
-                <option>2.5</option><option>4.0</option><option>6.5</option>
+                <option>2.5</option><option>4.0</option><option>6.5</option><option>10</option>
               </select>
             </div>
           </div>
@@ -1337,7 +1366,15 @@
             <div id="aqlOC"></div>
             <p class="explain"><strong>What this means:</strong> An AQL plan controls the odds of accepting lots at a stated quality level — accepting a lot does not certify that every part in it is good.</p>
           </div>
-          <p class="cite">Single sampling plans, normal inspection — ANSI/ASQ Z1.4 (Tables I &amp; II-A). Arrow rules are followed to the first real plan, as the standard requires.</p>
+          <details class="lesson"><summary>When to switch between normal and tightened</summary>
+            <ul>
+              <li><b>Start on normal</b> unless the contract says otherwise.</li>
+              <li><b>Go to tightened</b> when 2 out of 5 or fewer lots in a row are rejected on first inspection.</li>
+              <li><b>Back to normal</b> when 5 lots in a row are accepted on tightened inspection.</li>
+            </ul>
+            <p>Lots sent back and resubmitted do not count. Z1.4 also stops inspection when too many lots fail on tightened, and allows reduced inspection for a supplier with a long clean record. This tool does not cover reduced inspection.</p>
+          </details>
+          <p class="cite">Single sampling plans, normal and tightened inspection — ANSI/ASQ Z1.4 Tables I, II-A and II-B, which carry the MIL-STD-105 tables. Arrow rules are followed to the first real plan, as the standard requires. AQL 10, tightened plans, special levels and switching rules checked 2026-12-29 against the MIL-STD-105D page images and the AQLSchemes package.</p>
         </div>
       </section>
 
@@ -1345,7 +1382,7 @@
       <section class="tool" id="tool-pareto" role="tabpanel" aria-labelledby="tabbtn-pareto">
         <div class="card">
           <h2>Pareto</h2>
-          <p class="guru">Juran: separate the vital few from the useful many — fix these first.</p>
+          <p class="guru">Sorts your problems by size and shows which few make up most of the total, so you know where to start.</p>
 
           <h3>Categories &amp; counts</h3>
           <div id="paretoRows"></div>
@@ -1653,13 +1690,7 @@
 
         <div class="card">
           <h2>Steel hardness</h2>
-          <p class="small">Enter a hardness value and choose the scale it's in under <strong>Convert from</strong> — you can start from any scale — and get the approximate equivalents in every other scale, plus an approximate tensile strength for unalloyed and low-alloy steels from ISO 18265 Table A.1 (ASTM E140 itself does not convert hardness to tensile).</p>
-
-          <label class="flabel" for="hardGroup">Material group</label>
-          <select id="hardGroup" class="biginput">
-            <option value="steel" selected>Steel — ASTM E140 (the group this table has always used)</option>
-          </select>
-          <p class="small">Steel group shown — other E140 groups not yet verified.</p>
+          <p class="small">For carbon, alloy and tool steels, not stainless. Enter a value and pick its scale. You get the matching values on the other scales and an approximate tensile strength.</p>
 
           <div class="row2">
             <div>
@@ -1686,7 +1717,7 @@
             <div class="stats" id="hardTiles"></div>
             <div class="flags" id="hardNote"></div>
           </div>
-          <p class="cite">Approximate conversions for steel per ASTM E140 (Table 1 for the HRC range, Table 2 for HRB) — for reference only, not for acceptance decisions. Tensile per ISO 18265 Table A.1 (unalloyed / low-alloy steels, up to 650 HV); Brinell values follow the HBW basis of E140 Table 1 / ISO 18265 (HB ≈ 0.95 HV) — E140 Table 2 prints steel-ball HBS, which is higher in the HRB range.</p>
+          <p class="cite">ASTM E140 Table 1 (Rockwell C range) and Table 2 (Rockwell B range), E140-07 values, checked row by row against a second copy on 2026-12-29. The current edition is E140-26; its tables were not seen. Tensile strength from ISO 18265 Table A.1 (unalloyed and low-alloy steels, up to 613 HV). Straight-line values between printed rows, never outside them.</p>
         </div>
 
       </section>
@@ -1923,7 +1954,7 @@
             <strong>Hole basis</strong> (H hole, choose the shaft letter) is the usual system: holes are made with fixed reamers and gauges, shafts are easy to turn to any size.<br>
             <strong>Inspect it right:</strong> a GO / NO-GO plug or ring at the two limits checks the band; a single measurement checks one point only — on round parts, out-of-roundness can pass a two-point check and still not assemble.</p>
           </details>
-          <p class="cite">Built from ISO 286-1 base tables (standard tolerance grades IT4–IT11 and fundamental deviations d e f g h js k m n p, holes by the ISO 286-1 rules incl. Δ and the M6 250–315 special case). Checked cell-by-cell against a published ISO 286-2 table: 591 of 594 limits agree; the 3 that don't are typos in that table (each band's width disagrees with its own IT grade — f6 120–180, E7 315–400, K6 6–10). Common fits: the ISO preferred hole-basis fits. Reference only — ISO 286-2 governs.</p>
+          <p class="cite">Built from ISO 286-1 base tables (standard tolerance grades IT4–IT11 and fundamental deviations d e f g h js k m n p, and r s for shafts, holes by the ISO 286-1 rules incl. Δ and the M6 250–315 special case). Checked cell-by-cell against a published ISO 286-2 table: 591 of 594 limits agree; the 3 that don't are typos in that table (each band's width disagrees with its own IT grade — f6 120–180, E7 315–400, K6 6–10). Common fits: the ISO preferred hole-basis fits. Reference only — ISO 286-2 governs.</p>
         </div>
       </section>
 
@@ -2542,6 +2573,16 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             <span class="small">Name</span><span class="small">Nominal</span><span class="small">± Tol</span><span class="small">Dir</span><span></span>
           </div>
           <div id="suRows"></div>
+          <div class="row2 pair">
+            <div>
+              <label class="flabel" for="suMin">Smallest gap allowed (optional)</label>
+              <input type="number" id="suMin" step="any" inputmode="decimal" placeholder="e.g. 0.002" />
+            </div>
+            <div>
+              <label class="flabel" for="suMax">Largest gap allowed (optional)</label>
+              <input type="number" id="suMax" step="any" inputmode="decimal" placeholder="e.g. 0.010" />
+            </div>
+          </div>
           <div class="btnrow">
             <button class="ghost" id="suAdd" type="button">+ Add dimension</button>
             <button class="ghost" id="suExample" type="button">Load example (demo)</button>
@@ -2551,9 +2592,12 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           <div class="demobanner hidden" id="suDemoBanner" role="status"><strong>EXAMPLE DATA</strong> — demonstration only, not real measurements.</div>
           <div id="suResults" class="hidden">
             <h3>Assembly gap</h3>
+            <div class="flags" id="suVerdict"></div>
             <div class="stats" id="suTiles"></div>
+            <h3>What drives the variation</h3>
+            <div id="suShare"></div>
             <p class="explain"><strong>Worst-case is a guarantee:</strong> if every part is within its own tolerance, the assembly gap stays inside these limits.</p>
-            <p class="explain"><strong>RSS is a prediction, not a guarantee:</strong> it assumes each process is centred, normal, and independent, with each tolerance equal to ±3σ.</p>
+            <p class="explain"><strong>RSS is a prediction, not a guarantee:</strong> it assumes each process is centred, normal, and independent, with each tolerance equal to ±3σ. For an unequal tolerance such as +0.005 / −0.000, enter the middle of the range as the nominal and half the range as the tolerance.</p>
           </div>
         </div>
 
@@ -2563,7 +2607,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       <section class="tool" id="tool-sigma" role="tabpanel" aria-labelledby="tabbtn-sigma">
         <div class="card">
           <h2>Sigma and PPM</h2>
-          <p class="small">Convert between Cpk, expected defects (PPM) and yield. With the shift <strong>off</strong>, the process is treated as centred and PPM counts both spec tails. With the shift <strong>on</strong>, the Motorola 1.5σ-shift convention applies and the result is quoted as DPMO (one tail) — the convention behind "6 sigma = 3.4 DPMO".</p>
+          <p class="small">Convert between Cpk, expected defects (PPM) and yield. With the shift <strong>off</strong>, the process is treated as centred and PPM counts both spec tails. With the shift <strong>on</strong>, the Motorola convention applies: the Cpk is today's value with the process centred, the average is assumed to drift 1.5σ later, and defects are counted on that side as DPMO. That is the convention behind "6 sigma = 3.4 DPMO".</p>
           <div class="row3">
             <div>
               <label class="flabel" for="sigFrom">Convert from</label>
@@ -2974,7 +3018,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       <section class="tool" id="tool-short" role="tabpanel" aria-labelledby="tabbtn-short">
         <div class="card">
           <h2>Short-run</h2>
-          <p class="guru">When part numbers change every few hours, study the machine and the feature, not the part number.</p>
+          <p class="guru">For small batches where the part number changes often. Approve a setup from the first parts, chart different parts together, or check whether a machine can hold a tolerance.</p>
           <div class="seg" role="group" aria-label="Short-run view">
             <button type="button" id="srModeSetup" aria-pressed="true">Setup approval</button>
             <button type="button" id="srModeChart" aria-pressed="false">Mixed-part chart</button>
@@ -3070,10 +3114,20 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           <details class="lesson"><summary>The signals the SPC tool flags</summary>
             <ul>
               <li><b>Beyond a control limit:</b> one point outside UCL/LCL.</li>
+              <li><b>Spread:</b> a point above the limit on the second chart (moving range, range or standard deviation). The variation itself changed.</li>
               <li><b>Run of 8:</b> eight points in a row on one side of the centre line (the average has shifted).</li>
               <li><b>Trend of 6:</b> six points in a row steadily rising or falling (tool wear, temperature, drift).</li>
             </ul>
             <p class="todo"><b>Do next:</b> find and remove the special cause (tool change, new lot, new operator, setup) before you quote a Cpk. Capability from an unstable process does not predict tomorrow's parts.</p>
+          </details>
+
+          <details class="lesson"><summary>One part at a time, or groups?</summary>
+            <ul>
+              <li><b>One at a time (I-MR):</b> slow or expensive parts, one reading per part, or one reading per heat or batch.</li>
+              <li><b>In groups (averages and range):</b> fast processes where you can take, say, 5 parts in a row every hour. The parts in a group are made under the same conditions, so the range shows the natural spread and the averages show drift between groups.</li>
+            </ul>
+            <p>Never draw spec limits on a chart of averages. Averages vary less than single parts, so a group can average well inside the tolerance while one of its parts is out.</p>
+            <p class="todo"><b>Do next:</b> read the range chart first. If the spread is not steady, the limits on the averages chart mean nothing yet.</p>
           </details>
 
           <details class="lesson"><summary>Reading Cp, Cpk, Pp and Ppk</summary>
@@ -3108,7 +3162,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           <details class="lesson"><summary>AQL sampling: what acceptance does and doesn't mean</summary>
             <p>AQL is the worst process average that is still acceptable <em>over many lots</em>. It is not a promise about any one lot: a lot that passes can still contain defectives.</p>
             <p>Look up the code letter from lot size and inspection level (General II is the normal default), then the sample size n and the accept (Ac) and reject (Re) numbers. Accept the lot if defectives found ≤ Ac; reject if ≥ Re.</p>
-            <p>This app shows <b>normal</b> inspection. Z1.4 also has tightened and reduced inspection with switching rules; apply them if your contract uses them.</p>
+            <p>Start on <b>normal</b> inspection. Switch to <b>tightened</b> when 2 out of 5 or fewer lots in a row are rejected, and back when 5 in a row are accepted. Reduced inspection is not in this app.</p>
           </details>
 
           <details class="lesson"><summary>Pareto, True Position and Stack-Up in one line each</summary>
@@ -3174,28 +3228,84 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
       function showMsg(el, text, ok){ el.textContent = text; el.classList.remove("hidden"); el.classList.toggle("ok", !!ok); }
       function hideMsg(el){ el.classList.add("hidden"); }
+      /* 2026-12-29: one cell or token to a number. "1,250.5" is read as 1250.5. */
+      function cellNum(t, commaDec){
+        t = String(t === undefined || t === null ? "" : t).trim(); if(t === "") return NaN;
+        if(commaDec && /^-?\d+,\d+$/.test(t)) return Number(t.replace(",", "."));
+        if(/^-?\d{1,3}(,\d{3})+\.\d+$/.test(t)) return Number(t.replace(/,/g, ""));
+        return Number(t);
+      }
+      /* "4,5021 4,5030": every value has one comma inside it, no point is used anywhere, and either the whole part is
+         the same throughout or three or more digits follow. Then the comma is the decimal mark. */
+      function commaIsDecimal(tokens){
+        if(tokens.length < 2 || !tokens.every(function(t){ return /^-?\d+,\d+$/.test(t); })) return false;
+        var w = tokens[0].split(",")[0];
+        return tokens.every(function(t){ return t.split(",")[0] === w; }) || tokens.some(function(t){ return t.split(",")[1].length >= 3; });
+      }
       function parseNumbers(text){
-        var tokens = String(text||"").split(/[\s,;]+/).filter(function(t){ return t.length>0; });
+        var s = String(text||""), chunks = s.split(/[\s;]+/).map(function(t){ return t.replace(/^,+|,+$/g, ""); }).filter(Boolean);
+        if(commaIsDecimal(chunks)) return { vals: chunks.map(function(t){ return cellNum(t, true); }), junk:0, note:"Commas were read as decimal points: " + chunks[0] + " is " + chunks[0].replace(",", ".") + "." };
         var vals = [], junk = 0;
-        tokens.forEach(function(t){ var v = Number(t); if(isFinite(v)) vals.push(v); else junk++; });
+        s.split(/[\s,;]+/).filter(Boolean).forEach(function(t){ var v = Number(t); if(isFinite(v)) vals.push(v); else junk++; });
         return { vals: vals, junk: junk };
       }
-      /* Measurements parser for the SPC / Data Check data box. Spreadsheet
-         pastes arrive tab-separated (one row per line, several columns), so
-         when tabs are present take the FIRST numeric token on each line and
-         silently skip header words and text tokens. Plain typed/pasted lists
-         (spaces, commas, lines — no tabs) keep the original all-tokens rule. */
+      /* Measurements box (SPC, Data check). A paste from a spreadsheet has tabs, and is read as a grid:
+         - one row of numbers: all of them, left to right;
+         - a counter, date or part-number column beside the readings is left out;
+         - one column of readings: that column;
+         - several columns of readings with similar values: every row is one group (groups, size) — X-bar chart;
+         - columns that are clearly different measurements: only the first, and the note says so.
+         Before 2026-12-29 the first number of every line was taken, so "1 <tab> 4.5021" charted the part numbers. */
       function parseMeasurements(text){
         var s = String(text||"");
         if(s.indexOf("\t") === -1) return parseNumbers(s);
-        var vals = [];
-        s.split(/\r?\n/).forEach(function(line){
-          if(!line.trim()) return;
-          var tokens = line.split(/[\s,;]+/).filter(function(t){ return t.length>0; });
-          for(var i=0;i<tokens.length;i++){ var v = Number(tokens[i]); if(isFinite(v)){ vals.push(v); break; } }
-        });
-        return { vals: vals, junk: 0 };
+        var rows = s.split(/\r?\n/).filter(function(l){ return l.trim() !== ""; }).map(function(l){ return l.split("\t").map(function(c){ return c.trim(); }); });
+        var cells = []; rows.forEach(function(r){ r.forEach(function(c){ if(/\d/.test(c)) cells.push(c); }); });
+        var cd = !/\d\.\d/.test(s) && commaIsDecimal(cells.filter(function(c){ return c.indexOf(",") >= 0; }));
+        var W = Math.max.apply(null, rows.map(function(r){ return r.length; })), notes = [];
+        if(cd) notes.push("Commas were read as decimal points.");
+        var data = rows.filter(function(r){ return r.some(function(c){ return isFinite(cellNum(c, cd)); }); });
+        if(!data.length) return { vals:[], junk:cells.length };
+        var head = rows[0] !== data[0] ? rows[0] : null;
+        if(data.length === 1){
+          var one = data[0].map(function(c){ return cellNum(c, cd); }).filter(isFinite);
+          notes.push("Read " + one.length + " numbers across the row."); return { vals:one, junk:0, note:notes.join(" ") };
+        }
+        var cols = [];
+        for(var c = 0; c < W; c++){
+          var raw = data.map(function(r){ return r[c] === undefined ? "" : r[c]; }), v = raw.map(function(t){ return cellNum(t, cd); });
+          var nn = v.filter(isFinite).length, filled = raw.filter(Boolean).length;
+          if(nn && nn >= filled / 2) cols.push({ c:c, v:v, n:nn, name:(head && head[c]) || "column " + colLetter(c) });
+        }
+        function counter(k){
+          if(k.n < 2) return false;
+          for(var i = 1; i < k.v.length; i++) if(k.v[i] !== k.v[i-1] + 1) return false;
+          return Math.round(k.v[0]) === k.v[0];
+        }
+        var LABEL = /^\s*(#|(no|nr|part|parts|piece|pc|sample|serial|s\/?n|id|item|date|time|hour|shift|group|subgroup|lot|batch|op|operator|machine|job|order)\b)/i;
+        var keep = cols.filter(function(k){ return !(counter(k) || (head && head[k.c] && LABEL.test(head[k.c]))); }), left = cols.filter(function(k){ return keep.indexOf(k) < 0; });
+        if(!keep.length){ keep = cols; left = []; }
+        if(left.length) notes.push("Left out " + left.map(function(k){ return k.name; }).join(", ") + (left.length > 1 ? " (labels" : " (a label") + " or count, not readings).");
+        if(keep.length > 1){
+          /* same measurement? the columns' medians must sit close together compared with the spread inside them */
+          var med = keep.map(function(k){ var a = k.v.filter(isFinite).sort(function(a, b){ return a - b; }); return a[Math.floor(a.length / 2)]; });
+          var rng = Math.max.apply(null, keep.map(function(k){ var a = k.v.filter(isFinite); return Math.max.apply(null, a) - Math.min.apply(null, a); }));
+          if(Math.max.apply(null, med) - Math.min.apply(null, med) > 5 * rng){
+            notes.push("The columns look like different measurements, so only " + keep[0].name + " was read. Paste one characteristic at a time.");
+            keep = [keep[0]];
+          }
+        }
+        if(keep.length === 1){
+          var col = keep[0].v.filter(isFinite); if(W > 1) notes.unshift("Read " + col.length + " readings from " + keep[0].name + ".");
+          return { vals:col, junk:0, note:notes.join(" ") };
+        }
+        var groups = [], short = 0;
+        data.forEach(function(r, i){ var g = keep.map(function(k){ return k.v[i]; }); if(g.every(isFinite)) groups.push(g); else if(g.some(isFinite)) short++; });
+        if(short) notes.push(short + " row" + (short > 1 ? "s" : "") + " with a missing reading left out.");
+        notes.unshift("Read " + groups.length + " groups of " + keep.length + ", one group per row.");
+        return { vals:Array.prototype.concat.apply([], groups), groups:groups, size:keep.length, junk:0, note:notes.join(" ") };
       }
+
       /* ---------- delimited-text parsing — pure helpers, no DOM (used by the sheet-input module) ---------- */
       function parseDelimitedRows(text, delim){
         var rows = [], row = [], cur = "", inQ = false, s = String(text||"");
@@ -3520,7 +3630,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       /* wide screens: the answer sits beside the inputs. The parts before and after it are wrapped once; phones and print ignore the wrappers */
       document.querySelectorAll("section.tool > .card").forEach(function(card){
         var K = Array.prototype.slice.call(card.children), at = -1; K.forEach(function(k, i){ if(at < 0 && k.tagName === "DIV" && /Out$/.test(k.id)) at = i; });
-        if(/^tool-(spc|attr|check|pareto|aql|tp|sigma)$/.test(card.parentNode.id)){ /* tools with a button: messages and results go together */
+        if(/^tool-(spc|attr|check|pareto|aql|tp|sigma|stack)$/.test(card.parentNode.id)){ /* tools with a button: messages and results go together */
           var lo = -1, hi = -1; K.forEach(function(k, i){ if(lo < 0 && /(Msg|DemoBanner)$/.test(k.id)) lo = i; if(/(Results|AiWrap)$/.test(k.id)) hi = i; });
           if(lo > 1 && hi > lo){ var O = document.createElement("div"); O.className = "dkR"; card.insertBefore(O, K[lo]); K.slice(lo, hi + 1).forEach(function(k){ O.appendChild(k); }); K.splice(lo, hi - lo + 1, O); at = lo; }
         }
@@ -3600,29 +3710,20 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           usl: uslRaw==="" ? null : Number(uslRaw)
         };
       }
-      function computeSPC(vals, lsl, usl){
-        var n = vals.length, xbar = mean(vals), sdO = sampleSD(vals);
-        var mrSum = 0; for(var i=1;i<n;i++) mrSum += Math.abs(vals[i]-vals[i-1]);
-        var mrBar = n>1 ? mrSum/(n-1) : 0;
-        var sdW = mrBar/1.128;
-        var ucl = xbar + 3*sdW, lcl = xbar - 3*sdW;
-        var outSpec = [], outCtrl = [];
-        vals.forEach(function(v, idx){
-          var oos = (lsl!==null && v<lsl) || (usl!==null && v>usl);
-          if(oos) outSpec.push(idx+1);
-          else if(v>ucl || v<lcl) outCtrl.push(idx+1);
-        });
-        /* run of 8+ on one side of centre line */
+      /* runs of 8+ on one side of the centre line, and 6+ steadily rising or falling (Western Electric / Nelson rule 3) */
+      function spcRuns(vals, centre){
         var runs = [], side = 0, len = 0, start = 0;
         vals.forEach(function(v, idx){
-          var s = v>xbar ? 1 : (v<xbar ? -1 : 0);
+          var s = v>centre ? 1 : (v<centre ? -1 : 0);
           if(s!==0 && s===side){ len++; }
           else if(s!==0){ side=s; len=1; start=idx; }
           else { side=0; len=0; }
           if(len===8) runs.push({from:start+1, to:idx+1, side: side>0?"above":"below"});
           else if(len>8 && runs.length && runs[runs.length-1].to===idx) runs[runs.length-1].to = idx+1;
         });
-        /* trend of 6+ steadily rising or falling (Western Electric / Nelson Rule 3) */
+        return runs;
+      }
+      function spcTrends(vals){
         var trends = [], tDir = 0, tLen = 1, tStart = 0;
         for(var ti=1; ti<vals.length; ti++){
           var step = vals[ti]>vals[ti-1] ? 1 : (vals[ti]<vals[ti-1] ? -1 : 0);
@@ -3632,29 +3733,64 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           if(tLen===6) trends.push({from:tStart+1, to:ti+1, dir: tDir>0?"rising":"falling"});
           else if(tLen>6 && trends.length && trends[trends.length-1].to===ti) trends[trends.length-1].to = ti+1;
         }
-        var cap = null;
-        if(lsl!==null || usl!==null){
-          function idx1(sd){
-            if(sd<=0) return null;
-            var cpu = usl!==null ? (usl-xbar)/(3*sd) : null;
-            var cpl = lsl!==null ? (xbar-lsl)/(3*sd) : null;
-            var cp = (usl!==null && lsl!==null) ? (usl-lsl)/(6*sd) : null;
-            var cpk = cpu===null ? cpl : (cpl===null ? cpu : Math.min(cpu,cpl));
-            return { cp:cp, cpk:cpk };
-          }
-          var w = idx1(sdW), o = idx1(sdO);
-          var ppm = null;
-          if(sdO>0){
-            var p = 0;
-            if(lsl!==null) p += normCdf((lsl-xbar)/sdO);
-            if(usl!==null) p += normSf((usl-xbar)/sdO);
-            ppm = p*1e6;
-          }
-          cap = { cp:w?w.cp:null, cpk:w?w.cpk:null, pp:o?o.cp:null, ppk:o?o.cpk:null, ppm:ppm, oosCount: outSpec.length };
-        }
-        return { n:n, xbar:xbar, sdW:sdW, sdO:sdO, mrBar:mrBar, ucl:ucl, lcl:lcl,
-                 outSpec:outSpec, outCtrl:outCtrl, runs:runs, trends:trends, cap:cap };
+        return trends;
       }
+      /* Cp, Cpk (σ within), Pp, Ppk and expected PPM (σ overall) */
+      function spcCap(xbar, sdW, sdO, lsl, usl, oosCount){
+        if(lsl===null && usl===null) return null;
+        function idx1(sd){
+          if(sd<=0) return null;
+          var cpu = usl!==null ? (usl-xbar)/(3*sd) : null;
+          var cpl = lsl!==null ? (xbar-lsl)/(3*sd) : null;
+          var cp = (usl!==null && lsl!==null) ? (usl-lsl)/(6*sd) : null;
+          var cpk = cpu===null ? cpl : (cpl===null ? cpu : Math.min(cpu,cpl));
+          return { cp:cp, cpk:cpk };
+        }
+        var w = idx1(sdW), o = idx1(sdO), ppm = null;
+        if(sdO>0){
+          var p = 0;
+          if(lsl!==null) p += normCdf((lsl-xbar)/sdO);
+          if(usl!==null) p += normSf((usl-xbar)/sdO);
+          ppm = p*1e6;
+        }
+        return { cp:w?w.cp:null, cpk:w?w.cpk:null, pp:o?o.cp:null, ppk:o?o.cpk:null, ppm:ppm, oosCount:oosCount };
+      }
+      function spcOut(vals, lsl, usl){ var a = []; vals.forEach(function(v, i){ if((lsl!==null && v<lsl) || (usl!==null && v>usl)) a.push(i+1); }); return a; }
+      /* one reading per part: individuals and moving range (d2 = 1.128 and D4 = 3.267 for ranges of two) */
+      function computeSPC(vals, lsl, usl){
+        var n = vals.length, xbar = mean(vals), sdO = sampleSD(vals), mr = [];
+        for(var i=1;i<n;i++) mr.push(Math.abs(vals[i]-vals[i-1]));
+        var mrBar = mr.length ? mean(mr) : 0, sdW = mrBar/1.128;
+        var ucl = xbar + 3*sdW, lcl = xbar - 3*sdW, mrUcl = 3.267*mrBar;
+        var outSpec = spcOut(vals, lsl, usl), outCtrl = [], both = [], mrOut = [];
+        vals.forEach(function(v, idx){ if(v>ucl || v<lcl){ if(outSpec.indexOf(idx+1) >= 0) both.push(idx+1); else outCtrl.push(idx+1); } });
+        mr.forEach(function(m, k){ if(m > mrUcl) mrOut.push(k+2); }); /* the later part of the pair */
+        return { n:n, xbar:xbar, sdW:sdW, sdO:sdO, mrBar:mrBar, ucl:ucl, lcl:lcl, sdZ:sdW, mr:mr, mrUcl:mrUcl, mrOut:mrOut, both:both,
+                 outSpec:outSpec, outCtrl:outCtrl, runs:spcRuns(vals, xbar), trends:spcTrends(vals), cap:spcCap(xbar, sdW, sdO, lsl, usl, outSpec.length) };
+      }
+      /* BEGIN DATA SPC_K: control-chart constants [d2, d3, c4] for groups of 2 to 10 (larger groups use c4 from its formula, spcC4).
+         Provenance: computed from their definitions (distribution of the range and of s for a normal sample) and checked
+         against the University of York table "Control chart factors" (A2, A3, B3, B4, D3, D4, every n) and the SixSigma
+         R package table; verified 2026-12-29 (tests/spcsub.test.js). */
+      var SPC_K = { 2:[1.12838,0.85250,0.79788], 3:[1.69257,0.88837,0.88623], 4:[2.05875,0.87981,0.92132], 5:[2.32593,0.86408,0.93999], 6:[2.53441,0.84804,0.95153],
+        7:[2.70436,0.83321,0.95937], 8:[2.84720,0.81983,0.96503], 9:[2.97003,0.80783,0.96931], 10:[3.07751,0.79705,0.97266] };
+      /* END DATA SPC_K */
+      /* groups of 2 to 25 parts: averages with a range chart (up to 8 per group) or a standard-deviation chart (9 or more, AIAG SPC).
+         σ within = R-bar / d2 or s-bar / c4. Out-of-spec is judged on the single readings, never on the averages. */
+      function computeSub(groups, lsl, usl){
+        var k = groups.length, m = groups[0].length, useR = m <= 8, all = Array.prototype.concat.apply([], groups);
+        var means = groups.map(mean), disp = groups.map(function(g){ return useR ? Math.max.apply(null, g) - Math.min.apply(null, g) : sampleSD(g); });
+        var xbar = mean(means), db = mean(disp), c4 = spcC4(m), d = SPC_K[m], f = useR ? 3*d[1]/d[0] : 3*Math.sqrt(1 - c4*c4)/c4;
+        var sdW = useR ? db/d[0] : db/c4, sx = sdW/Math.sqrt(m), sdO = sampleSD(all);
+        var ucl = xbar + 3*sx, lcl = xbar - 3*sx, dUcl = db*(1 + f), dLcl = Math.max(0, db*(1 - f));
+        var outCtrl = [], dOut = [], outSpec = spcOut(all, lsl, usl);
+        means.forEach(function(v, i){ if(v>ucl || v<lcl) outCtrl.push(i+1); });
+        disp.forEach(function(v, i){ if(v>dUcl || (dLcl>0 && v<dLcl)) dOut.push(i+1); });
+        return { n:all.length, xbar:xbar, sdW:sdW, sdO:sdO, ucl:ucl, lcl:lcl, sdZ:sx, both:[], mrOut:[], outSpec:outSpec, outCtrl:outCtrl,
+                 runs:spcRuns(means, xbar), trends:spcTrends(means), cap:spcCap(xbar, sdW, sdO, lsl, usl, outSpec.length),
+                 sub:{ k:k, m:m, useR:useR, means:means, disp:disp, bar:db, ucl:dUcl, lcl:dLcl, out:dOut, nu:(useR ? 0.9 : 0.97)*k*(m-1) } };
+      }
+      function spcC4(m){ return Math.sqrt(2/(m-1)) * Math.exp(lgamma(m/2) - lgamma((m-1)/2)); }
       /* v19: the chart's scale, unchanged, lifted into one function so the
          v19 zone / ring layers use exactly the same geometry. */
       function spcChartFrame(vals, st, lsl, usl){
@@ -3676,11 +3812,12 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           g += '<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="'+color+'" stroke-width="1.4" '+(dash?'stroke-dasharray="6 4"':'')+'/>';
           g += '<text x="'+(padL-5)+'" y="'+(y+3.5)+'" fill="'+color+'" font-size="'+chFS()+'" font-family="monospace" text-anchor="end">'+label+'</text>';
         }
-        hline(st.ucl, "#b97d0f", true, fmt(st.ucl));
-        hline(st.xbar, "#0b7f95", false, fmt(st.xbar));
-        hline(st.lcl, "#b97d0f", true, fmt(st.lcl));
-        if(usl!==null) hline(usl, "#c93a3a", true, fmt(usl));
-        if(lsl!==null) hline(lsl, "#c93a3a", true, fmt(lsl));
+        var cd = Math.max(4, Math.min(6, st.dp || 4)), unit = st.sub ? "Group " : "Part ";
+        hline(st.ucl, "#b97d0f", true, fmt(st.ucl, cd));
+        hline(st.xbar, "#0b7f95", false, fmt(st.xbar, cd));
+        hline(st.lcl, "#b97d0f", true, fmt(st.lcl, cd));
+        if(usl!==null) hline(usl, "#c93a3a", true, fmt(usl, cd));
+        if(lsl!==null) hline(lsl, "#c93a3a", true, fmt(lsl, cd));
         var pts = "";
         for(var i=1;i<vals.length;i++)
           pts += '<line x1="'+X(i-1)+'" y1="'+Y(vals[i-1])+'" x2="'+X(i)+'" y2="'+Y(vals[i])+'" stroke="#7aa3bd" stroke-width="1.2"/>';
@@ -3689,13 +3826,13 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           var ooc = !oos && (v>st.ucl || v<st.lcl);
           var c = oos ? "#c93a3a" : (ooc ? "#b97d0f" : "#0b7f95");
           pts += '<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(oos||ooc?5:3.6)+'" fill="'+c+'" stroke="#ffffff" stroke-width="1"/>';
-          pts += '<circle class="hit" tabindex="0" data-i="'+(i+1)+'" data-v="'+v+'" data-s="'+(oos?"out of spec":(ooc?"beyond a control limit":"within control limits"))+'" cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(chN()?13:9)+'" fill="transparent"><title>Point '+(i+1)+': '+v+'</title></circle>';
+          pts += '<circle class="hit" tabindex="0" data-i="'+(i+1)+'" data-v="'+(st.sub ? "average "+fmt(v, cd) : v)+'" data-u="'+unit.trim()+'" data-s="'+(oos?"out of spec":(ooc?"beyond a control limit":"within control limits"))+'" cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(chN()?13:9)+'" fill="transparent"><title>'+unit+(i+1)+': '+(st.sub ? fmt(v, cd) : v)+'</title></circle>';
         });
         g += pts;
-        g += '<text x="'+padL+'" y="'+(H-8)+'" fill="#6b8699" font-size="'+chFS()+'">Part 1</text>';
-        g += '<text x="'+(W-padR)+'" y="'+(H-8)+'" fill="#6b8699" font-size="'+chFS()+'" text-anchor="end">Part '+vals.length+'</text>';
+        g += '<text x="'+padL+'" y="'+(H-8)+'" fill="#6b8699" font-size="'+chFS()+'">'+unit+'1</text>';
+        g += '<text x="'+(W-padR)+'" y="'+(H-8)+'" fill="#6b8699" font-size="'+chFS()+'" text-anchor="end">'+unit+vals.length+'</text>';
         if(demoFlags.data) g += demoMarkSVG(W, H);
-        return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Individuals control chart">'+g+'</svg>';
+        return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(st.sub ? "Averages control chart" : "Individuals control chart")+'">'+g+'</svg>';
       }
       /* Stage 2 (B2): zero variation. With identical readings sd = 0, so the
          control limits collapse and Cp/Cpk/Pp/Ppk divide by zero — they are
@@ -3708,7 +3845,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       }
       function clearSpcResults(){
         $("spcResults").classList.add("hidden");
-        ["spcChart","spcFlags","spcStats","spcCap","spcSnapshot"].forEach(function(id){ $(id).innerHTML = ""; });
+        ["spcChart","spcChart2","spcFlags","spcStats","spcCap","spcSnapshot"].forEach(function(id){ $(id).innerHTML = ""; });
         $("spcCapWrap").classList.add("hidden");
         $("spcMeaning").classList.add("hidden"); $("spcMeaning").innerHTML = "";
         $("spcAiText").value = ""; hideMsg($("spcAiMsg"));
@@ -3716,54 +3853,95 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         spcV19Clear();
       }
       function capClass(v){ if(v===null||v===undefined) return ""; return v>=1.33 ? "good" : (v>=1.0 ? "warn" : "bad"); }
+      function spcModeSync(){
+        var sub = $("spcMode").value === "sub";
+        $("spcSubWrap").classList.toggle("hidden", !sub);
+        $("spcModeNote").textContent = sub ? "For example 5 parts every hour. Paste one group per row from a sheet, or type the readings in order and set the group size." : "One reading per part, in the order they were made.";
+      }
+      var spcAutoSub = false; /* groups were found in a pasted sheet, not chosen by the person: the next plain list goes back to single parts */
+      $("spcMode").addEventListener("change", function(){ spcAutoSub = false; holdScroll(spcModeSync); });
+      /* "part 3" / "parts 3, 7" */
+      function spcList(word, a){ return word + (a.length>1 ? "s " : " ") + a.join(", "); }
       function analyseSPC(){
         var parsed = parseMeasurements($("spcData").value);
-        var vals = parsed.vals, msgEl = $("spcMsg");
-        if(vals.length < 2){
-          $("spcResults").classList.add("hidden"); spcState = null; syncAiButtons();
-          showMsg(msgEl, "Enter at least 2 measurements to analyse." + (parsed.junk ? " ("+parsed.junk+" non-numeric item"+(parsed.junk>1?"s":"")+" ignored.)" : ""));
-          return;
-        }
+        var vals = parsed.vals, msgEl = $("spcMsg"), notes = [];
+        function stop(text){ $("spcResults").classList.add("hidden"); spcState = null; syncAiButtons(); showMsg(msgEl, text); }
+        if(vals.length < 2){ stop("Enter at least 2 measurements to analyse." + (parsed.junk ? " ("+parsed.junk+" non-numeric item"+(parsed.junk>1?"s":"")+" ignored.)" : "")); return; }
         var sp = getSpecs();
         if(sp.lsl!==null && !isFinite(sp.lsl)) sp.lsl = null;
         if(sp.usl!==null && !isFinite(sp.usl)) sp.usl = null;
-        if(sp.lsl!==null && sp.usl!==null && sp.usl<=sp.lsl){
-          $("spcResults").classList.add("hidden"); spcState = null; syncAiButtons();
-          showMsg(msgEl, "USL must be greater than LSL — check the spec limits.");
-          return;
+        if(sp.lsl!==null && sp.usl!==null && sp.usl<=sp.lsl){ stop("USL must be greater than LSL — check the spec limits."); return; }
+        if(noVariation(vals)){ clearSpcResults(); showMsg(msgEl, NO_VARIATION_MSG); return; }
+        if(parsed.note) notes.push(parsed.note);
+        if(parsed.junk) notes.push(parsed.junk+" non-numeric item"+(parsed.junk>1?"s were":" was")+" ignored.");
+        /* groups: from the rows of a sheet, or by counting off the typed readings */
+        var groups = null;
+        if(parsed.groups && parsed.groups.length >= 2 && parsed.size <= 25){
+          if($("spcMode").value !== "sub"){ $("spcMode").value = "sub"; spcAutoSub = true; spcModeSync(); notes.push("If the columns are not groups, paste one column."); }
+          groups = parsed.groups; $("spcSub").value = parsed.size;
+        } else if(spcAutoSub && $("spcMode").value === "sub"){
+          spcAutoSub = false; $("spcMode").value = "ind"; $("spcSub").value = 5; spcModeSync();
+        } else if($("spcMode").value === "sub"){
+          var m = parseInt($("spcSub").value, 10);
+          if(!(m >= 2 && m <= 25)){ stop("Parts per group must be a whole number from 2 to 25."); return; }
+          if(vals.length < 2*m){ stop("Two full groups are needed at least: "+2*m+" readings for groups of "+m+". There are "+vals.length+"."); return; }
+          groups = []; for(var gi=0; gi+m<=vals.length; gi+=m) groups.push(vals.slice(gi, gi+m));
+          var over = vals.length % m;
+          if(over){ notes.push("The last "+over+" reading"+(over>1?"s do":" does")+" not fill a group of "+m+" and "+(over>1?"were":"was")+" left out."); vals = vals.slice(0, vals.length-over); }
         }
-        if(noVariation(vals)){
-          clearSpcResults();
-          showMsg(msgEl, NO_VARIATION_MSG);
-          return;
-        }
-        var st = computeSPC(vals, sp.lsl, sp.usl);
-        var dpS = statDp($("spcData").value);
-        var name = $("spcName").value.trim();
-        spcState = { name:name, vals:vals, lsl:sp.lsl, usl:sp.usl, st:st };
-        if(parsed.junk) showMsg(msgEl, "Note: "+parsed.junk+" non-numeric item"+(parsed.junk>1?"s were":" was")+" ignored.", true);
-        else hideMsg(msgEl);
-        $("spcChart").innerHTML = spcChartSVG(vals, st, sp.lsl, sp.usl);
+        var st = groups ? computeSub(groups, sp.lsl, sp.usl) : computeSPC(vals, sp.lsl, sp.usl), S = st.sub;
+        if(!(st.sdW > 0)){ clearSpcResults(); showMsg(msgEl, "Every group has identical readings inside it, so there is no spread to build limits from. Check that each row is one group."); return; }
+        var dpS = statDp($("spcData").value), word = S ? "group" : "part";
+        st.dp = dpS;
+        var name = $("spcName").value.trim(), plot = S ? S.means : vals;
+        spcState = { name:name, vals:vals, groups:groups, plot:plot, lsl:sp.lsl, usl:sp.usl, st:st };
+        if(notes.length) showMsg(msgEl, notes.join(" "), true); else hideMsg(msgEl);
+        /* specification limits belong to single parts, so they are not drawn on a chart of averages */
+        $("spcChart").innerHTML = spcChartSVG(plot, st, S ? null : sp.lsl, S ? null : sp.usl);
+        $("spcLegSpec").classList.toggle("hidden", !!S);
+        $("spcChartTitle").textContent = S ? "Averages (X̄) chart" : "Individuals (I) chart";
+        var d2 = S ? { y:S.disp, ucl:S.ucl, lcl:S.lcl, bar:S.bar, out:S.out } : { y:st.mr, ucl:st.mrUcl, lcl:0, bar:st.mrBar, out:st.mrOut.map(function(p){ return p-1; }) };
+        $("spcChart2Title").textContent = S ? (S.useR ? "Range (R) chart" : "Standard deviation (s) chart") : "Moving range (MR) chart";
+        $("spcChart2").innerHTML = qcChartSVG({ y:d2.y, ucl:d2.y.map(function(){ return d2.ucl; }), lcl:d2.y.map(function(){ return d2.lcl; }), hasLcl:d2.y.map(function(){ return d2.lcl > 0; }), centre:d2.bar, floor0:true,
+          sig:d2.y.map(function(v, i){ return d2.out.indexOf(i+1) >= 0; }), labels:d2.y.map(function(v, i){ return S ? "Group "+(i+1) : (i+1)+" to "+(i+2); }), aria:$("spcChart2Title").textContent });
+        $("spcChart2Note").textContent = S ? (S.useR ? "Largest minus smallest reading in each group. This chart shows whether the spread itself is steady." : "Standard deviation inside each group. This chart shows whether the spread itself is steady.")
+          : "The change from each part to the next. This chart shows whether the spread itself is steady.";
+        /* spread signals: a jump beside a point that is already flagged is the same event, so it is not reported twice */
+        var flagged = st.outCtrl.concat(st.both), spread = S ? S.out : st.mrOut.filter(function(p){ return flagged.indexOf(p) < 0 && flagged.indexOf(p-1) < 0; });
+        var ad = vals.length >= 8 ? andersonDarling(vals) : null, notNormal = !!(ad && ad.p < 0.05);
+        /* smallest step between readings: when it is larger than σ within, the gauge is too coarse for a control chart */
+        var srt = vals.slice().sort(function(a,b){ return a-b; }), res = Infinity;
+        for(var q=1;q<srt.length;q++){ var stp = srt[q]-srt[q-1]; if(stp > 1e-9*Math.max(1, Math.abs(srt[q])) && stp < res) res = stp; }
+        var coarse = isFinite(res) && res > st.sdW*1.0001;
+        var signals = st.outCtrl.length || st.both.length || st.runs.length || st.trends.length || spread.length;
+        var cnt = S ? S.k : st.n, few = cnt < (S ? 20 : 25), needTxt = S ? "20 groups" : "25";
         var flags = "";
-        if(st.outSpec.length) flags += '<div class="flag red"><strong>Out of spec:</strong> part'+(st.outSpec.length>1?"s ":" ")+st.outSpec.join(", ")+' — beyond a specification limit. Contain and disposition these parts.</div>';
-        if(st.outCtrl.length) flags += '<div class="flag amber"><strong>Out of control:</strong> part'+(st.outCtrl.length>1?"s ":" ")+st.outCtrl.join(", ")+' beyond the 3σ control limits (in spec, but a special cause is likely). Investigate before adjusting.</div>';
-        st.runs.forEach(function(r){ flags += '<div class="flag amber"><strong>Run signal:</strong> parts '+r.from+"–"+r.to+" sit on the "+r.side+" side of the centre line (8+ in a row) — the process mean may have shifted.</div>"; });
-        st.trends.forEach(function(t){ flags += '<div class="flag amber"><strong>Trend signal:</strong> parts '+t.from+"–"+t.to+" "+(t.dir==="rising"?"rise":"fall")+" steadily (6+ in a row) — the process may be drifting. Investigate before adjusting.</div>"; });
-        if(!flags) flags = '<div class="flag green"><strong>No signals.</strong> No points beyond the control or spec limits and no runs of 8 and no trends of 6 — '+(st.n<25 ? "but "+st.n+" readings are too few to judge stability. Take at least 25." : "the process looks stable on this data. Keep sampling; stability is something you keep proving.")+'</div>';
+        if(st.outSpec.length) flags += '<div class="flag red"><strong>Out of spec:</strong> '+(S ? st.outSpec.map(function(i){ return "group "+(Math.floor((i-1)/S.m)+1)+" ("+fmt(vals[i-1], typedDp($("spcData").value))+")"; }).join(", ") : spcList("part", st.outSpec))+' — beyond a specification limit. Contain and disposition '+(st.outSpec.length>1?"these parts":"this part")+'.'+
+          (st.both.length ? ' '+spcList("Part", st.both)+(st.both.length>1?" are":" is")+' also beyond the control limits, so look for a special cause as well.' : '')+'</div>';
+        if(st.outCtrl.length) flags += '<div class="flag amber"><strong>Out of control:</strong> '+spcList(word, st.outCtrl)+' beyond the 3σ control limits ('+(S ? "group average; " : "in spec, but ")+'a special cause is likely). Investigate before adjusting.</div>';
+        if(spread.length) flags += '<div class="flag amber"><strong>Spread signal:</strong> '+(S ? spcList("group", spread)+' beyond the limits of the '+(S.useR?"range":"standard deviation")+' chart. The spread changed, so the limits on the averages chart cannot be trusted until the cause is found.' : 'a larger jump than expected into '+spcList("part", spread)+' (moving range chart). Something changed between '+(spread.length>1?"those parts":"those two parts")+'.')+'</div>';
+        st.runs.forEach(function(r){ flags += '<div class="flag amber"><strong>Run signal:</strong> '+word+'s '+r.from+"–"+r.to+" sit on the "+r.side+" side of the centre line (8+ in a row) — the process mean may have shifted.</div>"; });
+        st.trends.forEach(function(t){ flags += '<div class="flag amber"><strong>Trend signal:</strong> '+word+'s '+t.from+"–"+t.to+" "+(t.dir==="rising"?"rise":"fall")+" steadily (6+ in a row) — the process may be drifting. Investigate before adjusting.</div>"; });
+        if(!st.outSpec.length && !signals) flags = '<div class="flag green"><strong>No signals.</strong> No points beyond the limits on either chart, no runs of 8 and no trends of 6 — '+(few ? "but "+cnt+(S ? " groups" : " readings")+" are too few to judge stability. Take at least "+needTxt+"." : "the process looks stable on this data. Keep sampling; stability is something you keep proving.")+'</div>';
+        if(coarse) flags += '<div class="flag amber"><strong>Coarse readings:</strong> the smallest step between readings ('+trimNum(res, 6)+') is larger than the spread of the process (σ within '+fmtSd(st.sdW, dpS)+'). The limits and Cpk are not reliable. Use a gauge that reads at least one more decimal.</div>';
+        if(st.cap && notNormal) flags += '<div class="flag amber"><strong>Not clearly normal</strong> (Anderson–Darling p '+(ad.p<0.001 ? "&lt; 0.001" : "= "+fmt(ad.p,3))+'). Cpk and PPM assume a bell-shaped spread. Look at the histogram in Data check before quoting them; one-sided features such as runout, flatness and roughness are often skewed.</div>';
         $("spcFlags").innerHTML = flags;
         $("spcStats").innerHTML =
           statTile("n", String(st.n)) +
+          (S ? statTile("Groups", S.k+" of "+S.m) : "") +
           statTile("Mean x̄", fmt(st.xbar, dpS)) +
           statTile("σ within", fmtSd(st.sdW, dpS)) +
           statTile("σ overall (s)", fmtSd(st.sdO, dpS)) +
-          statTile("UCL", fmt(st.ucl, dpS)) +
-          statTile("LCL", fmt(st.lcl, dpS));
+          statTile(S ? "UCL (averages)" : "UCL", fmt(st.ucl, dpS)) +
+          statTile(S ? "LCL (averages)" : "LCL", fmt(st.lcl, dpS)) +
+          (S ? statTile(S.useR ? "Average range" : "Average s", fmtSd(S.bar, dpS)) + statTile(S.useR ? "UCL (range)" : "UCL (s)", fmtSd(S.ucl, dpS)) : statTile("Average MR", fmtSd(st.mrBar, dpS)) + statTile("UCL (MR)", fmtSd(st.mrUcl, dpS)));
+        var cpkLo = st.cap && st.cap.cpk!==null ? QC.cpkBound(st.cap.cpk, st.n, 0.95, "lower", S ? S.nu : undefined) : null;
         if(st.cap){
           $("spcCapWrap").classList.remove("hidden");
           $("spcCap").innerHTML =
             statTile("Cp (within)", st.cap.cp===null?"—":fmt2(st.cap.cp), capClass(st.cap.cp)) +
             statTile("Cpk (within)", st.cap.cpk===null?"—":fmt2(st.cap.cpk), capClass(st.cap.cpk)) +
-            (st.cap.cpk===null ? "" : statTile("Cpk at least (95%)", fmt2(QC.cpkBound(st.cap.cpk, st.n, 0.95, "lower")), capClass(QC.cpkBound(st.cap.cpk, st.n, 0.95, "lower")))) +
+            (cpkLo===null ? "" : statTile("Cpk at least (95%)", fmt2(cpkLo), capClass(cpkLo))) +
             statTile("Pp (overall)", st.cap.pp===null?"—":fmt2(st.cap.pp), capClass(st.cap.pp)) +
             statTile("Ppk (overall)", st.cap.ppk===null?"—":fmt2(st.cap.ppk), capClass(st.cap.ppk)) +
             statTile("Out of spec", String(st.cap.oosCount), st.cap.oosCount? "bad":"good") +
@@ -3772,13 +3950,18 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var verdict, vcls;
         if(st.cap){
           if(st.cap.oosCount>0){ verdict = "Parts are out of spec — contain first, then work the cause."; vcls="bad"; }
-          else if(st.outCtrl.length || st.runs.length || st.trends.length){ verdict = "Not stable: the chart shows signals, so Cp and Cpk do not predict future parts yet. Find the cause first, then judge capability."; vcls="warn"; }
-          else if(st.cap.cpk!==null && st.cap.cpk>=1.33 && st.n<25){ verdict = "Too few readings to call this capable (n = "+st.n+"). Cpk is "+fmt2(st.cap.cpk)+" here, but take at least 25."; vcls="warn"; }
+          else if(!S && spread.length && !(st.outCtrl.length || st.runs.length || st.trends.length)){ verdict = (spread.length > 1 ? "Some jumps between parts are" : "One jump between parts is")+" larger than expected ("+spcList("part", spread)+"). Check "+(spread.length > 1 ? "them" : "it")+" before you rely on Cpk "+(st.cap.cpk===null ? "" : fmt2(st.cap.cpk))+"."; vcls="warn"; }
+          else if(signals){ verdict = "Not stable: the "+(spread.length && !(st.outCtrl.length || st.runs.length || st.trends.length) ? "spread is not steady" : "chart shows signals")+", so Cp and Cpk do not predict future parts yet. Find the cause first, then judge capability."; vcls="warn"; }
+          else if(st.cap.cpk!==null && st.cap.cpk>=1.33 && few){ verdict = "Too few readings to call this capable ("+(S ? S.k+" groups" : "n = "+st.n)+"). Cpk is "+fmt2(st.cap.cpk)+" here, but take at least "+needTxt+"."; vcls="warn"; }
+          else if(st.cap.cpk!==null && st.cap.cpk>=1.33 && coarse){ verdict = "Cpk is "+fmt2(st.cap.cpk)+", but the readings are too coarse to rely on it. Measure with a finer gauge."; vcls="warn"; }
+          else if(st.cap.cpk!==null && st.cap.cpk>=1.33 && notNormal){ verdict = "Cpk is "+fmt2(st.cap.cpk)+", but the readings are not clearly normal, so it may not hold. Check the histogram in Data check before quoting it."; vcls="warn"; }
           else if(st.cap.cpk!==null && st.cap.cpk>=1.33){ verdict = "Capable and centred enough (Cpk ≥ 1.33). Maintain control."; vcls="good"; }
           else if(st.cap.cpk!==null && st.cap.cpk>=1.0){ verdict = "Marginal capability (1.00 ≤ Cpk < 1.33) — capable today, little room for drift."; vcls="warn"; }
           else { verdict = "Not capable (Cpk < 1.00) — the spread or centring must improve before this spec is safe."; vcls="bad"; }
-        } else if(st.outCtrl.length || st.runs.length || st.trends.length){ verdict = "Signals present — process may not be stable. Add spec limits for a capability verdict."; vcls="warn"; }
-        else if(st.n<25){ verdict = "No signals so far, but "+st.n+" readings are too few to call the process stable. Take at least 25."; vcls="warn"; }
+        } else if(!S && spread.length && !(st.outCtrl.length || st.runs.length || st.trends.length)){ verdict = (spread.length > 1 ? "Some jumps between parts are" : "One jump between parts is")+" larger than expected ("+spcList("part", spread)+"). Check what changed there."; vcls="warn"; }
+        else if(signals){ verdict = "Signals present — process may not be stable. Add spec limits for a capability verdict."; vcls="warn"; }
+        else if(few){ verdict = "No signals so far, but "+cnt+(S ? " groups" : " readings")+" are too few to call the process stable. Take at least "+needTxt+"."; vcls="warn"; }
+        else if(coarse){ verdict = "No signals, but the readings are too coarse for a control chart. Measure with a finer gauge."; vcls="warn"; }
         else { verdict = "Stable on this data. Add spec limits (LSL/USL) for Cp/Cpk."; vcls="good"; }
         var meaning = "";
         if(st.cap && st.cap.cpk!==null){
@@ -3787,30 +3970,31 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           else if(st.cap.cpk < 1.33) meaning = "Capable on paper, but with little margin — a small drift or shift can start producing defects.";
           else if(st.cap.cpk <= 1.67) meaning = "Capable with a reasonable safety margin — this is the level most customer requirements ask for.";
           else meaning = "Highly capable — normal variation would have to change a lot before defects appear.";
-        } else if(st.outCtrl.length) meaning = "Something changed in the process — a special cause is likely, so investigate before trusting parts made after that point.";
+        } else if(signals) meaning = "Something changed in the process — a special cause is likely, so investigate before trusting parts made after that point.";
         else meaning = "No special-cause signals on this data — keep sampling; stability is something you keep proving.";
-        if(st.cap && st.cap.cpk!==null){
+        if(cpkLo!==null){
           /* 2026-11-17: sample-size honesty (Bissell lower bound, tested in tests/qc.test.js) */
-          var cpkLo = QC.cpkBound(st.cap.cpk, st.n, 0.95, "lower");
           meaning += " With " + st.n + " readings, the true Cpk could be as low as " + fmt2(cpkLo) + " (95% confidence).";
-          if(st.cap.cpk >= 1.33 && cpkLo < 1.33){
+          if(!S && st.cap.cpk >= 1.33 && cpkLo < 1.33){
             var nNeed = QC.nForCpk(st.cap.cpk, 1.33, 0.95);
             meaning += nNeed ? " To prove Cpk ≥ 1.33 at that confidence you would need about " + nNeed + " readings, if Cpk stays at " + fmt2(st.cap.cpk) + "." : "";
           }
         }
-        if(st.cap && (st.outCtrl.length || st.runs.length || st.trends.length)) meaning = "The chart shows signals (see above), so treat the capability numbers as a description of these parts only. " + meaning;
-        else if(st.cap && st.cap.cpk>=1.33 && st.n<25) meaning = "These readings look good, but there are only " + st.n + ". " + meaning;
+        if(S && st.cap && st.sdO > 1.25*st.sdW) meaning += " σ overall is "+fmt(st.sdO/st.sdW, 1)+" times σ within: the groups differ from each other more than the parts inside a group do, so Ppk is the honest number for what the customer receives.";
+        if(st.cap && signals) meaning = "The chart shows signals (see above), so treat the capability numbers as a description of these parts only. " + meaning;
+        else if(st.cap && st.cap.cpk>=1.33 && few) meaning = "These readings look good, but there are only " + (S ? S.k+" groups" : st.n) + ". " + meaning;
         var smEl = $("spcMeaning");
         smEl.innerHTML = "<strong>What this means:</strong> " + esc(meaning);
         smEl.classList.remove("hidden");
+        var spDp = Math.max(4, typedDp($("spcLSL").value), typedDp($("spcUSL").value));
         $("spcSnapshot").innerHTML =
           "<h4>Capability snapshot</h4><table>" +
           "<tr><td>Characteristic</td><td>"+esc(name || "—")+"</td></tr>" +
-          "<tr><td>Readings (n)</td><td>"+st.n+"</td></tr>" +
+          "<tr><td>Readings (n)</td><td>"+st.n+(S ? " in "+S.k+" groups of "+S.m : "")+"</td></tr>" +
           "<tr><td>Mean x̄</td><td>"+fmt(st.xbar, dpS)+"</td></tr>" +
           "<tr><td>σ within / overall</td><td>"+fmtSd(st.sdW, dpS)+" / "+fmtSd(st.sdO, dpS)+"</td></tr>" +
-          "<tr><td>Control limits</td><td>"+fmt(st.lcl, dpS)+" to "+fmt(st.ucl, dpS)+"</td></tr>" +
-          (sp.lsl!==null||sp.usl!==null ? "<tr><td>Spec limits</td><td>"+(sp.lsl!==null?fmt(sp.lsl):"—")+" to "+(sp.usl!==null?fmt(sp.usl):"—")+"</td></tr>" : "") +
+          "<tr><td>Control limits"+(S ? " (averages)" : "")+"</td><td>"+fmt(st.lcl, dpS)+" to "+fmt(st.ucl, dpS)+"</td></tr>" +
+          (sp.lsl!==null||sp.usl!==null ? "<tr><td>Spec limits</td><td>"+(sp.lsl!==null?fmt(sp.lsl, spDp):"—")+" to "+(sp.usl!==null?fmt(sp.usl, spDp):"—")+"</td></tr>" : "") +
           (st.cap ? "<tr><td>Cp / Cpk</td><td>"+(st.cap.cp===null?"—":fmt2(st.cap.cp))+" / "+(st.cap.cpk===null?"—":fmt2(st.cap.cpk))+"</td></tr>" +
                     "<tr><td>Pp / Ppk</td><td>"+(st.cap.pp===null?"—":fmt2(st.cap.pp))+" / "+(st.cap.ppk===null?"—":fmt2(st.cap.ppk))+"</td></tr>" +
                     "<tr><td>Out of spec</td><td>"+st.cap.oosCount+" of "+st.n+"</td></tr>" : "") +
@@ -3821,6 +4005,10 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         syncAiButtons();
         spcV19Decorate();
       }
+      /* BEGIN DATA DEMO_SUB: made-up readings, 20 groups of 5 honed bores, one group per row. Demonstration only. */
+      var DEMO_SUB = "4.5030\t4.5026\t4.5027\t4.5027\t4.5019\n4.5028\t4.5035\t4.5015\t4.5015\t4.5016\n4.5029\t4.5025\t4.5030\t4.5028\t4.5025\n4.5023\t4.5021\t4.5027\t4.5016\t4.5020\n4.5028\t4.5037\t4.5023\t4.5021\t4.5024\n4.5032\t4.5025\t4.5033\t4.5016\t4.5032\n4.5030\t4.5017\t4.5025\t4.5031\t4.5025\n4.5031\t4.5039\t4.5027\t4.5024\t4.5021\n4.5029\t4.5024\t4.5024\t4.5025\t4.5029\n4.5018\t4.5016\t4.5011\t4.5031\t4.5025\n4.5034\t4.5026\t4.5022\t4.5029\t4.5026\n4.5018\t4.5020\t4.5034\t4.5026\t4.5027\n4.5023\t4.5021\t4.5029\t4.5024\t4.5020\n4.5023\t4.5019\t4.5025\t4.5030\t4.5019\n4.5033\t4.5022\t4.5026\t4.5021\t4.5024\n4.5025\t4.5022\t4.5021\t4.5021\t4.5020\n4.5017\t4.5024\t4.5028\t4.5030\t4.5029\n4.5038\t4.5026\t4.5022\t4.5034\t4.5018\n4.5030\t4.5020\t4.5027\t4.5014\t4.5030\n4.5023\t4.5018\t4.5033\t4.5028\t4.5024";
+      /* END DATA DEMO_SUB */
+      spcModeSync();
       $("spcAnalyse").addEventListener("click", analyseSPC);
       $("spcSample").addEventListener("click", function(){
         /* BEGIN DATA DEMO_SPC: SPC / Data Check Example: 30 readings and spec limits.
@@ -3828,6 +4016,11 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
            Cp 1.2224, Cpk 1.2126, Pp 1.4554, Ppk 1.4437, PPM 13, A2* 0.3020, p 0.577; verified 2026-11.
            Edit data only via a verified data change, never by hand-tuning numbers. */
         $("spcName").value = "Hone bore Ø (in)";
+        if($("spcMode").value === "sub"){
+          /* made-up: 20 groups of 5, one group per line; results checked in tests/spcsub.test.js */
+          $("spcSub").value = 5; $("spcData").value = DEMO_SUB; $("spcLSL").value = "4.5000"; $("spcUSL").value = "4.5050";
+          setDemo("data"); analyseSPC(); return;
+        }
         $("spcData").value = "4.5021, 4.5030, 4.5018, 4.5026, 4.5034, 4.5022, 4.5015, 4.5029, 4.5031, 4.5024, 4.5019, 4.5027, 4.5033, 4.5020, 4.5016, 4.5028, 4.5032, 4.5023, 4.5017, 4.5025, 4.5030, 4.5021, 4.5018, 4.5026, 4.5035, 4.5022, 4.5019, 4.5028, 4.5031, 4.5024";
         $("spcLSL").value = "4.5000"; $("spcUSL").value = "4.5050";
         /* END DATA DEMO_SPC */
@@ -3835,7 +4028,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         analyseSPC();
       });
       $("spcClear").addEventListener("click", function(){
-        $("spcName").value=""; $("spcData").value=""; $("spcLSL").value=""; $("spcUSL").value="";
+        $("spcName").value=""; $("spcData").value=""; $("spcLSL").value=""; $("spcUSL").value=""; $("spcMode").value = "ind"; $("spcSub").value = 5; spcModeSync();
         $("spcResults").classList.add("hidden"); hideMsg($("spcMsg")); spcState=null; syncAiButtons();
         hideMsg($("spcImportInfo"));
         clearDemo("data");
@@ -3845,22 +4038,37 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var s = spcState, st = s.st, lines = [];
         if(demoFlags.data) lines.push("EXAMPLE DATA — demonstration only, not real measurements");
         lines.push("Characteristic,"+csvq(s.name||""));
-        lines.push("n,"+st.n); lines.push("Mean,"+fmt(st.xbar)); lines.push("Sigma within (MRbar/d2),"+fmt(st.sdW));
-        lines.push("Sigma overall (s),"+fmt(st.sdO)); lines.push("UCL,"+fmt(st.ucl)); lines.push("LCL,"+fmt(st.lcl));
-        if(s.lsl!==null) lines.push("LSL,"+fmt(s.lsl));
-        if(s.usl!==null) lines.push("USL,"+fmt(s.usl));
+        /* readings are written as typed, and results with enough decimals to be recalculated */
+        var S = st.sub, num = function(x){ return x===null ? "" : String(Number(x.toPrecision(8))); };
+        lines.push("n,"+st.n); if(S) lines.push("Groups,"+S.k+",Parts per group,"+S.m);
+        lines.push("Mean,"+num(st.xbar)); lines.push("Sigma within ("+(S ? (S.useR ? "Rbar/d2" : "sbar/c4") : "MRbar/d2")+"),"+num(st.sdW));
+        lines.push("Sigma overall (s),"+num(st.sdO)); lines.push("UCL"+(S ? " averages" : "")+","+num(st.ucl)); lines.push("LCL"+(S ? " averages" : "")+","+num(st.lcl));
+        if(S){ lines.push((S.useR ? "Average range," : "Average s,")+num(S.bar)); lines.push("UCL "+(S.useR ? "range," : "s,")+num(S.ucl)); lines.push("LCL "+(S.useR ? "range," : "s,")+num(S.lcl)); }
+        else { lines.push("Average moving range,"+num(st.mrBar)); lines.push("UCL moving range,"+num(st.mrUcl)); }
+        if(s.lsl!==null) lines.push("LSL,"+num(s.lsl));
+        if(s.usl!==null) lines.push("USL,"+num(s.usl));
         if(st.cap){
-          lines.push("Cp,"+(st.cap.cp===null?"":fmt2(st.cap.cp))); lines.push("Cpk,"+(st.cap.cpk===null?"":fmt2(st.cap.cpk)));
-          lines.push("Pp,"+(st.cap.pp===null?"":fmt2(st.cap.pp))); lines.push("Ppk,"+(st.cap.ppk===null?"":fmt2(st.cap.ppk)));
+          lines.push("Cp,"+(st.cap.cp===null?"":fmt(st.cap.cp,3))); lines.push("Cpk,"+(st.cap.cpk===null?"":fmt(st.cap.cpk,3)));
+          lines.push("Pp,"+(st.cap.pp===null?"":fmt(st.cap.pp,3))); lines.push("Ppk,"+(st.cap.ppk===null?"":fmt(st.cap.ppk,3)));
           lines.push("Out of spec count,"+st.cap.oosCount); lines.push("Expected PPM (from overall variation),"+(st.cap.ppm===null?"":fmt(st.cap.ppm,0)));
         }
-        lines.push(""); lines.push("Part,Value,Status");
-        s.vals.forEach(function(v,i){
-          var status = "In spec / in control";
-          if((s.lsl!==null&&v<s.lsl)||(s.usl!==null&&v>s.usl)) status="Out of spec";
-          else if(v>st.ucl||v<st.lcl) status="Out of control";
-          lines.push((i+1)+","+fmt(v)+","+status);
-        });
+        lines.push("");
+        if(S){
+          var hd = ["Group"]; for(var c=1;c<=S.m;c++) hd.push("Reading "+c); lines.push(hd.concat(["Average", S.useR ? "Range" : "s", "Status"]).join(","));
+          s.groups.forEach(function(g, i){
+            var w = []; if(g.some(function(v){ return (s.lsl!==null&&v<s.lsl)||(s.usl!==null&&v>s.usl); })) w.push("Out of spec"); if(st.outCtrl.indexOf(i+1)>=0) w.push("Average out of control"); if(S.out.indexOf(i+1)>=0) w.push("Spread out of control");
+            lines.push([i+1].concat(g.map(String), [num(S.means[i]), num(S.disp[i]), w.length ? w.join("; ") : "In spec / in control"]).join(","));
+          });
+        } else {
+          lines.push("Part,Value,Moving range,Status");
+          s.vals.forEach(function(v,i){
+            var w = [];
+            if(st.outSpec.indexOf(i+1)>=0) w.push("Out of spec");
+            if(st.outCtrl.indexOf(i+1)>=0 || st.both.indexOf(i+1)>=0) w.push("Out of control");
+            if(st.mrOut.indexOf(i+1)>=0) w.push("Moving range out of control");
+            lines.push((i+1)+","+v+","+(i ? num(st.mr[i-1]) : "")+","+(w.length ? w.join("; ") : "In spec / in control"));
+          });
+        }
         downloadCSV("spc-results.csv", lines.join("\n"));
       });
       function csvq(s){ return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
@@ -3894,7 +4102,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var parsed = parseMeasurements($("spcData").value), vals = parsed.vals, msgEl = $("checkMsg");
         if(vals.length < 3){
           $("checkResults").classList.add("hidden"); checkState = null; syncAiButtons();
-          showMsg(msgEl, "Enter at least 3 measurements in the SPC & Capability tab first — this tool reads the same data.");
+          showMsg(msgEl, "Enter at least 3 measurements in SPC and capability first — this tool reads the same data.");
           return;
         }
         if(noVariation(vals)){
@@ -3919,41 +4127,55 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var bc = m2>0 ? (Math.pow(m3/Math.pow(m2,1.5),2)+1)/kurt : 0; // bimodality coefficient
         /* histogram */
         var bins = Math.max(5, Math.min(20, Math.round(Math.sqrt(n))));
-        var range = max-min, bw = range>0 ? range/bins : 1;
+        var range = max-min, bw = range>0 ? range/bins : 1, dpT = typedDp($("spcData").value);
         var counts = new Array(bins).fill(0);
         vals.forEach(function(v){ var b = range>0 ? Math.min(bins-1, Math.floor((v-min)/bw)) : 0; counts[b]++; });
-        var maxC = Math.max.apply(null, counts.concat([1]));
-        var W=chN()?460:720, H=chN()?300:260, padL=44, padR=14, padT=chN()?20:14, padB=chN()?40:34, iw=W-padL-padR, ih=H-padT-padB;
+        /* 2026-12-29: the axis reaches out to the spec limits (they used to be left out whenever the parts were well
+           inside), unless that would squeeze the readings into less than an eighth of the picture. */
+        var lsl0 = sp.lsl!==null && isFinite(sp.lsl) ? sp.lsl : null, usl0 = sp.usl!==null && isFinite(sp.usl) ? sp.usl : null, off = [];
+        var a0 = Math.min(min, m-3.3*sd), a1 = Math.max(max, m+3.3*sd);
+        [[lsl0,"LSL"],[usl0,"USL"]].forEach(function(q){
+          if(q[0]===null) return;
+          var t0 = Math.min(a0, q[0]), t1 = Math.max(a1, q[0]);
+          if(range/(t1-t0) >= 0.125){ a0 = t0; a1 = t1; } else off.push(q[1]+" "+trimNum(q[0], 6)+(q[0] > max ? " is far to the right" : " is far to the left"));
+        });
+        var padA = (a1-a0)*0.03; a0 -= padA; a1 += padA;
+        var curve = function(x){ return n*bw*Math.exp(-(x-m)*(x-m)/(2*sd*sd))/(sd*Math.sqrt(2*Math.PI)); };
+        var maxC = Math.max.apply(null, counts.concat([1, curve(m)]));
+        var W=chN()?460:720, H=chN()?300:260, padL=20, padR=20, padT=chN()?30:26, padB=chN()?34:30, iw=W-padL-padR, ih=H-padT-padB;
         function Y(c){ return padT + ih*(1-c/maxC); }
+        function XH(v){ return padL + iw*(v-a0)/(a1-a0); }
         var g = "";
         counts.forEach(function(c, i){
-          var x = padL + iw*i/bins, w = iw/bins;
-          g += '<rect x="'+(x+1)+'" y="'+Y(c)+'" width="'+Math.max(w-2,1)+'" height="'+(padT+ih-Y(c))+'" fill="#0b7f95" opacity="0.88"/>';
-          g += '<text x="'+(x+w/2)+'" y="'+(Y(c)-4)+'" fill="#3f5d73" font-size="'+chFS()+'" font-family="monospace" text-anchor="middle">'+(c||"")+'</text>';
-          g += '<text x="'+(x+w/2)+'" y="'+(H-16)+'" fill="#6b8699" font-size="9.5" font-family="monospace" text-anchor="middle">'+fmt(min+i*bw, Math.min(6, Math.max(typedDp($("spcData").value), bw>0 ? Math.ceil(-Math.log10(bw)-1e-9) : 3)))+'</text>';
+          var x = XH(min+i*bw), w = XH(min+(i+1)*bw)-x;
+          g += '<rect x="'+(x+0.75)+'" y="'+Y(c)+'" width="'+Math.max(w-1.5,1)+'" height="'+(padT+ih-Y(c))+'" fill="#0b7f95" opacity="0.88"/>';
+          if(c && w > 13) g += '<text x="'+(x+w/2)+'" y="'+(Y(c)-4)+'" fill="#3f5d73" font-size="'+chFS()+'" font-family="monospace" text-anchor="middle">'+c+'</text>';
         });
+        var path = ""; for(var pi=0;pi<=80;pi++){ var px = a0+(a1-a0)*pi/80; path += (pi?"L":"M")+XH(px).toFixed(1)+" "+Y(curve(px)).toFixed(1); }
+        g += '<path d="'+path+'" fill="none" stroke="#b97d0f" stroke-width="2"/>';
         g += '<line x1="'+padL+'" y1="'+(padT+ih)+'" x2="'+(W-padR)+'" y2="'+(padT+ih)+'" stroke="#b9c9d6"/>';
+        [[min,dpT],[max,dpT]].forEach(function(q, k){ g += '<text x="'+XH(q[0])+'" y="'+(padT+ih+chFS()+5)+'" fill="#6b8699" font-size="'+chFS()+'" font-family="monospace" text-anchor="'+(XH(max)-XH(min) < 130 ? (k?"start":"end") : "middle")+'">'+fmt(q[0], q[1])+'</text>'; });
         function specLine(v, label){
-          if(v===null || !isFinite(v) || range<=0) return;
-          var x = padL + iw*(v-min)/range;
-          if(x<padL||x>W-padR) return;
-          g += '<line x1="'+x+'" y1="'+padT+'" x2="'+x+'" y2="'+(padT+ih)+'" stroke="#c93a3a" stroke-width="1.6" stroke-dasharray="6 4"/>';
-          g += '<text x="'+x+'" y="'+(padT-3)+'" fill="#c93a3a" font-size="'+chFS()+'" font-family="monospace" text-anchor="middle">'+label+'</text>';
+          if(v===null || off.some(function(o){ return o.indexOf(label)===0; })) return;
+          var x = XH(v), left = x < W/2;
+          g += '<line x1="'+x+'" y1="'+(padT-8)+'" x2="'+x+'" y2="'+(padT+ih)+'" stroke="#c93a3a" stroke-width="1.6" stroke-dasharray="6 4"/>';
+          g += '<text x="'+x+'" y="'+(padT-12)+'" fill="#c93a3a" font-size="'+chFS()+'" font-family="monospace" text-anchor="'+(x < 70 ? "start" : x > W-70 ? "end" : "middle")+'">'+label+" "+fmt(v, Math.max(dpT, typedDp(String(v))))+'</text>';
         }
-        specLine(sp.lsl, "LSL"); specLine(sp.usl, "USL");
+        specLine(lsl0, "LSL"); specLine(usl0, "USL");
         if(demoFlags.data) g += demoMarkSVG(W, H);
-        $("checkChart").innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Histogram of the measurements">'+g+'</svg>';
+        $("checkChart").innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Histogram of the measurements">'+g+'</svg>' + '<p class="vcap small" style="margin:6px 0 0">Bars: readings per interval. Curve: the normal shape with the same average and spread.'+(off.length ? " "+esc(off.join("; "))+", outside this picture." : "")+'</p>';
         $("checkStats").innerHTML =
           statTile("n", String(n)) + statTile("Mean", fmt(m, statDp($("spcData").value))) + statTile("Median", fmt(median, statDp($("spcData").value))) +
           statTile("Std dev (s)", fmtSd(sd, statDp($("spcData").value))) + statTile("Min", fmt(min, typedDp($("spcData").value))) + statTile("Max", fmt(max, typedDp($("spcData").value))) +
           statTile("Skewness", fmt(skew,2));
-        var ad = andersonDarling(vals);
+        var ad = andersonDarling(vals), few = n < 20; /* a small sample rarely fails, so a pass says little */
         if(ad){
           $("checkAD").innerHTML =
             statTile("A² (adjusted)", fmt(ad.A2s,3)) +
             statTile("p-value (approx.)", ad.p<0.001 ? "< 0.001" : fmt(ad.p,3));
           var html;
-          if(ad.p >= 0.05) html = '<div class="flag green"><strong>Normal-looking (p ≥ 0.05).</strong> No strong evidence against normality — the data is consistent with a normal shape, which is not the same as proving it is normal. Capability indices (Cp/Cpk) rest on a reasonable assumption for this data.</div>';
+          if(ad.p >= 0.05 && few) html = '<div class="flag amber"><strong>No evidence against normal, but only '+n+' readings.</strong> A small sample passes this test even when the process is skewed. Take 25 or more before relying on it.</div>';
+          else if(ad.p >= 0.05) html = '<div class="flag green"><strong>Normal-looking (p ≥ 0.05).</strong> No strong evidence against normality — the data is consistent with a normal shape, which is not the same as proving it is normal. Capability indices (Cp/Cpk) rest on a reasonable assumption for this data.</div>';
           else html = '<div class="flag amber"><strong>Not clearly normal (p &lt; 0.05).</strong> The data departs from a normal shape, so capability numbers that assume normality (Cp/Cpk/PPM) should be treated with caution — look at the histogram shape before quoting them. A skewed or two-humped shape often means mixed streams, two setups, or a process that shifted mid-run.</div>';
           if(ad.A2s >= 0.75 && ad.A2s <= 0.79) html += '<div class="flag amber"><strong>Borderline:</strong> this result sits near the 0.05 line (A²* = '+fmt(ad.A2s,3)+') — treat it as borderline rather than a clean pass or fail.</div>';
           if(bc > 0.555) html += '<div class="flag amber"><strong>Shape hint:</strong> the histogram\'s shape is consistent with more than one hump — check whether two machines, cavities, shifts, or setups were mixed into one dataset.</div>';
@@ -4871,6 +5093,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       $("grrFill").addEventListener("click", function(){
         var parsed = parseNumbers($("grrPaste").value);
         var need = grrDims.p*grrDims.o*grrDims.r;
+        if(parsed.vals.length > need){ showMsg($("grrMsg"), "The paste has "+parsed.vals.length+" readings but the grid holds "+need+". Set operators, parts and trials to match, and leave out part numbers and headings."); return; }
         if(parsed.vals.length === 0){ showMsg($("grrMsg"), "Nothing to fill — paste some readings first."); return; }
         clearDemo("grr");
         var k = 0;
@@ -4878,9 +5101,11 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           if(k < parsed.vals.length) $("grr_"+pi+"_"+oi+"_"+ti).value = parsed.vals[k];
           k++;
         }
-        showMsg($("grrMsg"), "Filled "+Math.min(parsed.vals.length, need)+" of "+need+" cells from the paste."+(parsed.junk ? " "+parsed.junk+" non-numeric item(s) ignored." : ""), true);
+        showMsg($("grrMsg"), "Filled "+Math.min(parsed.vals.length, need)+" of "+need+" cells from the paste."+(parsed.note ? " "+parsed.note : "")+(parsed.junk ? " "+parsed.junk+" non-numeric item(s) ignored." : ""), true);
       });
       var grrLast = null;
+      /* decimals of the readings, from their shortest exact form */
+      function grrDp(x){ var d = 0; x.forEach(function(p){ p.forEach(function(o){ o.forEach(function(v){ var t = String(v), k = t.indexOf("e-") > 0 ? 9 : t.indexOf(".") < 0 ? 0 : t.length - t.indexOf(".") - 1; if(k > d) d = k; }); }); }); return Math.min(7, d); }
       function calcGRR(){
         var o = grrDims.o, p = grrDims.p, r = grrDims.r, msgEl = $("grrMsg");
         /* read grid: x[part][op][trial] */
@@ -4892,6 +5117,8 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         }}}
         if(missing){ $("grrResults").classList.add("hidden"); grrLast = null; syncAiButtons(); showMsg(msgEl, "The study grid has "+missing+" empty or non-numeric cell"+(missing>1?"s":"")+" — every part needs every operator × trial filled before the ANOVA can run."); return; }
         hideMsg(msgEl);
+        var flat = Array.prototype.concat.apply([], x.map(function(a){ return Array.prototype.concat.apply([], a); }));
+        if(noVariation(flat)){ $("grrResults").classList.add("hidden"); grrLast = null; syncAiButtons(); showMsg(msgEl, "Every reading is the same, so nothing can be judged. Use a gauge that reads finer, or parts that spread across the tolerance."); return; }
         /* ANOVA, crossed two-way with interaction (AIAG MSA, ANOVA method).
            Factors: part (p levels), operator (o), replicate trials (r).
            SS: total, part, operator, cells (part x operator means), with
@@ -4937,7 +5164,10 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           varP = Math.max(0,(msP-msI)/(o*r));
         }
         var EV = Math.sqrt(varE), AV = Math.sqrt(varO+varI), PV = Math.sqrt(varP);
+        /* rounding noise in the last digits of the arithmetic is not measurement error */
+        var tiny = 1e-9*Math.max.apply(null, flat.map(Math.abs)); if(EV < tiny) EV = 0; if(AV < tiny) AV = 0; if(PV < tiny) PV = 0;
         var GRR = Math.sqrt(EV*EV + AV*AV), TV = Math.sqrt(GRR*GRR + PV*PV);
+        var gd = grrDp(x), sg = function(v){ return fmtSd(v, Math.max(5, gd+1)); };
         var tolRaw = $("grrTol").value.trim(), tol = tolRaw==="" ? null : Number(tolRaw);
         if(tol!==null && (!isFinite(tol) || tol<=0)) tol = null;
         var pctTol = (tol!==null && GRR>=0) ? 6*GRR/tol*100 : null;
@@ -4945,27 +5175,30 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var ndc = GRR>0 ? Math.floor(1.41*PV/GRR) : null;
         grrLast = { o:o, p:p, r:r, tol:tol, EV:EV, AV:AV, PV:PV, GRR:GRR, TV:TV, pctTol:pctTol, pctStudy:pctStudy, ndc:ndc, opMean:opMean, pooled:pooled, x:x };
         $("grrStats").innerHTML =
-          statTile("EV (repeatability)", fmt(EV,5)) +
-          statTile("AV (reproducibility)", fmt(AV,5)) +
-          statTile("GRR (combined)", fmt(GRR,5)) +
-          statTile("PV (part variation)", fmt(PV,5)) +
-          statTile("TV (total)", fmt(TV,5)) +
-          opMean.map(function(v,i){ return statTile("Operator "+"ABC"[i]+" avg", fmt(v)); }).join("");
+          statTile("EV (repeatability)", sg(EV)) +
+          statTile("AV (reproducibility)", sg(AV)) +
+          statTile("GRR (combined)", sg(GRR)) +
+          statTile("PV (part variation)", sg(PV)) +
+          statTile("TV (total)", sg(TV)) +
+          opMean.map(function(v,i){ return statTile("Operator "+"ABC"[i]+" avg", fmt(v, Math.max(4, gd+1))); }).join("");
         var basis = pctTol!==null ? pctTol : pctStudy, basisName = pctTol!==null ? "%GRR of tolerance (6σ)" : "%GRR of study variation";
         $("grrPct").innerHTML =
           statTile("%GRR of tolerance", pctTol===null ? "— (no tolerance)" : fmt(pctTol,1)+"%", pctTol===null?"":(pctTol<10?"good":pctTol<=30?"warn":"bad")) +
-          statTile("%GRR of study var.", pctStudy===null ? "—" : fmt(pctStudy,1)+"%") +
+          statTile("%GRR of study var.", pctStudy===null ? "—" : fmt(pctStudy,1)+"%", pctStudy===null?"":(pctStudy<10?"good":pctStudy<=30?"warn":"bad")) +
           statTile("ndc (distinct categories)", ndc===null ? "—" : String(ndc), ndc===null?"":(ndc>=5?"good":"bad"));
         var verdict, cls;
+        var weak = pctTol!==null && pctTol <= 30 && (pctStudy > 30 || (ndc!==null && ndc < 5)); /* fine for the tolerance, blind to the process */
         if(basis===null){ verdict = "Add a tolerance to get the AIAG verdict."; cls="amber"; }
+        else if(GRR === 0){ verdict = "Every repeat gave exactly the same number, so no measurement error shows. The gauge may read too coarsely, or readings were copied. Repeat the study with a gauge that reads one more decimal."; cls="amber"; }
+        else if(weak){ verdict = (pctTol < 10 ? "Acceptable" : "Marginal") + " for sorting good parts from bad (%GRR "+fmt(pctTol,1)+"% of tolerance), but not for SPC or capability work: it is "+fmt(pctStudy,1)+"% of the study variation, ndc "+ndc+"."; cls="amber"; }
         else if(basis < 10){ verdict = "Acceptable — %GRR "+fmt(basis,1)+"% ("+basisName+"). The measurement system is fine; variation you see is the process."; cls="green"; }
         else if(basis <= 30){ verdict = "Marginal — %GRR "+fmt(basis,1)+"% ("+basisName+"). Usable with care: fine for sorting and SPC, risky for tight capability calls."; cls="amber"; }
         else { verdict = "Unacceptable — %GRR "+fmt(basis,1)+"% ("+basisName+"). Fix the gauge, the method, or the training before trusting any measurement from this system."; cls="red"; }
         grrLast.verdict = verdict; grrLast.basisName = basisName;
         var html = '<div class="flag '+cls+'"><strong>AIAG verdict:</strong> '+esc(verdict)+"</div>";
-        var grrMeaning = basis===null ? "" : (basis < 10 ? "The measurement system contributes little variation — differences you see are mostly real part differences." : (basis <= 30 ? "The measurement system may be acceptable depending on how critical the feature is — it is blurring part differences somewhat." : "The measurement system is using up too much variation — it can hide real part differences and needs improvement before it can be trusted for decisions."));
+        var grrMeaning = basis===null || GRR===0 ? "" : weak ? "The gauge error is small beside the tolerance but large beside the differences between these parts. If the parts were nearly identical, repeat the study with parts that cover the normal range of the process." : (basis < 10 ? "The measurement system contributes little variation — differences you see are mostly real part differences." : (basis <= 30 ? "The measurement system may be acceptable depending on how critical the feature is — it is blurring part differences somewhat." : "The measurement system is using up too much variation — it can hide real part differences and needs improvement before it can be trusted for decisions."));
         if(grrMeaning) html += '<p class="explain"><strong>What this means:</strong> '+esc(grrMeaning)+"</p>";
-        if(ndc!==null && ndc < 5) html += '<div class="flag amber"><strong>ndc = '+ndc+' (&lt; 5).</strong> ndc below 5 means the gauge can only sort parts into a few rough groups — too coarse for process control.</div>';
+        if(ndc!==null && ndc < 5 && !weak) html += '<div class="flag amber"><strong>ndc = '+ndc+' (&lt; 5).</strong> ndc below 5 means the gauge can only sort parts into a few rough groups — too coarse for process control.</div>';
         $("grrVerdict").innerHTML = html;
         $("grrBars").innerHTML = grrBarsHTML(EV, AV, GRR, PV, TV);
         $("grrNote").textContent = "ANOVA method per AIAG MSA. Operator × part interaction " + (pooled ? "was not significant at α = 0.25 and was pooled into the error term." : "was kept in the model (significant at α = 0.25).") + " AV combines operator and interaction variance, per the manual.";
@@ -4980,7 +5213,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
          ====================================================================== */
       $("spcChart").addEventListener("click", function(e){
         var c = e.target.closest ? e.target.closest("circle.hit") : null; if(!c) return;
-        $("spcPointInfo").innerHTML = "Point <strong>" + esc(c.getAttribute("data-i")) + "</strong>: <strong>" + esc(c.getAttribute("data-v")) + "</strong> — " + esc(c.getAttribute("data-s"));
+        $("spcPointInfo").innerHTML = esc(c.getAttribute("data-u") || "Point") + " <strong>" + esc(c.getAttribute("data-i")) + "</strong>: <strong>" + esc(c.getAttribute("data-v")) + "</strong> — " + esc(c.getAttribute("data-s"));
       });
       $("spcChart").addEventListener("keydown", function(e){ if((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("hit")){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", {bubbles:true})); } });
       /* OC curve for a single-sampling plan: binomial probability of acceptance
@@ -4992,7 +5225,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         return Math.min(1, s);
       }
       function aqlPaInv(n, ac, t){ var lo = 0, hi = 1; for(var i = 0; i < 70; i++){ var m = (lo + hi) / 2; if(aqlPa(n, ac, m) > t) lo = m; else hi = m; } return (lo + hi) / 2; }
-      function aqlOCHTML(n, ac, aqlPct){
+      function aqlOCHTML(n, ac, aqlPct, tight){
         var N = chN(), W = N ? 460 : 720, H = N ? 300 : 280, pL = N ? 54 : 48, pR = 16, pT = 14, pB = N ? 44 : 38, iw = W - pL - pR, ih = H - pT - pB, fs = chFS();
         var lq = aqlPaInv(n, ac, 0.10), pmax = Math.min(1, aqlPaInv(n, ac, 0.01) * 1.08), aq = aqlPct / 100;
         if(aq * 1.25 > pmax) pmax = Math.min(1, aq * 1.25);
@@ -5011,7 +5244,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         return '<div class="viz"><h4>OC curve — what this plan protects against</h4>' + svg +
           '<p class="vcap"><span style="color:var(--green)">●</span> A lot at the AQL (<strong>' + fp(aq) + '</strong> defective) is accepted <strong>' + Math.round(paA*100) + '%</strong> of the time. ' +
           '<span style="color:var(--red)">●</span> A lot <strong>' + fp(lq) + '</strong> defective is still accepted <strong>10%</strong> of the time (LQ10). ' +
-          'Binomial model (n = ' + n + ', Ac = ' + ac + '), lot large relative to the sample; normal inspection only.</p></div>';
+          'Binomial model (n = ' + n + ', Ac = ' + ac + '), lot large relative to the sample; ' + (tight ? "tightened" : "normal") + ' inspection.</p></div>';
       }
       function tpPlotHTML(dx, dy, tol, total, dev, pass, outOfSize, hasBonus){
         var N = chN(), S = N ? 320 : 340, c = S / 2, rTol = tol / 2, rTot = total / 2, rDev = dev / 2;
@@ -5073,9 +5306,10 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         if(demoFlags.grr) lines.push("EXAMPLE DATA — demonstration only, not real measurements");
         lines.push("Gage R&R study (ANOVA, AIAG MSA)");
         lines.push("Operators,"+g.o+",Parts,"+g.p+",Trials,"+g.r);
-        lines.push("EV,"+fmt(g.EV,5)); lines.push("AV,"+fmt(g.AV,5)); lines.push("GRR,"+fmt(g.GRR,5));
-        lines.push("PV,"+fmt(g.PV,5)); lines.push("TV,"+fmt(g.TV,5));
-        if(g.tol!==null) lines.push("Tolerance,"+fmt(g.tol)+",%GRR of tolerance,"+(g.pctTol===null?"":fmt(g.pctTol,1)));
+        var num = function(x){ return String(Number(x.toPrecision(6))); };
+        lines.push("EV,"+num(g.EV)); lines.push("AV,"+num(g.AV)); lines.push("GRR,"+num(g.GRR));
+        lines.push("PV,"+num(g.PV)); lines.push("TV,"+num(g.TV));
+        if(g.tol!==null) lines.push("Tolerance,"+num(g.tol)+",%GRR of tolerance,"+(g.pctTol===null?"":fmt(g.pctTol,1)));
         lines.push("%GRR of study variation,"+(g.pctStudy===null?"":fmt(g.pctStudy,1)));
         lines.push("ndc,"+(g.ndc===null?"":g.ndc));
         lines.push("");
@@ -5114,6 +5348,11 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         [10000,"J","L","M"],[35000,"K","M","N"],[150000,"L","N","P"],[500000,"M","P","Q"],[Infinity,"N","Q","R"]
       ];
       /* END DATA AQL_TABLE1 */
+      /* BEGIN DATA AQL_TABLE1S: special inspection levels S-1 to S-4, same lot-size bands as AQL_TABLE1.
+         Provenance: MIL-STD-105D Table I (page image, law.resource.org) and the AQLSchemes R package; all 60 letters agree;
+         verified 2026-12-29. */
+      var AQL_TABLE1S = ["AAAA","AAAA","AABB","ABBC","BBCC","BBCD","BCDE","BCDE","CCEF","CDEG","CDFG","CDFH","DEGJ","DEGJ","DEHK"];
+      /* END DATA AQL_TABLE1S */
       /* BEGIN DATA AQL_ACSEQ: the acceptance-number sequence along every Table II-A diagonal.
          Provenance: ANSI/ASQ Z1.4 Table II-A; verified 2026-11.
          Edit data only via a verified data change, never by hand-tuning numbers. */
@@ -5142,13 +5381,29 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
          cells against an independent Z1.4 / MIL-STD-105E table (AQLSchemes). MIL-STD-105E is cancelled; Z1.4 is the live source. */
       var AQL_SPECIAL = {};
       /* END DATA AQL_SPECIAL */
+      /* BEGIN DATA AQL_TIGHT: acceptance numbers along a Table II-B (tightened) column, from Ac 1 on.
+         Provenance: MIL-STD-105D Table II-B (page image) and the AQLSchemes R package; 192 of 192 plans agree;
+         verified 2026-12-29 (tests/aql.test.js). In every column the Ac 0 plan sits one letter later than in II-A, two down
+         arrows follow, then 1, 2, 3, 5, 8, 12, 18 and up arrows. */
+      var AQL_TSEQ = [1,2,3,5,8,12,18];
+      /* END DATA AQL_TIGHT */
       /* aqlCell: one RAW Table II-A cell for (code-letter index, AQL string).
          Lookup order: an explicit AQL_SPECIAL entry wins. Otherwise the cell
          is k = letterIdx - AQL_START[aql] steps along the diagonal. k < 0 means
          above the first plan ("D", go down), k past the end of AQL_ACSEQ means
          beyond the last plan ("U", go up), anything else is Ac = AQL_ACSEQ[k].
          Callers must resolve arrows; this never returns a plan by itself. */
-      function aqlCell(letterIdx, aql){
+      function aqlCell(letterIdx, aql, tight){
+        if(aql === "10"){ /* no Ac 0 plan in this column: arrows down to Ac 1 at C (normal) or D (tightened) */
+          var q10 = tight ? AQL_TSEQ : AQL_ACSEQ.slice(1), k10 = letterIdx - (tight ? 3 : 2);
+          return k10 < 0 ? "D" : k10 >= q10.length ? "U" : q10[k10];
+        }
+        if(tight){
+          var kt = letterIdx - AQL_START[aql] - 1;
+          if(kt < 0 || kt === 1 || kt === 2) return "D";
+          if(kt === 0) return 0;
+          return kt - 3 >= AQL_TSEQ.length ? "U" : AQL_TSEQ[kt - 3];
+        }
         var sp = AQL_SPECIAL[aql], L = AQL_LETTERS[letterIdx];
         if(sp && L !== undefined && Object.prototype.hasOwnProperty.call(sp, L)) return sp[L];
         /* Z1.4 Table II-A column pattern (every AQL): Ac 0 at the start row,
@@ -5167,10 +5422,10 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var lot = parseInt($("aqlLot").value, 10);
         if(!isFinite(lot) || lot < 2){ $("aqlResults").classList.add("hidden"); showMsg(msgEl, "Enter a lot size of 2 or more."); return; }
         hideMsg(msgEl);
-        var level = $("aqlLevel").value, aql = $("aqlVal").value;
-        var row = null;
-        for(var i=0;i<AQL_TABLE1.length;i++){ if(lot <= AQL_TABLE1[i][0]){ row = AQL_TABLE1[i]; break; } }
-        var letter = level==="I" ? row[1] : (level==="II" ? row[2] : row[3]);
+        var level = $("aqlLevel").value, aql = $("aqlVal").value, tight = $("aqlType").value === "T";
+        var row = null, rowI = 0;
+        for(var i=0;i<AQL_TABLE1.length;i++){ if(lot <= AQL_TABLE1[i][0]){ row = AQL_TABLE1[i]; rowI = i; break; } }
+        var letter = level.charAt(0) === "S" ? AQL_TABLE1S[rowI].charAt(Number(level.charAt(1)) - 1) : level==="I" ? row[1] : (level==="II" ? row[2] : row[3]);
         /* Arrow resolution, as Z1.4 instructs: follow the arrow one letter at a
            time (D = next letter, U = previous letter) until a cell holds an Ac
            number, and use THAT letter's sample size n with that Ac (Re = Ac + 1).
@@ -5178,8 +5433,8 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
            firstArrow only feed the explanatory note. The table never sends an
            arrow back and forth, so the loop always ends (the self-test resolves
            the full 16 x 11 grid). */
-        var idx = AQL_LETTERS.indexOf(letter), cell = aqlCell(idx, aql), steps = 0, firstArrow = null;
-        while(cell === "D" || cell === "U"){ if(firstArrow === null) firstArrow = cell; idx += (cell === "D" ? 1 : -1); cell = aqlCell(idx, aql); steps++; }
+        var idx = AQL_LETTERS.indexOf(letter), cell = aqlCell(idx, aql, tight), steps = 0, firstArrow = null;
+        while(cell === "D" || cell === "U"){ if(firstArrow === null) firstArrow = cell; idx += (cell === "D" ? 1 : -1); cell = aqlCell(idx, aql, tight); steps++; }
         var planLetter = AQL_LETTERS[idx], n = AQL_N[planLetter], ac = cell, re = cell + 1;
         $("aqlStats").innerHTML =
           statTile("Code letter", letter) +
@@ -5191,7 +5446,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         else if(steps > 0) note = '<div class="flag green">Arrow rule applied: code letter '+letter+' has no plan at AQL '+aql+', so the standard\'s arrow '+(firstArrow === "U" ? "(↑ up)" : "(↓ down)")+' leads to code <strong>'+planLetter+'</strong> (n = '+n+', Ac '+ac+', Re '+re+'). Inspect '+n+' pieces: accept the lot on '+ac+' or fewer defectives, reject on '+re+' or more.</div>';
         else note = '<div class="flag green">Inspect <strong>'+n+'</strong> pieces from the lot of '+lot+': accept on <strong>'+ac+'</strong> or fewer defectives, reject on <strong>'+re+'</strong> or more.</div>';
         $("aqlNote").innerHTML = note;
-        $("aqlOC").innerHTML = n < lot ? aqlOCHTML(n, ac, Number(aql)) : "";
+        $("aqlOC").innerHTML = n < lot ? aqlOCHTML(n, ac, Number(aql), tight) : "";
         $("aqlResults").classList.remove("hidden");
       });
 
@@ -5218,7 +5473,10 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         $("paretoRows").querySelectorAll(".prow").forEach(function(row){
           var inputs = row.querySelectorAll("input");
           var cat = inputs[0].value.trim(), cnt = Number(inputs[1].value);
-          if(cat && isFinite(cnt) && cnt > 0) out.push({ cat:cat, count:cnt });
+          if(cat && isFinite(cnt) && cnt > 0){
+            var same = out.filter(function(o){ return o.cat.toLowerCase() === cat.toLowerCase(); })[0]; /* one name, one bar */
+            if(same) same.count += cnt; else out.push({ cat:cat, count:cnt });
+          }
         });
         return out;
       }
@@ -5267,7 +5525,11 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         $("paretoChart").innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Pareto chart">'+g+'</svg>';
         var vital = [], c2 = 0;
         for(var i=0;i<data.length;i++){ vital.push(data[i].cat); c2 += data[i].count; if(c2/total >= 0.8) break; }
-        $("paretoCallout").innerHTML = '<div class="flag green"><strong>The vital few:</strong> '+esc(vital.join(", "))+' — together '+fmt(c2/total*100,0)+'% of all '+total+' counted defects. Fix these first; the rest is the useful many.</div>';
+        /* no vital few when 80% takes most of the categories, or when the largest is no bigger than an even share would be */
+        var spreadOut = vital.length > data.length * 0.6 && data[0].count < 2 * total / data.length;
+        $("paretoCallout").innerHTML = spreadOut
+          ? '<div class="flag amber"><strong>No clear few.</strong> It takes '+vital.length+' of '+data.length+' categories to reach 80%, so no single one dominates. Look for a cause they share, or sort by cost instead of count.</div>'
+          : '<div class="flag green"><strong>'+(vital.length > 1 ? "Start with these: " : "Start here: ")+'</strong> '+esc(vital.join(", "))+' — '+(vital.length > 1 ? "together " : "")+fmt(c2/total*100,0)+'% of the total of '+trimNum(total, 2)+'.</div>';
         $("paretoResults").classList.remove("hidden");
       }
       $("paretoGo").addEventListener("click", buildPareto);
@@ -5495,10 +5757,12 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
 
         /* ======== Cpk confidence bound (Bissell 1990; Montgomery eq. 8.22) ========
            side "lower": one-sided lower bound. side "two": [lo, hi]. */
-        function cpkBound(cpk, n, conf, side){
+        /* nu: degrees of freedom of σ within when it is not n − 1 (groups: 0.9 k (m − 1) for R-bar, as Minitab does) */
+        function cpkBound(cpk, n, conf, side, nu){
           if(!(n > 1) || !isFinite(cpk)) return null;
+          if(!(nu > 0)) nu = n - 1;
           var z = side==="two" ? invPhi(1-(1-conf)/2) : invPhi(conf);
-          var se = Math.sqrt(1/(9*n) + cpk*cpk/(2*(n-1)));
+          var se = Math.sqrt(1/(9*n) + cpk*cpk/(2*nu));
           return side==="two" ? [cpk - z*se, cpk + z*se] : cpk - z*se;
         }
         /* smallest n whose lower bound reaches target, if Cpk stays at cpk */
@@ -5628,7 +5892,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           statTile("Average", fmtS(r.centre)) +
           statTile(steady ? "UCL" : "UCL (varies)", steady ? fmtS(r.points[0].ucl) : "per period") +
           statTile("LCL", steady ? (r.points[0].hasLcl ? fmtS(r.points[0].lcl) : "none") : "per period") +
-          statTile("Signals", String(r.signals.length + r.runs.length), (r.signals.length + r.runs.length) ? "warn" : "good") +
+          statTile("Signals", String(r.signals.length + r.runs.length), (r.signals.length + r.runs.length) ? "warn" : r.k < 20 ? "" : "good") +
           statTile("Spread vs model", fmt(r.sigmaZ, 2) + "×", over ? "warn" : "");
         var sigSet = {}; r.signals.forEach(function(i){ sigSet[i-1] = true; });
         $("attrChart").innerHTML = qcChartSVG({ y: r.points.map(function(p){ return pct ? p.stat*100 : p.stat; }),
@@ -5638,7 +5902,8 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var f = "";
         if(r.signals.length) f += '<div class="flag amber"><strong>Outside the limits:</strong> '+esc(r.signals.map(function(i){ return d.labels[i-1]+" ("+fmtS(r.points[i-1].stat)+")"; }).join(", "))+'. Something different happened here — find out what before it is averaged away.</div>';
         r.runs.forEach(function(run){ f += '<div class="flag amber"><strong>Shift:</strong> '+esc(d.labels[run.from-1])+' to '+esc(d.labels[run.to-1])+' — '+(run.to-run.from+1)+' periods in a row '+run.side+' the average.'+(run.side==="below" && r.signals.some(function(i){ return r.points[i-1].out==="above"; }) ? ' Check this after removing the high period(s): one big outlier lifts the average, which can make ordinary periods look low.' : '')+'</div>'; });
-        if(!r.signals.length && !r.runs.length) f += '<div class="flag green"><strong>No signals.</strong> The ups and downs are normal variation for this process. A "bad week" here is not a reason to react — reducing this level needs a change to the system (Pareto the causes).</div>';
+        if(!r.signals.length && !r.runs.length && r.k < 20) f += '<div class="flag amber"><strong>No signals so far, but only '+r.k+' periods.</strong> Limits from so few periods are rough. Take at least 20 before you call the process stable.</div>';
+        else if(!r.signals.length && !r.runs.length) f += '<div class="flag green"><strong>No signals.</strong> The ups and downs are normal variation for this process. A "bad week" here is not a reason to react — reducing this level needs a change to the system (Pareto the causes).</div>';
         if(over && lim==="standard") f += '<div class="flag amber"><strong>Over-dispersed:</strong> the data varies '+fmt(r.sigmaZ,1)+'× more than the '+(type==="p"||type==="np"?"binomial":"Poisson")+' model expects, so these standard limits are too narrow and will raise false alarms. Switch limits to Auto or Laney.</div>';
         if(over && lim==="laney") f += '<div class="flag green"><strong>Limits widened '+fmt(r.sigmaZ,2)+'× (Laney).</strong> Counts here vary more than independent events would — typical when one incident scraps a whole batch. Standard limits would flag '+std.signals.length+' period'+(std.signals.length===1?"":"s")+'; these flag '+r.signals.length+'.</div>';
         if(type==="c" && d.x.some(function(v){ return v > 0 && v !== Math.round(v); })) f += '<div class="flag amber">Some counts are not whole numbers. A c chart is for counts — for costs or hours use the SPC &amp; Capability (individuals) chart.</div>';
@@ -5699,7 +5964,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           else if(last.cls==="bad") v = '<div class="flag red"><strong>Do not run.</strong> '+esc(last.action)+'</div>';
           else v = '<div class="flag amber"><strong>Not approved yet.</strong> '+esc(last.action)+' Keep measuring until 5 greens in a row.</div>';
           h = "<tr><th>Part</th><th>Reading</th><th>Zone</th><th style='text-align:left'>Action</th></tr>" + r.steps.map(function(s, i){
-            return "<tr><td>"+(i+1)+"</td><td>"+esc(String(s.v))+"</td><td class='"+zcls(s.zone)+"'>"+PC_ZONE[s.zone]+"</td><td style='text-align:left'>"+esc(s.action)+"</td></tr>"; }).join("");
+            return "<tr><td>"+(i+1)+"</td><td>"+esc(fmt(s.v, typedDp($("pcData").value)))+"</td><td class='"+zcls(s.zone)+"'>"+PC_ZONE[s.zone]+"</td><td style='text-align:left'>"+esc(s.action)+"</td></tr>"; }).join("");
           $("pcChart").innerHTML = qcChartSVG({ y: r.steps.map(function(s){ return s.v; }), bands: bands, spec: [lsl, usl],
             ptClass: function(i){ var z = r.steps[i].zone; return z==="green" ? "qc-pt" : (z.indexOf("red")===0 ? "qc-red" : "qc-sig"); }, aria: "PRE-Control setup chart" });
           ex = "Zones: green "+qcGd(lsl+q,q)+" to "+qcGd(usl-q,q)+", yellow "+qcGd(lsl,q)+"–"+qcGd(lsl+q,q)+" and "+qcGd(usl-q,q)+"–"+qcGd(usl,q)+". Rules (Shainin / Bhote): 5 greens in a row approves the setup; a yellow restarts the count; two yellows in a row on the same side means adjust; on opposite sides means the spread is too wide; any red means stop. "+
@@ -8772,93 +9037,82 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         mmSync = false;
       });
 
-      /* BEGIN DATA E140: hardness rows [HV, HB, HRC, HRB, approx UTS MPa], null = not covered.
-         Provenance: ASTM E140 Table 1 (non-austenitic steels) for HV/HB/HRC; HRB column re-derived from E140 Table 2 (2026-11-15 audit). The UTS column is ISO 18265:2013 Table A.1 (unalloyed and low-alloy steels), interpolated on HV; null above 650 HV where Table A.1 gives no tensile value; verified 2026-11-15.
-         Edit data only via a verified data change, never by hand-tuning numbers. */
-      /* --- hardness conversion, ASTM E140 Table 1 (steel), interpolated ---
-         Rows: [HV, HB, HRC, HRB, approx UTS in MPa]; null = scale not covered
-         at that hardness in the standard table (never extrapolated). */
-      var E140 = [
-        [90,86,null,null,285],[100,95,null,null,320],[110,105,null,62,350],
-        [120,114,null,67.5,385],[130,124,null,72,415],[140,133,null,76.5,450],
-        [150,143,null,80,480],[160,152,null,83.3,510],[170,162,null,86.3,545],
-        [180,171,null,89,575],[190,181,null,91,610],[200,190,null,93,640],
-        [210,200,null,95,675],[220,209,null,96.7,705],[230,219,null,98.3,740],
-        [238,226,20,99.7,764],[240,228,20.4,100,770],[248,237,22,null,794],[260,247,24,null,835],
-        [272,258,26,null,871],[286,271,28,null,918],[302,286,30,null,971],
-        [318,301,32,null,1023],[336,318,34,null,1081],[354,335,36,null,1137],
-        [372,352,38,null,1196],[392,371,40,null,1262],[412,390,42,null,1326],
-        [434,409,44,null,1399],[458,432,46,null,1479],[484,455,48,null,1571],
-        [513,481,50,null,1676],[544,512,52,null,1789],[577,543,54,null,1908],
-        [613,577,56,null,2042],[653,615,58,null,null],[697,654,60,null,null],
-        [746,688,62,null,null],[800,739,64,null,null],[865,null,66,null,null],
-        [940,null,68,null,null],[1005,null,69,null,null],[1076,null,70,null,null]
-      ];
+      /* BEGIN DATA E140: ASTM E140 Table 1, non-austenitic steels, Rockwell C range: [HRC, HV, HBW 10/3000], null = not printed.
+         Provenance: ASTM E140-07 sample text (iTeh) and the Struers E140 conversion poster (2017); all 49 rows agree;
+         verified 2026-12-29. ASTM E140-26 is the current edition (October 2026); its tables were not seen.
+         CORRECTION 2026-12-29: HRC 64 showed HB 739, which is the HRC 65 value (E140: 722); HRC 34, 36 and 38 were 1 HB low.
+         --- hardness conversion, interpolated between printed rows, never extrapolated --- */
+      var E140C = [[68,940,null],[67,900,null],[66,865,null],[65,832,739],[64,800,722],[63,772,705],[62,746,688],[61,720,670],[60,697,654],[59,674,634],[58,653,615],[57,633,595],
+        [56,613,577],[55,595,560],[54,577,543],[53,560,525],[52,544,512],[51,528,496],[50,513,481],[49,498,469],[48,484,455],[47,471,443],[46,458,432],[45,446,421],[44,434,409],
+        [43,423,400],[42,412,390],[41,402,381],[40,392,371],[39,382,362],[38,372,353],[37,363,344],[36,354,336],[35,345,327],[34,336,319],[33,327,311],[32,318,301],[31,310,294],
+        [30,302,286],[29,294,279],[28,286,271],[27,279,264],[26,272,258],[25,266,253],[24,260,247],[23,254,243],[22,248,237],[21,243,231],[20,238,226]].reverse();
+      /* ASTM E140 Table 2, Rockwell B range: [HRB, HV and Brinell 3000 kgf, which the table prints as the same number].
+         Provenance: ASTM E140-07 sample text (iTeh) and the E140-12b text on Scribd (HRB 60 to 100); verified 2026-12-29.
+         CORRECTION 2026-12-29: this range used Brinell = 0.95 HV from ISO 18265 under the E140 heading, about 5 % low
+         against E140 (HRB 93: 190 in place of 200). The ISO figure is now shown beside it with its own name. */
+      var E140B = [[100,240],[99,234],[98,228],[97,222],[96,216],[95,210],[94,205],[93,200],[92,195],[91,190],[90,185],[89,180],[88,176],[87,172],[86,169],[85,165],[84,162],[83,159],
+        [82,156],[81,153],[80,150],[79,147],[78,144],[77,141],[76,139],[75,137],[74,135],[73,132],[72,130],[71,127],[70,125],[69,123],[68,121],[67,119],[66,117],[65,116],[64,114],[63,112],
+        [62,110],[61,108],[60,107],[59,106],[58,104],[57,103],[56,101],[55,100]].reverse();
       /* END DATA E140 */
-      /* BEGIN DATA HARD_KEYS: column index of each hardness scale in E140 rows.
-         Provenance: layout key for the ASTM E140 table above; verified 2026-11.
-         Edit data only via a verified data change, never by hand-tuning numbers. */
-      var HARD_KEYS = { hv:0, hb:1, hrc:2, hrb:3, uts:4 };
-      /* END DATA HARD_KEYS */
+      /* BEGIN DATA ISO18265: Table A.1 (unalloyed and low-alloy steels): [HV, HBW, tensile strength MPa], HBW kept only
+         where it is shown beside E140 Table 2. Provenance: ISO 18265:2013 Table A.1; verified 2026-11-15. */
+      var ISO18265 = [[90,86,285],[100,95,320],[110,105,350],[120,114,385],[130,124,415],[140,133,450],[150,143,480],[160,152,510],[170,162,545],[180,171,575],[190,181,610],[200,190,640],[210,200,675],[220,209,705],
+        [230,219,740],[240,228,770],[248,null,794],[260,null,835],[272,null,871],[286,null,918],[302,null,971],[318,null,1023],[336,null,1081],[354,null,1137],[372,null,1196],[392,null,1262],[412,null,1326],
+        [434,null,1399],[458,null,1479],[484,null,1571],[513,null,1676],[544,null,1789],[577,null,1908],[613,null,2042]];
+      /* END DATA ISO18265 */
       /* BEGIN DATA HARD_LABEL: display names of the hardness scales.
          Provenance: ASTM E140 scale names; verified 2026-11.
          Edit data only via a verified data change, never by hand-tuning numbers. */
       var HARD_LABEL = { hv:"Vickers HV", hb:"Brinell HB", hrc:"Rockwell C HRC", hrb:"Rockwell B HRB" };
       /* END DATA HARD_LABEL */
-      function hardConvert(v, fromKey){
-        var fi = HARD_KEYS[fromKey];
-        var rows = E140.filter(function(r){ return r[fi] !== null; });
-        var lo = rows[0][fi], hi = rows[rows.length - 1][fi];
-        if(v < lo || v > hi) return { out:true, lo:lo, hi:hi };
-        var a = null, b = null, exact = null;
+      /* value of column `out` where column `by` equals v, straight line between neighbouring rows; null outside the table */
+      function hardAt(rows, by, out, v){
         for(var i = 0; i < rows.length; i++){
-          if(rows[i][fi] === v){ exact = rows[i]; break; }
-          if(rows[i][fi] < v) a = rows[i];
-          if(rows[i][fi] > v && b === null) b = rows[i];
+          var a = rows[i], b = rows[i + 1];
+          if(a[by] === v) return a[out];
+          if(b && a[by] !== null && b[by] !== null && a[by] < v && b[by] > v) return a[out] === null || b[out] === null ? null : a[out] + (v - a[by]) / (b[by] - a[by]) * (b[out] - a[out]);
         }
-        var out = {};
-        if(exact){ for(var k in HARD_KEYS) out[k] = exact[HARD_KEYS[k]]; return { out:false, vals:out }; }
-        var t = (v - a[fi]) / (b[fi] - a[fi]);
-        for(var k2 in HARD_KEYS){
-          var ti = HARD_KEYS[k2];
-          out[k2] = (a[ti] !== null && b[ti] !== null) ? a[ti] + t * (b[ti] - a[ti]) : null;
-        }
-        out[fromKey] = v;
-        return { out:false, vals:out };
+        return null;
       }
+      /* one result per E140 table that covers the value (HV 238-240 and HB 226-240 are in both) */
+      function hardConvert(v, from){
+        var res = [], hv;
+        if(from !== "hrb"){
+          var by = from === "hrc" ? 0 : from === "hv" ? 1 : 2, hrc = by === 0 ? hardAt(E140C, 0, 0, v) : hardAt(E140C, by, 0, v);
+          if(hrc !== null){ hv = hardAt(E140C, by, 1, v); res.push({ table:1, hrc:hrc, hrb:null, hv:hv, hb:hardAt(E140C, by, 2, v) }); }
+        }
+        if(from !== "hrc"){
+          var by2 = from === "hrb" ? 0 : 1, hrb = hardAt(E140B, by2, 0, v);
+          if(hrb !== null){ hv = hardAt(E140B, by2, 1, v); res.push({ table:2, hrc:null, hrb:hrb, hv:hv, hb:hv, iso:hardAt(ISO18265, 0, 1, hv) }); }
+        }
+        res.forEach(function(r){ r.uts = hardAt(ISO18265, 0, 2, r.hv); });
+        return res;
+      }
+      var HARD_RANGE = { hrc:[20,68], hrb:[55,100], hv:[100,940], hb:[100,739] };
       function runHard(){
         var msgEl = $("hardMsg"), raw = $("hardVal").value.trim(), scale = $("hardScale").value;
-        if(raw === "" || !isFinite(Number(raw))){
-          $("hardResults").classList.add("hidden");
-          showMsg(msgEl, "Enter a hardness value first.");
-          return;
-        }
+        if(raw === "" || !isFinite(Number(raw))){ $("hardResults").classList.add("hidden"); showMsg(msgEl, "Enter a hardness value first."); return; }
         var v = Number(raw), res = hardConvert(v, scale);
-        if(res.out){
+        if(!res.length){
           $("hardResults").classList.add("hidden");
-          showMsg(msgEl, "Outside the standard table range for " + HARD_LABEL[scale] + " (" + res.lo + "–" + res.hi + ") — no conversion shown rather than a made-up number.");
+          showMsg(msgEl, "Outside the ASTM E140 tables for " + HARD_LABEL[scale] + " (" + HARD_RANGE[scale][0] + "–" + HARD_RANGE[scale][1] + "), so no conversion is shown.");
           return;
         }
         hideMsg(msgEl);
-        var hv = res.vals.hv, hb = res.vals.hb, hrc = res.vals.hrc, hrb = res.vals.hrb, uts = res.vals.uts;
-        function hvFmt(x){ return x === null ? "—" : String(Math.round(x)); }
-        function rcFmt(x){ return x === null ? "—" : fmt(x, 1); }
-        $("hardTiles").innerHTML =
-          statTile("Brinell HB (BHN)", hvFmt(hb), scale === "hb" ? "good" : "") +
-          statTile("Rockwell C (HRC)", rcFmt(hrc), scale === "hrc" ? "good" : "") +
-          statTile("Rockwell B (HRB)", rcFmt(hrb), scale === "hrb" ? "good" : "") +
-          statTile("Vickers (HV)", hvFmt(hv), scale === "hv" ? "good" : "") +
-          statTile("Approx tensile (UTS)", uts === null ? "—" : String(Math.round(uts)) + " MPa") +
-          statTile("Approx tensile (UTS)", uts === null ? "—" : fmt(uts / 6.89476, 0) + " ksi");
-        var missing = [];
-        if(hb === null) missing.push("Brinell HB");
-        if(hrc === null) missing.push("Rockwell C");
-        if(hrb === null) missing.push("Rockwell B");
-        if(hv === null) missing.push("Vickers HV");
-        if(uts === null) missing.push("tensile strength");
-        $("hardNote").innerHTML = (missing.length ?
-          '<div class="flag amber"><strong>Not covered at this hardness:</strong> ' + esc(missing.join(", ")) + ' — the standard table does not cover that scale at this hardness, so it is shown as — rather than extrapolated.</div>' : "") +
-          '<div class="flag green">Approximate conversions for steel per ASTM E140 — for reference only, not for acceptance decisions.</div>';
+        function whole(x){ return x === null ? "—" : String(Math.round(x)); }
+        function one(x){ return x === null ? "—" : fmt(x, 1); }
+        $("hardTiles").innerHTML = res.map(function(r){
+          var t = statTile("Brinell HB (BHN)", whole(r.hb), scale === "hb" ? "good" : "") +
+            (r.table === 1 ? statTile("Rockwell C (HRC)", one(r.hrc), scale === "hrc" ? "good" : "") : statTile("Rockwell B (HRB)", one(r.hrb), scale === "hrb" ? "good" : "")) +
+            statTile("Vickers (HV)", whole(r.hv), scale === "hv" ? "good" : "") +
+            statTile("Approx tensile (MPa)", r.uts === null ? "—" : whole(r.uts)) + statTile("Approx tensile (ksi)", r.uts === null ? "—" : fmt(r.uts / 6.89476, 0));
+          return (res.length > 1 ? '<p class="small" style="grid-column:1/-1;margin:8px 0 0"><strong>' + (r.table === 1 ? "Read on the Rockwell C table" : "Read on the Rockwell B table") + '</strong></p>' : "") + t;
+        }).join("");
+        var note = "", b = res.filter(function(r){ return r.table === 2; })[0];
+        if(res.length > 1) note += '<div class="flag amber"><strong>Two answers.</strong> The two E140 tables overlap here and do not agree exactly. Use the scale named on the drawing.</div>';
+        if(b && b.iso !== null && Math.round(b.iso) !== Math.round(b.hb)) note += '<div class="flag amber"><strong>Brinell differs between standards in this range.</strong> ASTM E140 gives ' + whole(b.hb) + ' HB, ISO 18265 gives ' + whole(b.iso) + ' HB for the same Vickers value. Near a limit, test in the scale the drawing asks for.</div>';
+        if(res[0].hb === null) note += '<div class="flag amber">E140 prints no Brinell value above 65 HRC.</div>';
+        $("hardNote").innerHTML = note + '<div class="flag green">Approximate conversions for non-austenitic steel, for reference only, not for acceptance.</div>';
         $("hardResults").classList.remove("hidden");
       }
       $("hardGo").addEventListener("click", runHard);
@@ -9013,8 +9267,10 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var v = Number(raw), Z = null, ppm = null;
         if(from === "cpk"){
           if(v < 0){ $("sigResults").classList.add("hidden"); showMsg(msgEl, "Cpk can't be negative for this conversion."); return; }
-          Z = 3 * v;
-          ppm = shift ? normCdf(-Z) * 1e6 : 2 * normCdf(-Z) * 1e6;
+          /* Z is the distance to the nearer limit after the drift. Until 2026-12-29 the drift was not taken off a typed Cpk,
+             so Cpk 2.00 showed 0.001 DPMO and "7.5 sigma" in place of 3.4 DPMO and 6 sigma. */
+          Z = shift ? 3 * v - 1.5 : 3 * v;
+          ppm = shift ? normSf(Z) * 1e6 : 2 * normCdf(-Z) * 1e6;
         } else if(from === "ppm"){
           if(v <= 0 || v >= 1e6){ $("sigResults").classList.add("hidden"); showMsg(msgEl, "Enter a PPM between 0 and 1,000,000."); return; }
           ppm = v;
@@ -9025,16 +9281,15 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           Z = shift ? invNormCdf(1 - ppm / 1e6) : invNormCdf(1 - ppm / 2e6);
         }
         hideMsg(msgEl);
-        var cpk = Z / 3;
-        var sigmaLevel = shift ? Z + 1.5 : Z;
+        var sigmaLevel = shift ? Z + 1.5 : Z, cpk = sigmaLevel / 3;
         var yieldPct = 100 - ppm / 10000;
         $("sigTiles").innerHTML =
           statTile(shift ? "DPMO (shifted, one tail)" : "Expected PPM (centred, two tails)", fmtPpm(ppm), "good") +
-          statTile("Yield", fmt(yieldPct, yieldPct >= 99.99 ? 4 : 2) + "%") +
-          statTile("Cpk equivalent", fmt(cpk, 2)) +
+          statTile("Yield", yieldPct > 99.99995 ? "> 99.9999%" : fmt(yieldPct, yieldPct >= 99.99 ? 4 : 2) + "%") +
+          (shift ? statTile("Cpk today (centred)", fmt(cpk, 2)) + statTile("Cpk after the 1.5σ drift", fmt(Z / 3, 2)) : statTile("Cpk equivalent", fmt(cpk, 2))) +
           statTile(shift ? "Sigma level (with 1.5σ shift)" : "Sigma level Z (= 3 × Cpk)", fmt(sigmaLevel, 2));
         $("sigMeaning").innerHTML = "<strong>What this means:</strong> " + (shift
-          ? "With the 1.5σ shift, the quoted sigma level speaks the Motorola convention: a process centred today is assumed to drift 1.5σ long-term, so DPMO is counted on the near tail only. \"6 sigma = 3.4 DPMO\" is true only in this language."
+          ? "With the 1.5σ shift, a process that is centred today is assumed to drift by 1.5σ in the long run, so defects are counted after the drift and on that side only. Six sigma is Cpk 2.00 today, 1.50 after the drift, and 3.4 DPMO. Quote a sigma level only together with this assumption."
           : "Without a shift, PPM counts both spec tails of a centred process — the same convention the SPC tool uses. Cpk 1.33 means roughly 66 defective parts per million; 1.00 means roughly 2,700.");
         $("sigResults").classList.remove("hidden");
         flash($("sigTiles"));
@@ -12599,6 +12854,13 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         f:[-6,-10,-13,-16,-20,-25,-30,-36,-43,-50,-56,-62,-68], g:[-2,-4,-5,-6,-7,-9,-10,-12,-14,-15,-17,-18,-20], h:[0,0,0,0,0,0,0,0,0,0,0,0,0] };
       var FT_EI = { k:[0,1,1,1,2,2,2,3,3,4,4,4,5], m:[2,4,6,7,8,9,11,13,15,17,20,21,23], n:[4,8,10,12,15,17,20,23,27,31,34,37,40], p:[6,12,15,18,22,26,32,37,43,50,56,62,68] };
       /* END DATA FT_286 */
+      /* BEGIN DATA FT_RS: lower deviation ei (µm) of shafts r and s, which change inside the ISO 286-1 size ranges above 50 mm.
+         Rows [up to and including mm, r, s].
+         Provenance: machiningcharts.com ISO 286-2 r6 and s6 limits (all 25 ranges) and machiningdoctor.com fundamental
+         deviations r and s (all 25 ranges); r also Simply Bearings r6 and sfp.tw r6. No disagreement; verified 2026-12-29. */
+      var FT_RS = [[3,10,14],[6,15,19],[10,19,23],[18,23,28],[30,28,35],[50,34,43],[65,41,53],[80,43,59],[100,51,71],[120,54,79],[140,63,92],[160,65,100],[180,68,108],
+        [200,77,122],[225,80,130],[250,84,140],[280,94,158],[315,98,170],[355,108,190],[400,114,208],[450,126,232],[500,132,252]];
+      /* END DATA FT_RS */
       function ftRange(D){ for(var i = 0; i < FT_R.length; i++){ if(D > FT_R[i][0] && D <= FT_R[i][1]) return i; } return -1; }
       /* returns {up, lo} in µm, or null if the class is not offered */
       function ftDev(letter, grade, D){
@@ -12607,6 +12869,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         if(!hole){
           if(FT_ES[low]) return { up:FT_ES[low][r], lo:FT_ES[low][r] - IT };
           if(low === "js") return { up:IT / 2, lo:-IT / 2 };
+          if(low === "r" || low === "s"){ for(var q = 0; q < FT_RS.length; q++) if(D <= FT_RS[q][0]){ var e = FT_RS[q][low === "r" ? 1 : 2]; return { up:e + IT, lo:e }; } return null; }
           if(FT_EI[low]){ var ei = low === "k" && grade > 7 ? 0 : FT_EI[low][r]; return { up:ei + IT, lo:ei }; }
           return null;
         }
@@ -12625,8 +12888,8 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       }
 
       var FT_HOLES = ["E7","E8","F6","F7","F8","G6","G7","H6","H7","H8","H9","H10","H11","JS6","JS7","JS8","K6","K7","K8","M6","M7","M8","N6","N7","N8","P6","P7","P8"];
-      var FT_SHAFTS = ["d8","d9","d10","e7","e8","e9","f6","f7","f8","g5","g6","g7","h5","h6","h7","h8","h9","h10","h11","js5","js6","js7","k5","k6","k7","m5","m6","m7","n5","n6","n7","p5","p6"];
-      var FT_PRESETS = [["", "— pick a common fit —"],["H9/d9","H9/d9 — free running (loose, low precision)"],["H8/f7","H8/f7 — close running (bushings, pistons in guides)"],["H7/g6","H7/g6 — sliding (precise location, moves freely)"],["H7/h6","H7/h6 — locational clearance (snug, can be assembled by hand)"],["H7/k6","H7/k6 — locational transition (accurate location, light tap)"],["H7/n6","H7/n6 — locational transition, tighter"],["H7/p6","H7/p6 — locational interference (pressed, no torque)"]];
+      var FT_SHAFTS = ["d8","d9","d10","e7","e8","e9","f6","f7","f8","g5","g6","g7","h5","h6","h7","h8","h9","h10","h11","js5","js6","js7","k5","k6","k7","m5","m6","m7","n5","n6","n7","p5","p6","r6","s6"];
+      var FT_PRESETS = [["", "— pick a common fit —"],["H9/d9","H9/d9 — free running (loose, low precision)"],["H8/f7","H8/f7 — close running (bushings, pistons in guides)"],["H7/g6","H7/g6 — sliding (precise location, moves freely)"],["H7/h6","H7/h6 — locational clearance (snug, can be assembled by hand)"],["H7/k6","H7/k6 — locational transition (accurate location, light tap)"],["H7/n6","H7/n6 — locational transition, tighter"],["H7/p6","H7/p6 — locational interference (pressed, no torque)"],["H7/r6","H7/r6 — light press fit"],["H7/s6","H7/s6 — medium press or shrink fit (steel parts)"]];
       function ftSplit(c){ var m = /^([A-Za-z]+)(\d+)$/.exec(c); return { l:m[1], g:parseInt(m[2], 10) }; }
       function ftRender(){
         var o = $("ftOut"), v = Number($("ftSize").value), unit = $("ftUnit").value;
@@ -12639,12 +12902,15 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var hMax = D + h.up / 1000, hMin = D + h.lo / 1000, sMax = D + s.up / 1000, sMin = D + s.lo / 1000;
         var cMax = (h.up - s.lo), cMin = (h.lo - s.up);
         var kind = cMin >= 0 ? "Clearance fit — always slides" : (cMax <= 0 ? "Interference fit — must be pressed or shrunk" : "Transition fit — may slide or may need a light press");
-        function mmv(x){ return trimNum(x, 3); } function inv(x){ return trimNum(x / 25.4, 4); }
+        /* fixed decimals, so limits line up and a limit is never rounded by more than a tenth of a micron in inches */
+        var half = [h.up, h.lo, s.up, s.lo].some(function(x){ return x % 1; }) || (D * 1000) % 1 > 1e-6;
+        function mmv(x){ return x.toFixed(half ? 4 : 3); } function inv(x){ return (x / 25.4).toFixed(5); }
+        function rng(a, b, d){ return (a / 25400).toFixed(d) + " to " + (b / 25400).toFixed(d) + " in"; }
         function um(x){ return (x > 0 ? "+" : "") + trimNum(x, 1) + " µm"; }
         var rows = [
           ["Hole " + $("ftHole").value, mmv(hMin) + " – " + mmv(hMax) + " mm", inv(hMin) + " – " + inv(hMax) + " in", um(h.lo) + " / " + um(h.up)],
           ["Shaft " + $("ftShaft").value, mmv(sMin) + " – " + mmv(sMax) + " mm", inv(sMin) + " – " + inv(sMax) + " in", um(s.lo) + " / " + um(s.up)],
-          [cMin >= 0 ? "Clearance" : (cMax <= 0 ? "Interference" : "Clearance (−) / interference (+)"), cMin >= 0 ? (trimNum(cMin, 1) + " to " + trimNum(cMax, 1) + " µm") : (cMax <= 0 ? (trimNum(-cMax, 1) + " to " + trimNum(-cMin, 1) + " µm interference") : ("from " + trimNum(-cMin, 1) + " µm interference to " + trimNum(cMax, 1) + " µm clearance")), trimNum(cMin / 25400, 5) + " to " + trimNum(cMax / 25400, 5) + " in", ""]
+          [cMin >= 0 ? "Clearance" : (cMax <= 0 ? "Interference" : "Clearance or interference"), cMin >= 0 ? (trimNum(cMin, 1) + " to " + trimNum(cMax, 1) + " µm") : (cMax <= 0 ? (trimNum(-cMax, 1) + " to " + trimNum(-cMin, 1) + " µm interference") : ("from " + trimNum(-cMin, 1) + " µm interference to " + trimNum(cMax, 1) + " µm clearance")), cMin >= 0 ? rng(cMin, cMax, 5) : cMax <= 0 ? rng(-cMax, -cMin, 5) + " interference" : "from " + (-cMin / 25400).toFixed(5) + " in interference to " + (cMax / 25400).toFixed(5) + " in clearance", ""]
         ];
         var t = "<h3>" + esc(trimNum(v, 4) + " " + unit + " " + $("ftHole").value + "/" + $("ftShaft").value) + " — " + esc(kind) + '</h3><table class="grid"><thead><tr><th>Feature</th><th>mm</th><th>inch</th><th>Deviation</th></tr></thead><tbody>' +
           rows.map(function(x){ return "<tr><td>" + esc(x[0]) + "</td><td>" + esc(x[1]) + "</td><td>" + esc(x[2]) + "</td><td>" + esc(x[3]) + "</td></tr>"; }).join("") + "</tbody></table>";
@@ -13066,6 +13332,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         chk.errors.forEach(function(e){ h += '<div class="flag red"><strong>Not a valid callout:</strong> ' + esc(e) + '</div>'; });
         chk.warns.forEach(function(e){ h += '<div class="flag amber">' + esc(e) + '</div>'; });
         var mean = [];
+        var noTol = f.tol === null; if(noTol) f.tol = 0;
         var zoneTxt = f.dia && c.dia ? "a cylinder Ø" + trimNum(f.tol, 4) : (c.cat === "Runout" ? "a full indicator movement of " + trimNum(f.tol, 4) : "a zone " + trimNum(f.tol, 4) + " wide");
         var rel = c.id === "pos" ? ", centred on the true position given by the basic (boxed) dimensions" : c.id === "perp" ? ", at 90° to the datum" : c.id === "par" ? ", parallel to the datum" : c.id === "ang" ? ", at the basic angle to the datum" : "";
         if(c.cat === "Runout") mean.push("While the part turns 360° about the datum axis (" + (ds.map(function(d){ return d.l; }).join(", ") || "?") + "), the indicator on " + (fos ? "the feature's surface" : "the surface") + " must move no more than " + trimNum(f.tol, 4) + (c.id === "trun" ? " over the whole surface (indicator also travelling along it)." : " at any one circle (each circle on its own)."));
@@ -13079,6 +13346,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         if(f.proj) mean.push("Ⓟ: the zone is projected " + trimNum(f.proj, 3) + " out of the part, where the mating part (bolt, stud, pin) sits, so a tilted hole is caught.");
         if(f.ft === "F") mean.push("Ⓕ: checked in the free state — the part is not clamped or restrained.");
         if(f.ft === "T") mean.push("Ⓣ: only the plane touching the high points of the surface must be within the zone, not every point.");
+        if(noTol) mean = ["Enter the tolerance from the drawing to see what the frame means."];
         h += '<h4>What it means</h4><ul class="gdlist">' + mean.map(function(m){ return '<li>' + esc(m) + '</li>'; }).join("") + '</ul>';
         h += '<h4>' + gdIcon(c.id, 18) + ' ' + esc(c.name) + ' — the rule</h4><p class="small"><strong>Category:</strong> ' + c.cat + ' · <strong>Datums:</strong> ' + ({ none: "not allowed", optional: "optional", required: "required" })[c.datum] + ' · <strong>Ⓜ / Ⓛ:</strong> ' + (c.mod ? "allowed on a feature of size" : "not allowed") + '<br><strong>Zone:</strong> ' + esc(c.zone) + '<br>' + esc(c.note) + '</p>';
         /* calculators that fit */
@@ -13326,7 +13594,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           var card = sec.querySelector(".card") || sec; if(card.querySelector(".suggest")) return;
           var p = document.createElement("p"); p.className = "small suggest"; p.style.marginTop = "12px";
           p.innerHTML = '<button type="button" class="ghost" style="min-height:44px;padding:4px 14px">Suggest a change</button> <span class="sg-msg" role="status"></span>';
-          card.appendChild(p);
+          (card.querySelector(":scope > .dkB") || card).appendChild(p);
           var btn = p.querySelector("button"), msg = p.querySelector(".sg-msg");
           btn.addEventListener("click", function(){
             copy(note(sec), function(ok, txt){
@@ -13381,15 +13649,38 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           return;
         }
         hideMsg(msgEl);
-        var rss = Math.sqrt(ss);
+        var rss = Math.sqrt(ss), lo = $("suMin").value.trim(), hi = $("suMax").value.trim();
+        var gLo = lo === "" ? null : Number(lo), gHi = hi === "" ? null : Number(hi);
+        if((gLo !== null && !isFinite(gLo)) || (gHi !== null && !isFinite(gHi)) || (gLo !== null && gHi !== null && gHi <= gLo)){
+          $("suResults").classList.add("hidden"); showMsg(msgEl, "Check the allowed gap: the largest must be bigger than the smallest."); return;
+        }
+        /* as many decimals as were typed, never fewer than 3; the RSS tolerance gets one more */
+        var dp = 3; rows.forEach(function(r){ r.querySelectorAll("input[type=number]").forEach(function(i){ dp = Math.max(dp, typedDp(i.value)); }); });
+        dp = Math.min(7, Math.max(dp, typedDp(lo), typedDp(hi)));
         $("suTiles").innerHTML =
-          statTile("Nominal gap", fmt(nom, 3), "good") +
-          statTile("Worst-case tolerance", "± " + fmt(wc, 4)) +
-          statTile("Worst-case min", fmt(nom - wc, 3), "warn") +
-          statTile("Worst-case max", fmt(nom + wc, 3), "warn") +
-          statTile("RSS tolerance", "± " + fmt(rss, 4)) +
-          statTile("RSS min", fmt(nom - rss, 3)) +
-          statTile("RSS max", fmt(nom + rss, 3));
+          statTile("Nominal gap", fmt(nom, dp)) +
+          statTile("Worst-case tolerance", "± " + fmt(wc, dp)) +
+          statTile("Worst-case min", fmt(nom - wc, dp)) +
+          statTile("Worst-case max", fmt(nom + wc, dp)) +
+          statTile("RSS tolerance", "± " + fmt(rss, dp + 1)) +
+          statTile("RSS min", fmt(nom - rss, dp + 1)) +
+          statTile("RSS max", fmt(nom + rss, dp + 1));
+        var eps = 1e-9 * Math.max(1, Math.abs(nom)), need = gLo !== null || gHi !== null, v = "";
+        if(need){
+          var wcOk = (gLo === null || nom - wc >= gLo - eps) && (gHi === null || nom + wc <= gHi + eps);
+          var rsOk = (gLo === null || nom - rss >= gLo - eps) && (gHi === null || nom + rss <= gHi + eps);
+          var sg = rss / 3, out = sg > 0 ? (gLo === null ? 0 : normCdf((gLo - nom) / sg)) + (gHi === null ? 0 : normSf((gHi - nom) / sg)) : 0;
+          var share = out * 1e6 < 1 ? "fewer than 1 in a million assemblies" : out < 0.001 ? "about " + fmt(out * 1e6, 0) + " in a million assemblies" : "about " + fmt(out * 100, out < 0.1 ? 1 : 0) + "% of assemblies";
+          v = wcOk ? '<div class="flag green"><strong>Always fits.</strong> Even with every part at its worst limit, the gap stays inside the allowed range.</div>'
+            : rsOk ? '<div class="flag amber"><strong>Fits by statistics, not by worst case.</strong> Extreme parts can miss the allowed gap: ' + share + ', if every process is centred and capable (tolerance = ±3σ).</div>'
+            : '<div class="flag red"><strong>Does not fit reliably.</strong> Expect ' + share + ' outside the allowed gap, even if every process is centred. Change a nominal or tighten the largest contributor below.</div>';
+        } else if(nom - wc < -eps) v = '<div class="flag amber"><strong>Interference is possible.</strong> The worst-case gap goes below zero. Enter the allowed gap above to get a verdict.</div>';
+        $("suVerdict").innerHTML = v;
+        var parts = []; rows.forEach(function(r){ var i = r.querySelectorAll("input"), t = Number(i[2].value); if(i[1].value.trim() !== "" && t > 0) parts.push([i[0].value.trim() || "unnamed", t]); });
+        parts.sort(function(a, b){ return b[1] - a[1]; });
+        $("suShare").innerHTML = ss > 0 ? '<table class="dtable"><tr><th style="text-align:left">Dimension</th><th>± tolerance</th><th>Share of the variation</th></tr>' +
+          parts.map(function(p){ return "<tr><td style='text-align:left'>" + esc(p[0]) + "</td><td>" + trimNum(p[1], 7) + "</td><td>" + fmt(p[1] * p[1] / ss * 100, 0) + "%</td></tr>"; }).join("") + "</table>" +
+          '<p class="small">Tightening the first row does the most. The share uses squared tolerances, as RSS does.</p>' : '<p class="small">All tolerances are zero.</p>';
         $("suResults").classList.remove("hidden");
         flash($("suTiles"));
       }
@@ -13401,6 +13692,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           /* BEGIN DATA DEMO_STACKUP: Stack-up Example: 5-dimension chain.
              Provenance: fixed demonstration data; verified 2026-11.
              Edit data only via a verified data change, never by hand-tuning numbers. */
+          $("suMin").value = "6.5"; $("suMax").value = "7.5";
           suAddRow("A", 50, 0.10, 1); suAddRow("B", 20, 0.05, -1); suAddRow("C", 15, 0.05, -1); suAddRow("D", 10, 0.08, -1); suAddRow("E", 2, 0.02, 1);
           /* END DATA DEMO_STACKUP */
           $("suDemoBanner").classList.remove("hidden");
@@ -13526,12 +13818,14 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         var s = spcState, st = s.st, lines = interpLines("SPC & CAPABILITY RESULTS — SPC Chart", demoFlags.data);
         if(s.name) lines.push("Characteristic: " + s.name);
         lines.push("N: " + st.n);
-        lines.push("Mean: " + fmt(st.xbar));
-        lines.push("Sigma within (MRbar/d2): " + fmt(st.sdW));
-        lines.push("Sigma overall (s): " + fmt(st.sdO));
-        lines.push("Control limits (UCL / LCL): " + fmt(st.ucl) + " / " + fmt(st.lcl));
-        lines.push("LSL: " + (s.lsl === null ? "not entered" : fmt(s.lsl)));
-        lines.push("USL: " + (s.usl === null ? "not entered" : fmt(s.usl)));
+        var dp = Math.max(4, st.dp || 4), S = st.sub;
+        if(S) lines.push("Sampling: " + S.k + " groups of " + S.m + " parts");
+        lines.push("Mean: " + fmt(st.xbar, dp));
+        lines.push("Sigma within (" + (S ? (S.useR ? "Rbar/d2" : "sbar/c4") : "MRbar/d2") + "): " + fmtSd(st.sdW, dp));
+        lines.push("Sigma overall (s): " + fmtSd(st.sdO, dp));
+        lines.push("Control limits" + (S ? " for the averages" : "") + " (UCL / LCL): " + fmt(st.ucl, dp) + " / " + fmt(st.lcl, dp));
+        lines.push("LSL: " + (s.lsl === null ? "not entered" : trimNum(s.lsl, 8)));
+        lines.push("USL: " + (s.usl === null ? "not entered" : trimNum(s.usl, 8)));
         if(st.cap){
           lines.push("Cp: " + (st.cap.cp === null ? "—" : fmt2(st.cap.cp)));
           lines.push("Cpk: " + (st.cap.cpk === null ? "—" : fmt2(st.cap.cpk)));
@@ -13541,11 +13835,13 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         } else {
           lines.push("Capability indices: not calculated (no spec limits were entered).");
         }
-        lines.push("Points out of spec: " + st.outSpec.length + (st.outSpec.length ? " (part " + st.outSpec.join(", ") + ")" : ""));
-        lines.push("Points out of control: " + st.outCtrl.length + (st.outCtrl.length ? " (part " + st.outCtrl.join(", ") + ")" : ""));
-        st.runs.forEach(function(r){ lines.push("Run signal: parts " + r.from + "–" + r.to + " sit on the " + r.side + " side of the centre line (8+ in a row)."); });
-        st.trends.forEach(function(t){ lines.push("Trend signal: parts " + t.from + "–" + t.to + " " + (t.dir==="rising"?"rise":"fall") + " steadily (6+ in a row)."); });
-        lines.push("", "Stated assumptions: individuals (I) chart; within sigma estimated from the mean moving range (MRbar / d2, d2 = 1.128); Cp/Cpk use the within sigma, Pp/Ppk and expected PPM use the overall sigma; capability and PPM assume a stable process and an approximately normal distribution. No raw measurement values are included in this summary.");
+        var ooc = st.outCtrl.concat(st.both).sort(function(a, b){ return a - b; }), sprd = S ? S.out : st.mrOut, word = S ? "group" : "part";
+        lines.push("Readings out of spec: " + st.outSpec.length + (st.outSpec.length ? " (" + (S ? "reading" : "part") + " " + st.outSpec.join(", ") + ")" : ""));
+        lines.push("Points out of control: " + ooc.length + (ooc.length ? " (" + word + " " + ooc.join(", ") + ")" : ""));
+        lines.push("Spread chart (" + (S ? (S.useR ? "range" : "standard deviation") : "moving range") + ") out of control: " + sprd.length + (sprd.length ? " (" + word + " " + sprd.join(", ") + ")" : ""));
+        st.runs.forEach(function(r){ lines.push("Run signal: " + word + "s " + r.from + "–" + r.to + " sit on the " + r.side + " side of the centre line (8+ in a row)."); });
+        st.trends.forEach(function(t){ lines.push("Trend signal: " + word + "s " + t.from + "–" + t.to + " " + (t.dir==="rising"?"rise":"fall") + " steadily (6+ in a row)."); });
+        lines.push("", "Stated assumptions: " + (S ? "averages chart with a " + (S.useR ? "range" : "standard deviation") + " chart; within sigma estimated from " + (S.useR ? "the mean range (Rbar / d2)" : "the mean standard deviation (sbar / c4)") : "individuals (I) and moving range chart; within sigma estimated from the mean moving range (MRbar / d2, d2 = 1.128)") + "; Cp/Cpk use the within sigma, Pp/Ppk and expected PPM use the overall sigma; capability and PPM assume a stable process and an approximately normal distribution. No raw measurement values are included in this summary.");
         lines.push("", "Please answer:");
         lines.push("1. Is the process capable and stable?");
         lines.push("2. What is the biggest risk in these results?");
@@ -13584,16 +13880,16 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       function buildGrrAiText(){
         var g = grrLast, lines = interpLines("GAGE R&R RESULTS — SPC Chart (crossed study, ANOVA method, AIAG MSA)", demoFlags.grr);
         lines.push("Study setup: " + g.o + " operators × " + g.p + " parts × " + g.r + " trials");
-        lines.push("Tolerance (USL − LSL): " + (g.tol === null ? "not entered" : fmt(g.tol)));
-        lines.push("EV (repeatability, std dev): " + fmt(g.EV, 5));
-        lines.push("AV (reproducibility, std dev): " + fmt(g.AV, 5));
-        lines.push("GRR (combined, std dev): " + fmt(g.GRR, 5));
-        lines.push("PV (part variation, std dev): " + fmt(g.PV, 5));
-        lines.push("TV (total variation, std dev): " + fmt(g.TV, 5));
+        lines.push("Tolerance (USL − LSL): " + (g.tol === null ? "not entered" : trimNum(g.tol, 8)));
+        lines.push("EV (repeatability, std dev): " + fmtSd(g.EV, 5));
+        lines.push("AV (reproducibility, std dev): " + fmtSd(g.AV, 5));
+        lines.push("GRR (combined, std dev): " + fmtSd(g.GRR, 5));
+        lines.push("PV (part variation, std dev): " + fmtSd(g.PV, 5));
+        lines.push("TV (total variation, std dev): " + fmtSd(g.TV, 5));
         lines.push("%GRR of tolerance (6 sigma): " + (g.pctTol === null ? "— (no tolerance entered)" : fmt(g.pctTol, 1) + "%"));
         lines.push("%GRR of study variation: " + (g.pctStudy === null ? "—" : fmt(g.pctStudy, 1) + "%"));
         lines.push("ndc (number of distinct categories): " + (g.ndc === null ? "—" : g.ndc));
-        g.opMean.forEach(function(v, i){ lines.push("Operator " + "ABC"[i] + " average: " + fmt(v)); });
+        g.opMean.forEach(function(v, i){ lines.push("Operator " + "ABC"[i] + " average: " + fmt(v, Math.max(4, grrDp(g.x) + 1))); });
         lines.push("Operator × part interaction: " + (g.pooled ? "not significant at alpha = 0.25 — pooled into the error term." : "kept in the model (significant at alpha = 0.25)."));
         lines.push("AIAG verdict: " + (g.verdict || ""));
         lines.push("", "Stated assumptions: crossed ANOVA per AIAG MSA; %GRR figures use the 6-sigma basis; operator averages are study results, and no individual readings are included in this summary.");
@@ -13801,22 +14097,22 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       function spcV19Decorate(){
         var s = spcState;
         if(!s){ spcV19Clear(); return; }
-        var st = s.st, F = spcChartFrame(s.vals, st, s.lsl, s.usl);
+        var st = s.st, F = spcChartFrame(s.plot, st, st.sub ? null : s.lsl, st.sub ? null : s.usl);
         var x0 = F.padL, wd = F.W - F.padR - F.padL;
         function band(a, b, cls){
           var ya = F.Y(a), yb = F.Y(b);
           return '<rect class="' + cls + '" x="' + x0 + '" y="' + Math.min(ya, yb) + '" width="' + wd + '" height="' + Math.abs(yb - ya) + '"/>';
         }
-        var c = st.xbar, sg = st.sdW, z = "";
+        var c = st.xbar, sg = st.sdZ, z = "";
         z += band(c + 2 * sg, st.ucl, "zone-a") + band(st.lcl, c - 2 * sg, "zone-a");
         z += band(c + sg, c + 2 * sg, "zone-b") + band(c - 2 * sg, c - sg, "zone-b");
         z += band(c - sg, c + sg, "zone-c");
         $("spcZones").innerHTML = spcLayerSVG(F, z);
         /* ring every point the existing classification flagged */
         var rings = "";
-        st.outCtrl.concat(st.outSpec).forEach(function(n){
+        st.outCtrl.concat(st.sub ? [] : st.outSpec).forEach(function(n){
           var i = n - 1;
-          rings += '<circle class="ooc-ring" cx="' + F.X(i) + '" cy="' + F.Y(s.vals[i]) + '" r="8.5"/>';
+          rings += '<circle class="ooc-ring" cx="' + F.X(i) + '" cy="' + F.Y(s.plot[i]) + '" r="8.5"/>';
         });
         $("spcRings").innerHTML = spcLayerSVG(F, rings);
         /* status ring: read from the flags the existing code rendered
@@ -14659,7 +14955,10 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
       (function(){
         var el = function(id){ return document.getElementById(id); };
         if(!el("pgFeat")) return;
-        function f(v){ return el("pgUnit").value === "mm" ? v.toFixed(5).replace(/0+$/, "").replace(/\.$/, "") + " mm" : v.toFixed(6).replace(/0+$/, "").replace(/\.$/, "") + '"'; }
+        /* at least 4 decimals in inches and 3 in millimetres, more only when the gauge tolerance needs them */
+        function f(v){ var mm = el("pgUnit").value === "mm", least = mm ? 3 : 4, t = v.toFixed(mm ? 5 : 6);
+          while(/0$/.test(t) && t.length - t.indexOf(".") - 1 > least) t = t.slice(0, -1);
+          return t + (mm ? " mm" : '"'); }
         function render(){
           var u = el("pgUnit").value, mn = parseFloat(el("pgMin").value), mx = parseFloat(el("pgMax").value), out = el("pgOut");
           if(!(mn > 0) || !(mx > 0)){ out.innerHTML = '<p class="small">Enter the feature minimum and maximum.</p>'; return; }
@@ -14673,7 +14972,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           h += '<div class="tfplain"><h3 style="margin-top:12px">What this means</h3><ul class="small">';
           h += "<li>Class <strong>" + r.cls + "</strong>" + (r.auto ? " — the widest (cheapest) class whose tolerance is within 10 % of the part tolerance (" + f(r.partTol) + ")" : "") + ". Gauge tolerance: GO " + f(r.tG) + ", NO-GO " + f(r.tN) + " — together " + pct + " % of the part tolerance.</li>";
           h += "<li>Each gauge's tolerance is placed <strong>inside</strong> the part limits, so a gauge can never accept a bad part; the cost is that a few good parts right at the limit may be rejected.</li>";
-          h += "<li>" + (hole ? "The GO plug must enter the hole along its full length; the NO-GO plug must not enter." : "The GO ring must pass over the pin along its full length; the NO-GO ring must not pass.") + " A part that fails GO is undersize " + (hole ? "(hole too small)" : "(pin too large)") + ".</li>";
+          h += "<li>" + (hole ? "The GO plug must enter the hole along its full length; the NO-GO plug must not enter." : "The GO ring must pass over the pin along its full length; the NO-GO ring must not pass.") + " A part that fails GO is " + (hole ? "undersize (hole too small)" : "oversize (pin too large)") + ".</li>";
           if(!r.auto && r.share > 0.2) h += '<li class="warn"><strong>Note:</strong> the gauges use ' + pct + " % of the part tolerance — a tighter class would reject fewer good parts.</li>";
           h += "<li>Order by class and size, e.g. \u201c" + (hole ? "plug" : "ring") + " gauge " + f(hole ? r.go[0] : r.go[1]) + " GO class " + r.cls + "\u201d, and accept each gauge on its calibration certificate.</li></ul></div>";
           out.innerHTML = h;
@@ -15339,7 +15638,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         setTimeout(route, 0);
 
         /* ---- saved SPC studies ---- */
-        function readForm(){ return { name:$("spcName").value.trim(), data:$("spcData").value, lsl:$("spcLSL").value, usl:$("spcUSL").value }; }
+        function readForm(){ return { name:$("spcName").value.trim(), data:$("spcData").value, lsl:$("spcLSL").value, usl:$("spcUSL").value, mode:$("spcMode").value, sub:$("spcSub").value }; }
         function count(txt){ return (String(txt).match(/-?\d*\.?\d+(?:[eE][-+]?\d+)?/g) || []).length; }
         function drawSaved(){
           var all = LS.get("spc.studies", []), out = $("spcSavedList");
@@ -15353,7 +15652,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           var f = readForm(), m = $("spcSaveMsg");
           if(count(f.data) < 2){ showMsg(m, "Enter at least 2 measurements before saving."); return; }
           var all = LS.get("spc.studies", []);
-          all.unshift({ id:Date.now().toString(36), when:new Date().toISOString(), name:f.name, data:f.data, lsl:f.lsl, usl:f.usl });
+          all.unshift({ id:Date.now().toString(36), when:new Date().toISOString(), name:f.name, data:f.data, lsl:f.lsl, usl:f.usl, mode:f.mode, sub:f.sub });
           if(LS.set("spc.studies", all.slice(0,100))){ showMsg(m, "Saved on this device. It stays in this browser until you delete it or clear the site's data.", true); drawSaved(); }
           else { showMsg(m, "Could not save: this browser is blocking storage (private mode or storage full)."); }
         });
@@ -15367,18 +15666,22 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           }
           var r = all.filter(function(x){ return x.id === id; })[0]; if(!r) return;
           $("spcName").value = r.name; $("spcData").value = r.data; $("spcLSL").value = r.lsl; $("spcUSL").value = r.usl;
+          $("spcMode").value = r.mode === "sub" ? "sub" : "ind"; $("spcSub").value = r.sub || 5; spcModeSync();
           $("spcAnalyse").click();
         });
         drawSaved();
 
         /* ---- printable report (any tool) ---- */
         var TITLES = {}; TOOLS.forEach(function(t){ TITLES[t[0]] = t[1]; });
-        var PRINTABLE = ["spc","check","pareto","ncp","attr","short","grr","tp","stack","aql","sigma"];
+        var PRINTABLE = ["spc","check","pareto","ncp","attr","short","grr","msa","tp","gdt","stack","aql","sigma","pgauge","seal","fits","cyl","weld"];
         PRINTABLE.forEach(function(tab){
           var sec = $("tool-"+tab); if(!sec) return;
           var cards = sec.querySelectorAll(".card"), last = cards[cards.length-1] || sec;
-          last.insertAdjacentHTML("beforeend",
-            '<div class="rptbar"><label class="flabel" for="rptBy-'+tab+'">Prepared by (printed on the report)</label>'+
+          /* side by side on a computer: under the inputs, not in a row of its own, which the answer column slid over */
+          (last.querySelector(":scope > .dkB") || last).insertAdjacentHTML("beforeend",
+            '<div class="rptbar">'+(tab === "spc" || tab === "check" ? '' : '<label class="flabel" for="rptOn-'+tab+'">'+(tab === "grr" || tab === "msa" ? "Gauge and characteristic studied" : "Subject")+' (printed on the report)</label>'+
+            '<input type="text" id="rptOn-'+tab+'" class="rpton" autocomplete="off" placeholder="'+(tab === "grr" || tab === "msa" ? "e.g. bore gauge no. 12, bore Ø" : "e.g. drawing or lot number")+'" />')+
+            '<label class="flabel" for="rptBy-'+tab+'">Prepared by (printed on the report)</label>'+
             '<div class="rptrow"><input type="text" id="rptBy-'+tab+'" class="rptby" autocomplete="name" placeholder="Your name" />'+
             '<button type="button" class="ghost" data-print="'+tab+'">Report / PDF</button></div>'+
             '<p class="small" style="margin:6px 0 0">Prints this tool with your inputs and results, the date and your name. Choose "Save as PDF" in the print dialog to keep a file.</p></div>');
@@ -15389,10 +15692,10 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           var b = e.target.closest("button[data-print]"); if(!b) return;
           var tab = b.getAttribute("data-print"), name = $("rptBy-"+tab).value.trim();
           LS.set("spc.preparedBy", name);
-          var subj = (tab === "spc" || tab === "check") ? $("spcName").value.trim() : "";
+          var on = $("rptOn-"+tab), subj = on ? on.value.trim() : $("spcName").value.trim();
           $("rptHead").innerHTML = '<h1>SPC Chart — '+H(TITLES[tab])+' report</h1>'+
             '<table><tr><th>Date</th><td>'+H(when(new Date().toISOString()))+'</td><th>Prepared by</th><td>'+(name ? H(name) : "____________________")+'</td></tr>'+
-            (subj ? '<tr><th>Characteristic</th><td colspan="3">'+H(subj)+'</td></tr>' : '')+'</table>'+
+            (subj ? '<tr><th>'+(on ? (tab === "grr" || tab === "msa" ? "Gauge / characteristic" : "Subject") : "Characteristic")+'</th><td colspan="3">'+H(subj)+'</td></tr>' : '')+'</table>'+
             '<p class="rpt-note">Calculated on-device from the values shown below. Estimates from your data: verify critical results before acting on them.</p>';
           document.body.classList.add("print-tool");
           var done = function(){ document.body.classList.remove("print-tool"); window.removeEventListener("afterprint", done); };
@@ -15408,6 +15711,7 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
             var pay = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
             if(Array.isArray(pay.data) && pay.data.length){
               $("spcName").value = String(pay.name || "").slice(0,200);
+              $("spcMode").value = "ind"; spcModeSync();
               $("spcData").value = pay.data.filter(function(v){ return typeof v === "number" && isFinite(v); }).join("\n");
               $("spcLSL").value = (typeof pay.lsl === "number") ? pay.lsl : "";
               $("spcUSL").value = (typeof pay.usl === "number") ? pay.usl : "";
@@ -15427,14 +15731,14 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
          Any redraw of the result box (Calculate, example, import, a list that recalculates) clears the label. */
       (function(){
         [["spcResults","spcAnalyse"],["checkResults","checkRefresh"],["paretoResults","paretoGo"],["grrResults","grrCalc"],["aqlResults","aqlGo"],["suResults","suGo"],["tpResults","tpGo"],
-         ["attrResults","attrGo"],["pcResults","pcGo"],["srResults","srGo"],["mpResults","mpGo"],["msOut","msRun"],["hardResults","hardGo"],["tfOut","tfRun"]].forEach(function(c){
+         ["attrResults","attrGo"],["pcResults","pcGo"],["srResults","srGo"],["mpResults","mpGo"],["msOut","msRun"],["tfOut","tfRun"]].forEach(function(c){
           var box = document.getElementById(c[0]), btn = document.getElementById(c[1]); if(!box || !btn) return;
           var note = document.createElement("div"); note.className = "flag amber hidden stalenote"; note.setAttribute("role", "status");
           box.parentNode.insertBefore(note, box);
           function clear(){ note.classList.add("hidden"); box.classList.remove("stale"); }
           function mark(e){
             if(!btn.parentNode || box.contains(e.target) || box.classList.contains("hidden") || !box.textContent.trim() || !scope().contains(e.target)) return;
-            if(/^rptBy|Name$/.test(e.target.id || "") || e.target.getAttribute("aria-label") === "Dimension name") return;
+            if(/^rptBy|^rptOn|Name$/.test(e.target.id || "") || e.target.getAttribute("aria-label") === "Dimension name") return;
             note.innerHTML = "<strong>Old result.</strong> Something was changed after this was calculated. Press “" + esc(btn.textContent.trim()) + "” again before using it.";
             note.classList.remove("hidden"); box.classList.add("stale");
           }

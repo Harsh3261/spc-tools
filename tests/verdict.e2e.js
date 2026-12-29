@@ -31,7 +31,7 @@ const ENG = process.env.ENGINE === "webkit" ? "webkit" : "chromium";
 
   // SPC: green only when stable, capable and at least 25 readings
   await tab("spc");
-  const good = "10 10.1 9.9 10 10.05 9.95 10.02 9.98 10 10.01 9.99 10 10.03 9.97 10 10.02 9.98 10.01 9.99 10 10.02 9.98 10.01 9.99 10 ";
+  const good = "10 10.03 9.98 10.01 10.04 9.97 10.02 9.98 10 10.03 9.99 9.96 10.03 9.97 10 10.02 9.98 10.01 9.95 10 10.02 9.98 10.05 9.99 10 ";
   const spc = async (d) => { await p.fill("#spcData", d); await p.fill("#spcLSL", "5"); await p.fill("#spcUSL", "15"); await p.click("#spcAnalyse"); await p.waitForTimeout(120); return p.$eval("#spcResults .verdict", (e) => e.className + ": " + e.textContent); };
   let v = await spc(good + "10.02"); chk(/good/.test(v), "26 stable readings: " + v);
   v = await spc("10 10.1"); chk(/warn/.test(v) && /Too few/.test(v), "2 readings: " + v);

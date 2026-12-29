@@ -15,10 +15,14 @@ Each gap: what is missing · why it is open · what would close it. Close by pai
 | 13 | ISO 965-1 Tables 1–5 are from the 2013 edition | ISO 965-1:2026 (Ed 5) published 2026-04. Foreword lists only additions (special tolerances, coated threads, Annex B, Td3), no table change. 2026-12-23: grade 6 cells of Tables 1–5 (0.5–6 mm pitch) compared with the Ed 5 preview, none differs; other grades not compared | ISO 965-1:2026 preview / PDF + one reproduction |
 | 14 | General tolerances (ISO 2768-1 Tables 1–3) are from the 1989 edition | ISO 2768:2026 (Ed 2) replaced ISO 2768-1 on 2026-11-09. FDIS Foreword: broken-edge limits removed, scope linear and angular sizes only; tables not seen. 2026-12-23: two shop guides (Haizol, Arptech) say the f/m/c/v values are unchanged — secondary only; the scope (ANSI webstore) confirms distances are excluded. ISO/DIS preview shows no table values, so the app still labels its tables 1989 | ISO 2768:2026 preview / PDF + one reproduction |
 | 15 | ISO 4406 scale numbers: 2021 table not seen | App table matches ISO 4406:2017 Table 1 cell for cell (iTeh sample, 2026-12-09); the 2021 Foreword lists only the PCM change; the free 2021 preview does not show Table 1 (2026-12-23) | ISO 4406:2021 preview + one reproduction |
+| 16 | ASTM E140-26 tables | App uses the E140-07 values (Table 1 also in the 2017 Struers poster, Table 2 also in E140-12b). E140-26 replaced E140-12b(2019) in October 2026; the store page gives scope only | ASTM E140-26 preview showing Tables 1 and 2 |
+| 17 | Z1.4 reduced inspection (Table II-C) and limit numbers (Table VIII) | Left out: Ac / Re gaps and the switching conditions need the current Z1.4 text; AQLSchemes alone is one source | MIL-STD-105E Table II-C page image compared with AQLSchemes, and a decision that it is wanted |
 
 Permanently blank: DIN 405 (dropped).
 
 ## Closed
+- 2026-12-29 (v86): hardness rows rebuilt from E140 (HRC 64 and the Rockwell B range were wrong); ISO 286 shafts r and s added;
+  Z1.4 tightened plans, AQL 10 and special levels added.
 - 2026-12-23 (v81), Harsh's decisions: #2 flank angles loaded from ISO 1502 Table 6 alone, labelled single-source (P = 1 also ISO 6698);
   #17 gauge pitch tolerance follows ISO 1502 Table 7, ±5 µm to 32 mm (GB/T 3934 prints ±4 to 14 mm).
 - 2026-12-23 (v80): #1 ISO 1502 check / setting plug major and minor diameters — Table 10 (IS 2334:2001 page images) × ISO 6698:1989
