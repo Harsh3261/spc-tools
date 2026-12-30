@@ -319,10 +319,13 @@
       .dtable th{color:var(--ink-dim); font-family:var(--sans); font-size:12px; letter-spacing:.05em; text-transform:uppercase; font-weight:600}
       .dtable td:first-child,.dtable th:first-child{text-align:left}
       .dtable tr:nth-child(even) td{background:rgba(42,44,47,.45)}
-      .surow{display:grid; grid-template-columns:52px 1fr 1fr 64px 40px; gap:6px; margin-bottom:8px; align-items:center}
+      .surow{display:grid; grid-template-columns:minmax(86px,.6fr) 1fr 1fr 60px 40px; gap:6px; margin-bottom:8px; align-items:center}
       .surow input,.surow select{padding:10px 8px; font-size:15px}
       .surow button{min-height:44px; padding:6px 0}
-      @media (max-width:520px){ .surow{grid-template-columns:40px 1fr 1fr 56px 36px} }
+      /* phone: the name gets its own line, beside the remove button, so it can be read */
+      @media (max-width:520px){ .surow{grid-template-columns:1fr 1fr 24px 40px}
+        #suRows .surow{margin-bottom:16px} #suRows .surow>:nth-child(1){grid-column:1/4; grid-row:1} #suRows .surow>button{grid-column:4; grid-row:1}
+        .surow>:nth-child(4){grid-column:3/5} .surow[aria-hidden]>:nth-child(1){grid-column:1/5} .surow[aria-hidden]>:nth-child(5){display:none} }
       /* pinned result heights in Convert so re-renders never change block height */
       #convFracResults .resultbox, #convRevResults .resultbox{min-height:104px}
       #convFracResults .stats, #convRevResults .stats{min-height:76px}

@@ -1,3 +1,9 @@
+# Note for Muse — part names in the stack-up can be read (2026-12-29, v88)
+
+Found while filming the tutorial videos. No reference data changed.
+- Stack-up: the name field was so narrow that "Housing" showed as "Hous". It is wider now, and on a phone it has its own line.
+sw.js -> spc-tools-v88-stack-names. Tests: tests/audit.e2e.js.
+
 # Note for Muse — two explanations that contradicted the result (2026-12-29, v87)
 
 Found while filming the tutorial videos. No reference data changed.
