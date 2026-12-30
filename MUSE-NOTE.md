@@ -1,3 +1,12 @@
+# Note for Muse — two explanations that contradicted the result (2026-12-29, v87)
+
+Found while filming the tutorial videos. No reference data changed.
+- Capability on skewed or too coarse readings: the verdict warned, but "What this means" below it still said "Highly capable". The text
+  now explains why Cpk and PPM do not hold.
+- More MSA, pass / fail study: effectiveness, miss rate and false alarm are marked ✓ or ✗ against the AIAG guidance already on the page.
+  Before, only κ was marked, so an inspector who missed 10 % of the bad parts showed one green "good".
+sw.js -> spc-tools-v87-explanations. Tests: tests/audit.e2e.js.
+
 # Note for Muse — audit: wrong numbers fixed, group charts added (2026-12-29, v86)
 
 Harsh asked for an intense audit, the gaps found and fixed, then tutorial videos made from the fixed app. Two reference tables and one

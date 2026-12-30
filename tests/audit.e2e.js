@@ -53,7 +53,7 @@ let n = 0, fail = 0; const ok = (c, m, x) => { n++; if (!c) { fail++; console.lo
   r = await spc("1.01\t1.02\n1.03\t1.01\n1.02\t1.00\n1.00\t1.02"); ok(r.sub === 2, "rows are groups", r); r = await spc("1.01 1.02 1.03 1.01 1.02"); ok(!r.sub && r.mode === "ind", "a plain list after a sheet goes back to single parts", r);
   /* verdicts that used to be green */
   const skew = Array.from({ length: 60 }, (_, i) => (0.0002 * -Math.log(1 - ((((i + 1) * 37) % 61) / 61))).toFixed(6)).join(" "); await spc(skew, "", "0.0016");
-  ok(/not clearly normal/.test(await T("#spcHeadline")) && !(await J(() => document.getElementById("spcHeadline").classList.contains("good"))), "skewed readings are not called capable", await T("#spcHeadline"));
+  ok(/not clearly normal/.test(await T("#spcHeadline")) && !(await J(() => document.getElementById("spcHeadline").classList.contains("good"))), "skewed readings are not called capable", await T("#spcHeadline")); ok(!/Highly capable|safety margin/.test(await T("#spcMeaning")) && /bell curve/.test(await T("#spcMeaning")), "the explanation agrees with the verdict", await T("#spcMeaning"));
   await spc("10 10.03 9.98 10.01 10.04 9.97 10.02 9.98 10 10.03 9.99 9.96 10.03 9.97 14 10.02 9.98 10.01 9.95 10 10.02 9.98 10.05 9.99 10", "9", "11"); ok(/also beyond the control limits/.test(await T("#spcFlags")), "a part out of spec and out of control says both", await T("#spcFlags"));
   await spc(Array.from({ length: 30 }, (_, i) => (i % 5 === 0 ? 2.51 : 2.50)).join(" "), "2.4", "2.6"); ok(/Coarse readings/.test(await T("#spcFlags")), "a gauge that reads too coarsely", await T("#spcFlags"));
 
@@ -95,6 +95,7 @@ let n = 0, fail = 0; const ok = (c, m, x) => { n++; if (!c) { fail++; console.lo
   await open("attr"); await p.fill("#attrData", "w1, 5\nw2, 6\nw3, 4"); await p.click("#attrGo"); ok(/only 3 periods/.test(await T("#attrFlags")), "three periods are not called stable");
   await open("gdt"); await p.fill("#gfTol", ""); await p.waitForTimeout(60); ok(/Enter the tolerance/.test(await T("#tool-gdt")), "blank tolerance"); await p.fill("#gfTol", "0.25");
   await open("pgauge"); await p.selectOption("#pgFeat", "pin").catch(() => p.selectOption("#pgFeat", { index: 1 })); await p.fill("#pgMin", "0.4980"); await p.fill("#pgMax", "0.5000"); ok(/oversize \(pin too large\)/.test(await T("#pgOut")) && /0\.5000"/.test(await T("#pgOut")), "a pin that fails GO is oversize", (await T("#pgOut")).slice(0, 300));
+  await open("msa"); await p.selectOption("#msStudy", "att"); await p.click("#msEx"); await p.waitForTimeout(150); { const q = await T("#msOut table"); ok(/Appraiser B .*10 % ✗ 0 % ✓/.test(q), "a 10 % miss rate is marked, even with a good kappa", q); }
   /* histogram shows both spec limits when the parts are well inside them */
   await open("spc"); await p.click("#spcSample"); await open("check"); await p.click("#checkRefresh"); await p.waitForTimeout(80); ok(await J(() => { const h = document.getElementById("checkChart").innerHTML; return h.includes("LSL 4.5000") && h.includes("USL 4.5050"); }), "spec limits on the histogram");
   /* saved studies remember the groups; the report names the gauge */

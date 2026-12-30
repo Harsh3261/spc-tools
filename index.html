@@ -3982,6 +3982,8 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
         }
         if(S && st.cap && st.sdO > 1.25*st.sdW) meaning += " σ overall is "+fmt(st.sdO/st.sdW, 1)+" times σ within: the groups differ from each other more than the parts inside a group do, so Ppk is the honest number for what the customer receives.";
         if(st.cap && signals) meaning = "The chart shows signals (see above), so treat the capability numbers as a description of these parts only. " + meaning;
+        else if(st.cap && st.cap.cpk>=1.33 && coarse) meaning = "The gauge step is as large as the spread it should measure, so the spread, the limits and Cpk can all be wrong. Measure again with a finer gauge before you decide.";
+        else if(st.cap && st.cap.cpk>=1.33 && notNormal) meaning = "Cpk and PPM are worked out from a bell curve, and these readings do not follow one. The real share of bad parts can be larger than they suggest. Report how many parts were out of limits and how many you measured.";
         else if(st.cap && st.cap.cpk>=1.33 && few) meaning = "These readings look good, but there are only " + (S ? S.k+" groups" : st.n) + ". " + meaning;
         var smEl = $("spcMeaning");
         smEl.innerHTML = "<strong>What this means:</strong> " + esc(meaning);
@@ -13033,9 +13035,9 @@ Temperature ±2 °C × 11.5 ppm/°C × 50 mm, 0.00115, rect</textarea>
           var okShape = rows.every(function(r){ return r.apps.length === rows[0].apps.length && r.apps.every(function(t, i){ return t.length === rows[0].apps[i].length; }); });
           if(!okShape){ o.innerHTML = '<p class="small">Every line needs the same number of appraisers and trials.</p>'; return; }
           var A = msAttribute(rows), labs = A.labels.slice().sort(), pass = labs.indexOf("1") >= 0 ? "1" : (labs.indexOf("pass") >= 0 ? "pass" : (labs.indexOf("good") >= 0 ? "good" : labs[labs.length - 1]));
-          h = "<h3>Attribute agreement — " + rows.length + " parts, " + A.app.length + " appraiser" + (A.app.length > 1 ? "s" : "") + "</h3>" + tbl(A.app.map(function(q, i){ var mf = msMissFa(rows, i, pass); return ["Appraiser " + String.fromCharCode(65 + i), f(q.within, 1) + " %" + (q.withinKappa != null ? " (κ " + f(q.withinKappa, 2) + ")" : ""), f(q.kappaStd, 2) + " " + msPass(q.kappaStd > 0.75, q.kappaStd > 0.75 ? "good" : (q.kappaStd >= 0.4 ? "marginal" : "poor")), f(q.eff, 1) + " %", f(mf.miss, 1) + " %", f(mf.fa, 1) + " %"]; }),
+          h = "<h3>Attribute agreement — " + rows.length + " parts, " + A.app.length + " appraiser" + (A.app.length > 1 ? "s" : "") + "</h3>" + tbl(A.app.map(function(q, i){ var mf = msMissFa(rows, i, pass); return ["Appraiser " + String.fromCharCode(65 + i), f(q.within, 1) + " %" + (q.withinKappa != null ? " (κ " + f(q.withinKappa, 2) + ")" : ""), f(q.kappaStd, 2) + " " + msPass(q.kappaStd > 0.75, q.kappaStd > 0.75 ? "good" : (q.kappaStd >= 0.4 ? "marginal" : "poor")), f(q.eff, 1) + " % " + msPass(q.eff >= 90, ""), f(mf.miss, 1) + " % " + msPass(mf.miss <= 2, ""), f(mf.fa, 1) + " % " + msPass(mf.fa <= 5, "")]; }),
             ["Appraiser", "Agrees with self", "κ vs standard", "Effectiveness", "Miss rate", "False alarm"]) +
-            '<p class="small" style="margin-top:8px">' + (A.between != null ? "Between appraisers (Fleiss κ, all trials): <strong>" + f(A.between, 3) + "</strong>. " : "") + "All appraisers right on every trial: " + f(A.allVsStd, 1) + " % of parts. Pass label taken as “" + esc(pass) + "” for miss / false-alarm rates. AIAG guidance: κ &gt; 0.75 good, effectiveness ≥ 90 %, miss ≤ 2 %, false alarm ≤ 5 %.</p>";
+            '<p class="small" style="margin-top:8px">' + (A.between != null ? "Between appraisers (Fleiss κ, all trials): <strong>" + f(A.between, 3) + "</strong>. " : "") + "All appraisers right on every trial: " + f(A.allVsStd, 1) + " % of parts. Pass label taken as “" + esc(pass) + "” for miss / false-alarm rates. The marks follow the AIAG guidance: κ &gt; 0.75 good, effectiveness ≥ 90 %, miss ≤ 2 %, false alarm ≤ 5 %. A miss is a bad part called good, so it weighs most: a high κ does not make up for it.</p>";
         }
         o.innerHTML = h;
       }
